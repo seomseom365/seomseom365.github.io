@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연상 스토리 &amp; 풍선 팡팡! 조선 연표 게임</title>
+  <style>
+    :root {
+      --bg-paper: #FFFDF7;
+      --bg-dot: #EDE5D4;
+      --ink: #2C2F36;
+      --ink-soft: #5A6070;
+      --ink-muted: #828A9B;
+
+      /* 파스텔 출판물 팔레트 */
+      --mint-bg: #E1F7EE;
+      --mint-card: #F2FCF7;
+      --mint-line: #5BC49B;
+      --mint-deep: #1B7553;
+
+      --sky-bg: #DFF1FF;
+      --sky-card: #F2F9FF;
+      --sky-line: #5AAEE6;
+      --sky-deep: #175E8E;
+
+      --lav-bg: #F0E8FF;
+      --lav-card: #F8F4FF;
+      --lav-line: #A082F0;
+      --lav-deep: #5532B2;
+
+      --butter-bg: #FFF3C4;
+      --butter-card: #FFFBEF;
+      --butter-line: #EBB834;
+      --butter-deep: #855D00;
+
+      --peach-bg: #FFE9DC;
+      --peach-line: #F09A6A;
+      --peach-deep: #9A4114;
+
+      /* 빨간색은 오답·함정 강조에만 절제 사용 */
+      --coral-bg: #FFE6E8;
+      --coral-line: #E86A78;
+      --coral-deep: #B41A33;
+
+      --white: #FFFFFF;
+      --border-soft: #DFD7C5;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --font-main: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Inter", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid var(--butter-line);
+      outline-offset: 2px;
+    }
+
+    .app-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px 16px 64px;
+    }
+
+    /* 상단 헤더 */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, var(--butter-bg), var(--sky-bg));
+      border: 2.5px solid var(--butter-line);
+      box-shadow: 0 3px 0 var(--butter-line);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.22rem, 3.2vw, 1.66rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid var(--border-soft);
+      box-shadow: 0 2px 0 var(--border-soft);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover { background: var(--butter-card); }
+    .pill-btn:active { transform: translateY(2px); box-shadow: none; }
+
+    /* 딱 떨어지는 기둥 연도 배너 (1392 ↔ 1592 +200년) */
+    .pillar-banner {
+      background: rgba(255, 253, 247, 0.96);
+      border: 2.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 5px 0 rgba(196, 186, 162, 0.42);
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pb-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .pb-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 16px;
+      border: 2.5px solid;
+      font-weight: 800;
+    }
+
+    .pb-node.n1392 {
+      background: var(--mint-bg);
+      border-color: var(--mint-line);
+      box-shadow: 0 3px 0 var(--mint-line);
+      color: var(--mint-deep);
+    }
+
+    .pb-node.n1592 {
+      background: var(--sky-bg);
+      border-color: var(--sky-line);
+      box-shadow: 0 3px 0 var(--sky-line);
+      color: var(--sky-deep);
+    }
+
+    .pb-year {
+      font-size: clamp(1.12rem, 2.8vw, 1.38rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .pb-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .pb-jump {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .pb-jump-pill {
+      background: var(--butter-bg);
+      border: 2px solid var(--butter-line);
+      color: var(--butter-deep);
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pb-jump-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* 4개 모드 탭 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 13px 8px;
+      border-radius: 18px;
+      background: var(--white);
+      border: 2.5px solid var(--border-soft);
+      box-shadow: 0 4px 0 var(--border-soft);
+      font-size: clamp(0.84rem, 2.1vw, 0.98rem);
+      font-weight: 800;
+      color: var(--ink-soft);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-tab:hover { background: var(--butter-card); }
+    .mode-tab.active {
+      background: var(--butter-bg);
+      border-color: var(--butter-line);
+      box-shadow: 0 4px 0 var(--butter-line);
+      color: var(--butter-deep);
+    }
+    .mode-tab:active { transform: translateY(2px); }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--coral-bg);
+      border: 1.5px solid var(--coral-line);
+      color: var(--coral-deep);
+      font-size: 0.73rem;
+      font-weight: 900;
+    }
+
+    .tab-count.zero {
+      background: var(--mint-bg);
+      border-color: var(--mint-line);
+      color: var(--mint-deep);
+    }
+
+    /* 공통 패널 */
+    .panel-card {
+      background: var(--white);
+      border: 2.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 0 rgba(196, 186, 162, 0.35);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .panel-card.lav-theme {
+      background: var(--lav-card);
+      border-color: var(--lav-line);
+      box-shadow: 0 6px 0 rgba(160, 130, 240, 0.25);
+    }
+
+    .view-section { display: none; animation: fadeInUp 0.22s ease; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake { animation: gentleShake 0.38s ease; }
+
+    /* 공통 컨트롤 줄 */
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid var(--border-soft);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      transition: all 0.14s ease;
+    }
+
+    .filter-chip:hover { background: var(--butter-card); }
+    .filter-chip.active {
+      background: var(--butter-bg);
+      border-color: var(--butter-line);
+      color: var(--butter-deep);
+    }
+    .filter-chip.active.mint {
+      background: var(--mint-bg);
+      border-color: var(--mint-line);
+      color: var(--mint-deep);
+    }
+
+    .stat-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid var(--border-soft);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .stat-pill.score {
+      background: var(--mint-bg);
+      border-color: var(--mint-line);
+      color: var(--mint-deep);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: var(--butter-bg);
+      border: 2.5px solid var(--butter-line);
+      box-shadow: 0 4px 0 var(--butter-line);
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--butter-deep);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(0.98); }
+    .primary-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--butter-line); }
+
+    .primary-btn.mint {
+      background: var(--mint-bg);
+      border-color: var(--mint-line);
+      box-shadow: 0 4px 0 var(--mint-line);
+      color: var(--mint-deep);
+    }
+
+    .primary-btn.sky {
+      background: var(--sky-bg);
+      border-color: var(--sky-line);
+      box-shadow: 0 4px 0 var(--sky-line);
+      color: var(--sky-deep);
+    }
+
+    .primary-btn.lav {
+      background: var(--lav-bg);
+      border-color: var(--lav-line);
+      box-shadow: 0 4px 0 var(--lav-line);
+      color: var(--lav-deep);
+    }
+
+    .primary-btn.danger {
+      background: var(--coral-bg);
+      border-color: var(--coral-line);
+      box-shadow: 0 4px 0 var(--coral-line);
+      color: var(--coral-deep);
+    }
+
+    /* ============ 탭 1: 연상 스토리 뒤집기 카드 ============ */
+    .story-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--butter-card);
+      border: 2px dashed var(--butter-line);
+      border-radius: 16px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--butter-deep);
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .flip-card {
+      perspective: 1100px;
+      height: 196px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 16px;
+      border: 2.5px solid;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .flip-front {
+      background: var(--white);
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    .theme-mint .flip-front { border-color: var(--mint-line); box-shadow: 0 5px 0 rgba(91, 196, 155, 0.35); background: var(--mint-card); }
+    .theme-mint .flip-back  { border-color: var(--mint-line); box-shadow: 0 5px 0 rgba(91, 196, 155, 0.35); background: var(--mint-bg); }
+
+    .theme-sky .flip-front { border-color: var(--sky-line); box-shadow: 0 5px 0 rgba(90, 174, 230, 0.35); background: var(--sky-card); }
+    .theme-sky .flip-back  { border-color: var(--sky-line); box-shadow: 0 5px 0 rgba(90, 174, 230, 0.35); background: var(--sky-bg); }
+
+    .theme-lav .flip-front { border-color: var(--lav-line); box-shadow: 0 5px 0 rgba(160, 130, 240, 0.35); background: var(--lav-card); }
+    .theme-lav .flip-back  { border-color: var(--lav-line); box-shadow: 0 5px 0 rgba(160, 130, 240, 0.35); background: var(--lav-bg); }
+
+    .theme-butter .flip-front { border-color: var(--butter-line); box-shadow: 0 5px 0 rgba(235, 184, 52, 0.35); background: var(--butter-card); }
+    .theme-butter .flip-back  { border-color: var(--butter-line); box-shadow: 0 5px 0 rgba(235, 184, 52, 0.35); background: var(--butter-bg); }
+
+    .theme-peach .flip-front { border-color: var(--peach-line); box-shadow: 0 5px 0 rgba(240, 154, 106, 0.35); background: #FFF7F2; }
+    .theme-peach .flip-back  { border-color: var(--peach-line); box-shadow: 0 5px 0 rgba(240, 154, 106, 0.35); background: var(--peach-bg); }
+
+    .fc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .fc-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-soft);
+    }
+
+    .fc-emoji { font-size: 24px; line-height: 1; }
+
+    .fc-year {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .fc-event {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .fc-flip-hint {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fc-story {
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.48;
+      color: var(--ink);
+      word-break: keep-all;
+      margin: 4px 0;
+    }
+
+    .fc-story strong {
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0 3px;
+      border-radius: 6px;
+    }
+
+    .fc-note {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      word-break: keep-all;
+    }
+
+    /* ============ 탭 2: 풍선 팡팡 게임 ============ */
+    .balloon-stage-card {
+      padding: 18px;
+      background: var(--white);
+    }
+
+    .balloon-prompt-box {
+      background: var(--butter-card);
+      border: 2.5px solid var(--butter-line);
+      border-radius: 20px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .bp-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid var(--butter-line);
+      color: var(--butter-deep);
+      margin-bottom: 6px;
+    }
+
+    .bp-question {
+      margin: 0;
+      font-size: clamp(1.16rem, 3vw, 1.5rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.38;
+      word-break: keep-all;
+    }
+
+    /* 타이머 바 + 2단계 힌트 마커 */
+    .timer-wrap {
+      margin: 12px 0 10px;
+    }
+
+    .timer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timer-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: #EFEADF;
+      border: 2px solid #DFD5C0;
+      overflow: visible;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mint-line), var(--sky-line), var(--butter-line), var(--lav-line));
+      transition: width 0.12s linear;
+    }
+
+    .hint-marker {
+      position: absolute;
+      top: -5px;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2.5px solid var(--border-soft);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+      transition: all 0.25s ease;
+    }
+
+    .hint-marker.unlocked {
+      background: var(--butter-bg);
+      border-color: var(--butter-line);
+      color: var(--butter-deep);
+      transform: translateX(-50%) scale(1.12);
+    }
+
+    /* 2단계 자동 힌트 슬롯 */
+    .auto-hints-area {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+      min-height: 36px;
+    }
+
+    .hint-banner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      animation: popHint 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      word-break: keep-all;
+    }
+
+    @keyframes popHint {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hint-banner.stage1 {
+      background: var(--sky-bg);
+      border: 2px solid var(--sky-line);
+      color: var(--sky-deep);
+    }
+
+    .hint-banner.stage2 {
+      background: var(--lav-bg);
+      border: 2px solid var(--lav-line);
+      color: var(--lav-deep);
+    }
+
+    .hint-step-tag {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 풍선 놀이터 */
+    .balloon-sky {
+      position: relative;
+      height: 330px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #EAF6FF 0%, #F5FBFF 55%, #FFFDF5 100%);
+      border: 2.5px solid #B7DCF7;
+      overflow: hidden;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 10px;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .cloud.c1 { width: 92px; height: 28px; top: 22px; left: 8%; }
+    .cloud.c2 { width: 118px; height: 34px; top: 44px; right: 10%; }
+    .cloud.c3 { width: 72px; height: 24px; bottom: 52px; left: 42%; opacity: 0.65; }
+
+    .balloon-slot {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .balloon-btn {
+      position: relative;
+      width: clamp(86px, 20vw, 132px);
+      height: clamp(104px, 24vw, 154px);
+      border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+      border: 3px solid;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: inset -10px -12px 0 rgba(0, 0, 0, 0.05), 0 8px 18px rgba(44, 47, 54, 0.09);
+      transition: transform 0.14s ease, opacity 0.2s ease, filter 0.2s ease;
+      animation: floatBob var(--dur, 3.8s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform;
+    }
+
+    .balloon-btn::before {
+      content: "";
+      position: absolute;
+      top: 16%;
+      left: 18%;
+      width: 18%;
+      height: 22%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.62);
+      transform: rotate(-22deg);
+      pointer-events: none;
+    }
+
+    .balloon-btn::after {
+      content: "";
+      position: absolute;
+      bottom: -36px;
+      left: 50%;
+      width: 2px;
+      height: 36px;
+      background: rgba(90, 96, 112, 0.35);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    @keyframes floatBob {
+      0%   { transform: translateY(22px) rotate(-2deg); }
+      50%  { transform: translateY(-28px) rotate(2deg); }
+      100% { transform: translateY(22px) rotate(-2deg); }
+    }
+
+    .balloon-btn:hover:not(:disabled) {
+      filter: brightness(1.03);
+      scale: 1.06;
+    }
+
+    .balloon-btn:active:not(:disabled) {
+      scale: 0.94;
+    }
+
+    .balloon-btn.b-mint   { background: linear-gradient(160deg, #E8FCF3, #BFF0DA); border-color: var(--mint-line); color: var(--mint-deep); }
+    .balloon-btn.b-sky    { background: linear-gradient(160deg, #EAF6FF, #BFE2FC); border-color: var(--sky-line); color: var(--sky-deep); }
+    .balloon-btn.b-lav    { background: linear-gradient(160deg, #F5EFFF, #DACBFF); border-color: var(--lav-line); color: var(--lav-deep); }
+    .balloon-btn.b-butter { background: linear-gradient(160deg, #FFF9DD, #FFE594); border-color: var(--butter-line); color: var(--butter-deep); }
+    .balloon-btn.b-peach  { background: linear-gradient(160deg, #FFF1E8, #FFD1B5); border-color: var(--peach-line); color: var(--peach-deep); }
+
+    .balloon-btn .b-year {
+      font-size: clamp(1.18rem, 3.2vw, 1.65rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .balloon-btn .b-unit {
+      font-size: 0.78rem;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .balloon-btn.wrong-pop {
+      background: linear-gradient(160deg, #FFF0F2, #FFD1D6) !important;
+      border-color: var(--coral-line) !important;
+      color: var(--coral-deep) !important;
+      animation: gentleShake 0.4s ease !important;
+    }
+
+    .balloon-btn.hint-glow {
+      box-shadow: 0 0 0 6px rgba(235, 184, 52, 0.55), 0 10px 22px rgba(235, 184, 52, 0.35);
+    }
+
+    .balloon-btn.popped {
+      animation: popBurst 0.34s ease forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes popBurst {
+      0%   { transform: scale(1); opacity: 1; }
+      45%  { transform: scale(1.38); opacity: 0.8; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    .pop-particle {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+      animation: flyParticle 0.58s cubic-bezier(0.12, 0.82, 0.28, 1) forwards;
+    }
+
+    @keyframes flyParticle {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+
+    .balloon-result-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2.5px solid;
+      display: none;
+      animation: fadeInUp 0.22s ease;
+    }
+
+    .balloon-result-box.show { display: block; }
+    .balloon-result-box.ok { background: var(--mint-bg); border-color: var(--mint-line); color: var(--mint-deep); }
+    .balloon-result-box.no { background: var(--coral-bg); border-color: var(--coral-line); color: var(--coral-deep); }
+
+    /* ============ 탭 3: 스토리 퀴즈 (객관식) ============ */
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #EFEADF;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1.5px solid #E2D9C6;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--mint-line), var(--sky-line), var(--lav-line));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .q-type-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-type-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      border: 2px solid;
+    }
+
+    .q-type-badge.t-year  { background: var(--sky-bg); border-color: var(--sky-line); color: var(--sky-deep); }
+    .q-type-badge.t-event { background: var(--mint-bg); border-color: var(--mint-line); color: var(--mint-deep); }
+    .q-type-badge.t-story { background: var(--lav-bg); border-color: var(--lav-line); color: var(--lav-deep); }
+
+    .q-title {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: clamp(1.16rem, 3vw, 1.48rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.42;
+      word-break: keep-all;
+    }
+
+    .q-subhint {
+      text-align: center;
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      word-break: keep-all;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: var(--white);
+      border: 2.5px solid var(--border-soft);
+      box-shadow: 0 4px 0 var(--border-soft);
+      text-align: left;
+      font-size: clamp(0.95rem, 2.3vw, 1.07rem);
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--butter-card);
+      border-color: var(--butter-line);
+      transform: translateY(-2px);
+    }
+
+    .opt-btn:active:not(:disabled) { transform: translateY(2px); }
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #F4EFE3;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background: var(--mint-bg);
+      border-color: var(--mint-line);
+      box-shadow: 0 4px 0 var(--mint-line);
+      color: var(--mint-deep);
+    }
+    .opt-btn.correct .opt-num { background: var(--mint-line); color: var(--white); }
+
+    .opt-btn.wrong-selected {
+      background: var(--coral-bg);
+      border-color: var(--coral-line);
+      box-shadow: 0 4px 0 var(--coral-line);
+      color: var(--coral-deep);
+    }
+    .opt-btn.wrong-selected .opt-num { background: var(--coral-line); color: var(--white); }
+    .opt-btn.dimmed { opacity: 0.72; }
+
+    .feedback-box {
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 16px 18px;
+      border: 2.5px solid;
+      animation: fadeInUp 0.22s ease;
+    }
+
+    .feedback-box.ok { background: var(--mint-bg); border-color: var(--mint-line); }
+    .feedback-box.no { background: var(--coral-bg); border-color: var(--coral-line); }
+
+    .fb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .fb-title {
+      font-size: 1.06rem;
+      font-weight: 900;
+    }
+    .feedback-box.ok .fb-title { color: var(--mint-deep); }
+    .feedback-box.no .fb-title { color: var(--coral-deep); }
+
+    .fb-story {
+      margin: 0 0 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px 13px;
+      border-radius: 12px;
+      word-break: keep-all;
+    }
+
+    .why-header {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .why-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .why-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--white);
+      border: 2px solid var(--border-soft);
+      font-size: 0.89rem;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .why-item.is-correct { border-color: var(--mint-line); background: var(--mint-card); }
+    .why-item.is-picked-wrong { border-color: var(--coral-line); background: #FFF5F6; }
+
+    .why-tag {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 1px;
+    }
+    .why-tag.ok { background: var(--mint-line); color: var(--white); }
+    .why-tag.picked-wrong { background: var(--coral-line); color: var(--white); }
+    .why-tag.other { background: #EBE5D7; color: var(--ink-soft); }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* ============ 탭 4: 오답노트 ============ */
+    .wrong-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .wrong-card {
+      background: var(--white);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 18px;
+      box-shadow: 0 4px 0 rgba(196, 186, 162, 0.35);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .wrong-card.mastered {
+      background: var(--mint-card);
+      border-color: var(--mint-line);
+    }
+
+    .wc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wc-source {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--lav-bg);
+      color: var(--lav-deep);
+    }
+
+    .streak-gauge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--ink-soft);
+    }
+
+    .dot-gauge {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #E8E2D4;
+      border: 2px solid #CFC6B2;
+      display: inline-block;
+    }
+
+    .dot-gauge.filled {
+      background: var(--mint-line);
+      border-color: var(--mint-deep);
+    }
+
+    .mastered-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--mint-line);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .wc-title {
+      margin: 8px 0 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .wc-meta {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+      line-height: 1.45;
+      background: #FAF8F2;
+      padding: 9px 11px;
+      border-radius: 10px;
+      word-break: keep-all;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      background: #FCFBF7;
+      border: 2.5px dashed var(--border-soft);
+      border-radius: 20px;
+    }
+
+    .empty-state .es-emoji { font-size: 42px; margin-bottom: 8px; }
+    .empty-state h3 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 900; }
+    .empty-state p { margin: 0 0 16px; color: var(--ink-soft); font-size: 0.94rem; font-weight: 600; }
+
+    /* 모달 & 토스트 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 47, 54, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; animation: fadeInUp 0.16s ease; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-paper);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      padding: 22px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title { margin: 0; font-size: 1.2rem; font-weight: 900; }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #F1ECE0;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--ink-soft);
+    }
+
+    .md-preview {
+      width: 100%;
+      min-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      background: var(--white);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 110;
+    }
+
+    /* 하단 푸터 */
+    .app-footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 28px;
+      padding: 8px 0 6px;
+    }
+
+    .footer-pill {
+      display: inline-block;
+      color: rgba(90, 96, 108, 0.45);
+      font-family: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+      .options-grid { grid-template-columns: 1fr; }
+      .balloon-sky {
+        height: 290px;
+        gap: 6px;
+        padding: 10px 6px;
+      }
+      .balloon-btn {
+        width: clamp(72px, 21vw, 108px);
+        height: clamp(92px, 25vw, 128px);
+      }
+      .panel-card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-wrap">
+    <!-- 헤더 -->
+    <header class="top-header">
+      <div class="brand-box">
+        <div class="brand-badge" aria-hidden="true">🎈</div>
+        <div>
+          <h1 class="brand-title">연상 스토리 &amp; 풍선 팡팡! 조선 연표 게임</h1>
+          <p class="brand-sub">초5 사회 2단원 · 아이스크림 2022 개정</p>
+        </div>
+      </div>
+      <button id="soundToggleBtn" class="pill-btn" type="button" aria-label="효과음 켜기 끄기">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">소리 켜짐</span>
+      </button>
+    </header>
+
+    <!-- 딱 떨어지는 기둥 연도 배너 -->
+    <section class="pillar-banner" aria-label="딱 떨어지는 조선 기둥 연도">
+      <div class="pb-track">
+        <div class="pb-node n1392">
+          <span class="pb-year">1392</span>
+          <span class="pb-name">조선 건국</span>
+        </div>
+        <div class="pb-jump">
+          <span class="pb-jump-pill">→ +200년 →</span>
+          <span class="pb-jump-sub">앞자리 3→5만 바꾸기!</span>
+        </div>
+        <div class="pb-node n1592">
+          <span class="pb-year">1592</span>
+          <span class="pb-name">임진왜란</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4개 탭 내비게이션 -->
+    <nav class="mode-tabs" role="tablist" aria-label="학습 메뉴">
+      <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="story">
+        <span>📖 연상 스토리</span>
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="balloon">
+        <span>🎈 풍선 팡팡</span>
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="quiz">
+        <span>📝 스토리 퀴즈</span>
+      </button>
+      <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="wrong">
+        <span>🔥 오답노트</span>
+        <span id="wrongTabBadge" class="tab-count zero">0</span>
+      </button>
+    </nav>
+
+    <!-- 탭 1: 연상 스토리 (뒤집기 카드) -->
+    <section id="view-story" class="view-section active" aria-label="연상 스토리 카드">
+      <div class="panel-card">
+        <div class="story-intro">
+          <span>💡 카드를 <strong>콕 눌러</strong> 뒷면의 입에 착 붙는 <strong>말맛 연상 스토리</strong>를 확인해 보세요!</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn" id="flipAllBtn">🔄 전체 뒤집기</button>
+            <button type="button" class="primary-btn sky" style="padding:8px 14px; font-size:0.86rem;" id="goBalloonFromStory">🎈 풍선 팡팡 도전!</button>
+          </div>
+        </div>
+        <div class="flip-grid" id="storyGrid"></div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 풍선 팡팡 (신규! 2단계 자동 힌트) -->
+    <section id="view-balloon" class="view-section" aria-label="풍선 팡팡 게임">
+      <div class="panel-card balloon-stage-card" id="balloonPanel">
+        <div class="control-row" style="margin-bottom:10px;">
+          <div class="stat-badges">
+            <span class="stat-pill" id="balloonProgressText">1 / 9</span>
+            <span class="stat-pill score" id="balloonScoreText">팡! 성공 0개</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn" id="hintNowBtn">💡 힌트 먼저 보기</button>
+            <button type="button" class="pill-btn" id="restartBalloonBtn">🔄 처음부터</button>
+          </div>
+        </div>
+
+        <div id="balloonGameArea"></div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 스토리 퀴즈 (객관식 + 모든 보기 오답 해설) -->
+    <section id="view-quiz" class="view-section" aria-label="스토리 퀴즈">
+      <div class="panel-card" id="quizContainer">
+        <div class="control-row">
+          <div class="filter-group" id="quizFilterGroup">
+            <button type="button" class="filter-chip active" data-filter="all">전체 섞어서 (12)</button>
+            <button type="button" class="filter-chip" data-filter="event">사건→연도</button>
+            <button type="button" class="filter-chip" data-filter="year">연도→사건</button>
+            <button type="button" class="filter-chip" data-filter="story">연상 힌트→연도</button>
+          </div>
+          <div class="stat-badges">
+            <span class="stat-pill" id="quizProgressText">1 / 12</span>
+            <span class="stat-pill score" id="quizScoreText">정답 0개</span>
+          </div>
+        </div>
+
+        <div class="progress-bar" aria-hidden="true">
+          <div class="progress-fill" id="quizProgressFill"></div>
+        </div>
+
+        <div id="quizBody"></div>
+      </div>
+    </section>
+
+    <!-- 탭 4: 오답노트 (3연속 정답 졸업 + .md 저장/복사) -->
+    <section id="view-wrong" class="view-section" aria-label="오답노트">
+      <div class="panel-card">
+        <div class="control-row">
+          <div class="filter-group">
+            <button type="button" class="filter-chip active" id="wrongActiveTab">도전 중 (0)</button>
+            <button type="button" class="filter-chip mint" id="wrongMasteredTab">정복 완료! (0)</button>
+          </div>
+          <div class="stat-badges">
+            <button type="button" class="pill-btn" id="previewMdBtn">👀 미리보기</button>
+            <button type="button" class="pill-btn" id="copyMdBtn">📋 복사하기</button>
+            <button type="button" class="pill-btn" id="downloadMdBtn">💾 .md 저장</button>
+            <button type="button" class="pill-btn" id="resetWrongBtn">🗑️ 기록 비우기</button>
+          </div>
+        </div>
+
+        <div id="wrongRunnerArea" style="display:none; margin-bottom:18px;"></div>
+        <div id="wrongListArea"></div>
+      </div>
+    </section>
+    <!-- 하단 푸터 -->
+    <footer class="app-footer" aria-label="제작자 표기">
+      <span class="footer-pill">@seomseom365</span>
+    </footer>
+  </div>
+
+  <!-- Markdown 미리보기 모달 -->
+  <div class="modal-backdrop" id="mdModal" role="dialog" aria-modal="true" aria-labelledby="mdModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="mdModalTitle">📝 오답노트 미리보기 (.md)</h2>
+        <button type="button" class="close-btn" id="closeMdModal" aria-label="닫기">✕</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:0.88rem; color:var(--ink-soft); font-weight:600;" id="mdFileNameLabel"></p>
+      <pre class="md-preview" id="mdPreviewText"></pre>
+      <div class="next-row">
+        <button type="button" class="pill-btn" id="modalCopyBtn">📋 복사하기</button>
+        <button type="button" class="primary-btn mint" id="modalDownloadBtn">💾 파일 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 비우기 확인 모달 -->
+  <div class="modal-backdrop" id="confirmResetModal" role="dialog" aria-modal="true" aria-labelledby="confirmResetTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmResetTitle">🗑️ 오답 기록을 비울까요?</h2>
+        <button type="button" class="close-btn" id="closeConfirmModal" aria-label="닫기">✕</button>
+      </div>
+      <p style="margin:0 0 16px; font-size:0.95rem; color:var(--ink-soft); font-weight:600; line-height:1.5;">
+        저장된 오답 카드와 <strong>3연속 정답(●●●)</strong> 기록이 모두 지워집니다. 정말 초기화할까요?
+      </p>
+      <div class="next-row">
+        <button type="button" class="pill-btn" id="cancelResetBtn">취소</button>
+        <button type="button" class="primary-btn danger" id="confirmResetBtn">네, 비울게요</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'joseon_story_balloon_wrong_v1';
+      const SOUND_KEY = 'joseon_story_balloon_sound_v1';
+
+      // 조선 시대 핵심 사건 9개 (딱 떨어지는 기둥 연도 1392 ↔ 1592 (+200년) + 말맛 연상 스토리)
+      const EVENTS = [
+        {
+          id: 'e1392',
+          year: 1392,
+          title: '조선 건국',
+          emoji: '👑',
+          badge: '기둥 1',
+          theme: 'mint',
+          storyHtml: '혼란한 <strong>일(1)상(3)</strong>을 <strong>구(9)한 이(2)</strong>성계!',
+          storyPlain: '혼란한 일(1)상(3)을 구(9)한 이(2)성계!',
+          note: '조선 연표의 첫 번째 기둥 연도예요.',
+          prompt: '이성계가 새로운 나라 조선을 건국한 해는?',
+          hint1: '조선 시대가 맨 처음 시작된 첫 번째 기둥 연도예요!',
+          hint2: "말맛 연상: '혼란한 일(1)상(3)을 구(9)한 이(2)성계!'"
+        },
+        {
+          id: 'e1394',
+          year: 1394,
+          title: '한양 천도',
+          emoji: '🏯',
+          badge: '건국 직후',
+          theme: 'mint',
+          storyHtml: '건국 <strong>2년 만에</strong> 한양으로 <strong>이(2)사(4)</strong>! (1394)',
+          storyPlain: '건국 2년 만에 한양으로 이(2)사(4)! (1394)',
+          note: '수도(도읍)를 개경에서 한양(오늘날 서울)으로 옮겼어요.',
+          prompt: '조선을 세운 뒤 한양으로 수도를 옮긴(천도) 해는?',
+          hint1: '조선 건국(1392년)에서 딱 2년만 지나 보세요!',
+          hint2: "말맛 연상: '건국 2년 만에 한양으로 이(2)사(4)!'"
+        },
+        {
+          id: 'e1442',
+          year: 1442,
+          title: '측우기 발명',
+          emoji: '🌧️',
+          badge: '세종 때',
+          theme: 'sky',
+          storyHtml: '훈민정음 창제 <strong>바로 1년 전</strong>, 비의 양을 잰 과학 기구!',
+          storyPlain: '훈민정음 창제 바로 1년 전, 비의 양을 잰 과학 기구!',
+          note: '장영실·이천 등이 제작해 전국에 설치했어요.',
+          prompt: '세종 때 비의 양을 재는 과학 기구 측우기를 발명한 해는?',
+          hint1: '훈민정음 창제(1443년)보다 딱 1년 앞선 해예요!',
+          hint2: "말맛 연상: '한글 만들기 바로 1년 전에 빗물을 쟀어요!'"
+        },
+        {
+          id: 'e1443',
+          year: 1443,
+          title: '훈민정음 창제',
+          emoji: '📜',
+          badge: '세종 때',
+          theme: 'butter',
+          storyHtml: '<strong>이(1)제 사(4)</strong>람답게 <strong>사(4)랑하며 삼(3)년 뒤</strong>(1446) 다 같이 쓰자!',
+          storyPlain: '이(1)제 사(4)람답게 사(4)랑하며 삼(3)년 뒤(1446) 다 같이 쓰자!',
+          note: '백성을 가르치는 바른 소리, 우리 글자를 만든 해예요.',
+          prompt: '세종 대왕이 훈민정음을 만든(창제) 해는?',
+          hint1: '조선 건국 약 50년 뒤, 세종 때! 반포보다 3년 앞이에요.',
+          hint2: "말맛 연상: '이(1)제 사(4)람답게 사(4)랑하며 삼(3)년 뒤…'"
+        },
+        {
+          id: 'e1446',
+          year: 1446,
+          title: '훈민정음 반포',
+          emoji: '📢',
+          badge: '세종 때',
+          theme: 'butter',
+          storyHtml: '창제 후 <strong>딱 3년 뒤</strong> 백성에게 널리 알림!',
+          storyPlain: '창제 후 딱 3년 뒤 백성에게 널리 알림!',
+          note: '1443년에 만들고 시험한 뒤 1446년에 공식 발표했어요.',
+          prompt: '만든 훈민정음을 온 백성에게 널리 알린(반포) 해는?',
+          hint1: '훈민정음 창제(1443년)에서 딱 3년 뒤예요!',
+          hint2: "말맛 연상: '창제 1443 + 딱 3년 뒤 다 같이 쓰자!'"
+        },
+        {
+          id: 'e1485',
+          year: 1485,
+          title: '『경국대전』 완성',
+          emoji: '⚖️',
+          badge: '조선 초기',
+          theme: 'peach',
+          storyHtml: '조선 <strong>팔(8)도 법</strong>이 <strong>오(5)케이!</strong> (1485)',
+          storyPlain: '조선 팔(8)도 법이 오(5)케이! (1485)',
+          note: '성종 때 완성한 조선의 기본 법전이에요.',
+          prompt: '조선의 기본 법전 『경국대전』이 완성된 해는?',
+          hint1: '1400년대 후반, 조선 건국 후 약 100년 가까이 지나 완성했어요.',
+          hint2: "말맛 연상: '조선 팔(8)도 법이 오(5)케이!'"
+        },
+        {
+          id: 'e1592',
+          year: 1592,
+          title: '임진왜란',
+          emoji: '🚢',
+          badge: '기둥 2',
+          theme: 'sky',
+          storyHtml: '건국에서 <strong>딱 200년 뒤</strong>, <strong>일(1)본이 오(5)니 구(9)하러 이(2)순신</strong> 출동!',
+          storyPlain: '건국에서 딱 200년 뒤, 일(1)본이 오(5)니 구(9)하러 이(2)순신 출동!',
+          note: '1392에서 앞자리 3→5만 바꾸면 1592!',
+          prompt: '일본이 쳐들어와 이순신 장군이 맞서 싸운 임진왜란의 해는?',
+          hint1: '조선 건국(1392년)에서 앞자리 3→5만 바꾼 딱 +200년 뒤!',
+          hint2: "말맛 연상: '일(1)본이 오(5)니 구(9)하러 이(2)순신 출동!'"
+        },
+        {
+          id: 'e1636',
+          year: 1636,
+          title: '병자호란',
+          emoji: '🛡️',
+          badge: '조선 중기',
+          theme: 'peach',
+          storyHtml: '<strong>6·3·6 리듬</strong>(1636), <strong>삼(3)전도 굴욕의 삼(3)육(6)!</strong>',
+          storyPlain: '6·3·6 리듬(1636), 삼(3)전도 굴욕의 삼(3)육(6)!',
+          note: '청나라가 쳐들어와 인조가 남한산성에서 항전했어요.',
+          prompt: '청나라가 쳐들어와 병자호란이 일어난 해는?',
+          hint1: '임진왜란(1592년)이 끝나고 수십 년 뒤, 1600년대 전반이에요.',
+          hint2: "말맛 연상: '6·3·6 리듬! 삼(3)전도 굴욕의 삼(3)육(6)!'"
+        },
+        {
+          id: 'e1796',
+          year: 1796,
+          title: '수원 화성 완공',
+          emoji: '🧱',
+          badge: '정조·실학',
+          theme: 'lav',
+          storyHtml: '정조가 효심으로 <strong>일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽</strong> 완성!',
+          storyPlain: '정조가 효심으로 일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽 완성!',
+          note: '정약용의 거중기와 김홍도·신윤복의 풍속화가 빛난 조선 후기예요.',
+          prompt: '정조가 정약용의 거중기를 활용해 수원 화성을 완공한 해는?',
+          hint1: '1700년대 맨 끝 무렵! 정조·실학·풍속화가 꽃핀 시기예요.',
+          hint2: "말맛 연상: '일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽!'"
+        }
+      ];
+
+      // 탭 3: 스토리 퀴즈 (12문항, 모든 보기에 오답인 이유 살펴보기 포함)
+      const QUIZ_QUESTIONS = [
+        {
+          id: 'sq1',
+          type: 'event',
+          typeLabel: '사건 → 연도',
+          prompt: '이성계가 혼란을 바로잡고 조선을 건국한 해는?',
+          subhint: '모든 조선 연표의 첫 번째 기둥 연도를 떠올려 봐요!',
+          correctIndex: 0,
+          story: '1392년 조선 건국 — 혼란한 일(1)상(3)을 구(9)한 이(2)성계!',
+          options: [
+            { text: '1392년', why: '정답! 혼란한 일(1)상(3)을 구(9)한 이(2)성계! 조선 건국의 해예요.' },
+            { text: '1394년', why: '1394년은 건국 2년 만에 한양으로 이(2)사(4)한 해예요.' },
+            { text: '1592년', why: '1592년은 건국에서 앞자리 3→5를 바꾼(+200년) 임진왜란의 해예요.' },
+            { text: '1485년', why: '1485년은 조선 팔(8)도 법이 오(5)케이! 『경국대전』 완성의 해예요.' }
+          ]
+        },
+        {
+          id: 'sq2',
+          type: 'story',
+          typeLabel: '연상 힌트 → 연도',
+          prompt: "“건국 2년 만에 한양으로 이(2)사(4)!” 이 연상 스토리가 가리키는 해는?",
+          subhint: '1392년 조선 건국 바로 뒤를 생각해 봐요.',
+          correctIndex: 2,
+          story: '1394년 한양 천도 — 건국 2년 만에 한양으로 이(2)사(4)!',
+          options: [
+            { text: '1392년', why: '1392년은 이성계가 조선을 건국한 해예요. 한양 천도보다 2년 앞이에요.' },
+            { text: '1442년', why: '1442년은 세종 때 비의 양을 잰 측우기가 발명된 해예요.' },
+            { text: '1394년', why: '정답! 1392년 건국 후 딱 2년 만에 한양으로 이(2)사(4)한 1394년이에요.' },
+            { text: '1446년', why: '1446년은 훈민정음을 만든 지 3년 뒤에 백성에게 반포한 해예요.' }
+          ]
+        },
+        {
+          id: 'sq3',
+          type: 'year',
+          typeLabel: '연도 → 사건',
+          prompt: '1442년에 일어난 일로 알맞은 것은?',
+          subhint: '훈민정음 창제(1443년) 바로 1년 전의 과학 발명품이에요!',
+          correctIndex: 1,
+          story: '1442년 측우기 발명 — 훈민정음 창제 바로 1년 전, 비의 양을 잰 과학 기구!',
+          options: [
+            { text: '훈민정음 반포', why: '훈민정음 반포는 창제(1443) 3년 뒤인 1446년이에요.' },
+            { text: '측우기 발명', why: '정답! 훈민정음 창제 바로 1년 전인 1442년에 측우기를 발명했어요.' },
+            { text: '『경국대전』 완성', why: '『경국대전』 완성은 1485년(팔도 법이 오케이!)이에요.' },
+            { text: '수원 화성 완공', why: '수원 화성 완공은 조선 후기 정조 때인 1796년이에요.' }
+          ]
+        },
+        {
+          id: 'sq4',
+          type: 'story',
+          typeLabel: '연상 힌트 → 연도',
+          prompt: "“이(1)제 사(4)람답게 사(4)랑하며 삼(3)년 뒤 다 같이 쓰자!” 이 문장과 맞는 해는?",
+          subhint: '앞 글자의 숫자를 차례대로 읽어 보세요!',
+          correctIndex: 3,
+          story: '1443년 훈민정음 창제 — 이제 사람답게 사랑하며 3년 뒤(1446) 반포!',
+          options: [
+            { text: '1442년', why: '1442년은 훈민정음 창제 바로 1년 전, 측우기를 발명한 해예요.' },
+            { text: '1446년', why: '1446년은 창제 후 딱 3년 뒤에 훈민정음을 반포한 해예요.' },
+            { text: '1485년', why: '1485년은 법전 『경국대전』이 완성된 해예요.' },
+            { text: '1443년', why: '정답! 이(1)제 사(4)람답게 사(4)랑하며 삼(3)년 뒤 → 1443년 훈민정음 창제!' }
+          ]
+        },
+        {
+          id: 'sq5',
+          type: 'event',
+          typeLabel: '사건 → 연도',
+          prompt: '세종 대왕이 만든 훈민정음을 온 백성에게 널리 알린(반포) 해는?',
+          subhint: '창제(1443년)에서 딱 3년만 뒤로 가 보세요!',
+          correctIndex: 1,
+          story: '1446년 훈민정음 반포 — 창제(1443) 후 딱 3년 뒤 백성에게 널리 알림!',
+          options: [
+            { text: '1443년', why: '1443년은 글자를 처음 만든(창제) 해예요. 반포는 3년 뒤예요!' },
+            { text: '1446년', why: '정답! 1443년에 만들고 딱 3년 뒤인 1446년에 널리 알렸어요(반포).' },
+            { text: '1442년', why: '1442년은 창제보다 1년 앞선 측우기 발명 해예요.' },
+            { text: '1394년', why: '1394년은 한양 천도 해로, 세종 시대보다 훨씬 앞이에요.' }
+          ]
+        },
+        {
+          id: 'sq6',
+          type: 'story',
+          typeLabel: '연상 힌트 → 연도',
+          prompt: "“조선 팔(8)도 법이 오(5)케이!” 이 말맛으로 기억하는 사건의 연도는?",
+          subhint: '1400년대 후반, 성종 때 완성한 법전을 떠올려요!',
+          correctIndex: 2,
+          story: '1485년 『경국대전』 완성 — 조선 팔(8)도 법이 오(5)케이!',
+          options: [
+            { text: '1446년', why: '1446년은 법전이 아니라 훈민정음을 반포한 해예요.' },
+            { text: '1592년', why: '1592년은 임진왜란이 일어난 해예요.' },
+            { text: '1485년', why: '정답! 조선 팔(8)도 법이 오(5)케이! 1485년 『경국대전』 완성이에요.' },
+            { text: '1636년', why: '1636년은 6·3·6 리듬의 병자호란이 일어난 해예요.' }
+          ]
+        },
+        {
+          id: 'sq7',
+          type: 'year',
+          typeLabel: '연도 → 사건',
+          prompt: '1485년에 완성되어 조선의 기본 법이 된 책은?',
+          subhint: '조선 팔(8)도 법이 오(5)케이!',
+          correctIndex: 0,
+          story: '1485년 『경국대전』 완성 — 조선 팔(8)도 법이 오(5)케이!',
+          options: [
+            { text: '『경국대전』', why: '정답! 1485년(팔도 법이 오케이!)에 완성된 조선의 기본 법전이에요.' },
+            { text: '훈민정음', why: '훈민정음은 우리 글자로, 창제는 1443년이고 반포는 1446년이에요.' },
+            { text: '측우기', why: '측우기는 책이 아니라 비의 양을 재는 기구이며 1442년에 발명됐어요.' },
+            { text: '수원 화성', why: '수원 화성은 책이 아니라 성곽이며 1796년에 완공됐어요.' }
+          ]
+        },
+        {
+          id: 'sq8',
+          type: 'event',
+          typeLabel: '사건 → 연도',
+          prompt: '1392년 조선 건국에서 딱 +200년 뒤, 이순신 장군이 나라를 지킨 임진왜란의 해는?',
+          subhint: '앞자리 숫자 3을 5로만 쏙 바꿔 보세요!',
+          correctIndex: 2,
+          story: '1592년 임진왜란 — 일(1)본이 오(5)니 구(9)하러 이(2)순신 출동!',
+          options: [
+            { text: '1392년', why: '1392년은 조선 건국 해예요. 앞자리 3을 5로 바꿔야 임진왜란!' },
+            { text: '1636년', why: '1636년은 임진왜란 뒤에 일어난 병자호란(6·3·6 리듬)이에요.' },
+            { text: '1592년', why: '정답! 일(1)본이 오(5)니 구(9)하러 이(2)순신 출동! 1592년이에요.' },
+            { text: '1796년', why: '1796년은 정조가 수원 화성을 완공한 해예요.' }
+          ]
+        },
+        {
+          id: 'sq9',
+          type: 'story',
+          typeLabel: '연상 힌트 → 연도',
+          prompt: "“6·3·6 리듬! 삼(3)전도 굴욕의 삼(3)육(6)!” 이 스토리와 맞는 전쟁 연도는?",
+          subhint: '임진왜란(1592년) 뒤에 일어난 청나라와의 전쟁이에요.',
+          correctIndex: 3,
+          story: '1636년 병자호란 — 6·3·6 리듬, 삼(3)전도 굴욕의 삼(3)육(6)!',
+          options: [
+            { text: '1592년', why: '1592년은 일본이 쳐들어온 임진왜란이에요.' },
+            { text: '1485년', why: '1485년은 전쟁이 아니라 『경국대전』이 완성된 해예요.' },
+            { text: '1796년', why: '1796년은 수원 화성이 완공된 해예요.' },
+            { text: '1636년', why: '정답! 삼(3)전도 굴욕의 삼(3)육(6), 1636년 병자호란이에요.' }
+          ]
+        },
+        {
+          id: 'sq10',
+          type: 'year',
+          typeLabel: '연도 → 사건',
+          prompt: '1636년에 일어난 사건은 무엇일까요?',
+          subhint: '삼(3)전도 굴욕의 삼(3)육(6)을 떠올려 보세요!',
+          correctIndex: 1,
+          story: '1636년 병자호란 — 청나라의 침입으로 남한산성에서 맞선 전쟁!',
+          options: [
+            { text: '임진왜란', why: '임진왜란은 1592년(일본이 오니 구하러 이순신!)이에요.' },
+            { text: '병자호란', why: '정답! 1636년은 6·3·6 리듬으로 외우는 병자호란의 해예요.' },
+            { text: '한양 천도', why: '한양 천도는 건국 2년 뒤인 1394년이에요.' },
+            { text: '수원 화성 완공', why: '수원 화성 완공은 1796년이에요.' }
+          ]
+        },
+        {
+          id: 'sq11',
+          type: 'story',
+          typeLabel: '연상 힌트 → 연도',
+          prompt: "“정조가 효심으로 일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽 완성!” 이 해는?",
+          subhint: '일(1)·흔(7)·구(9)·육(6) 숫자를 차례대로 모아 보세요!',
+          correctIndex: 0,
+          story: '1796년 수원 화성 완공 — 일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽!',
+          options: [
+            { text: '1796년', why: '정답! 일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽 → 1796년 수원 화성 완공!' },
+            { text: '1636년', why: '1636년은 병자호란(삼전도 굴욕의 삼육)이 일어난 해예요.' },
+            { text: '1592년', why: '1592년은 임진왜란이 일어난 해예요.' },
+            { text: '1485년', why: '1485년은 『경국대전』이 완성된 해예요.' }
+          ]
+        },
+        {
+          id: 'sq12',
+          type: 'year',
+          typeLabel: '연도 → 사건',
+          prompt: '1796년에 정조가 정약용의 거중기 등을 활용해 완공한 것은?',
+          subhint: '실학과 효심이 담긴 아름다운 성곽이에요!',
+          correctIndex: 2,
+          story: '1796년 수원 화성 완공 — 일(1)흔(7)번 구(9)경 가고 싶은 육(6)중한 성곽!',
+          options: [
+            { text: '한양 도읍 옮기기', why: '한양 천도는 건국 2년 만인 1394년의 일이에요.' },
+            { text: '측우기 발명', why: '측우기는 세종 때인 1442년에 발명했어요.' },
+            { text: '수원 화성 완공', why: '정답! 1796년은 정조가 효심으로 수원 화성을 완공한 해예요.' },
+            { text: '훈민정음 창제', why: '훈민정음 창제는 세종 때인 1443년이에요.' }
+          ]
+        }
+      ];
+
+      const BALLOON_COLORS = ['b-mint', 'b-sky', 'b-lav', 'b-butter', 'b-peach'];
+
+      // ---- 오디오 (Web Audio API) ----
+      let audioCtx = null;
+      let soundEnabled = true;
+      try {
+        if (localStorage.getItem(SOUND_KEY) === 'off') soundEnabled = false;
+      } catch (e) {}
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.12) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+        gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startOffset);
+        osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+      }
+
+      function sfxPop() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        // 귀여운 풍선 팡! 소리 + 상승 화음
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.09);
+        g.gain.setValueAtTime(0.22, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.11);
+        playTone(587.33, 0.05, 0.13, 'triangle', 0.12);
+        playTone(880, 0.12, 0.2, 'triangle', 0.13);
+      }
+
+      function sfxCorrect() {
+        playTone(523.25, 0, 0.13, 'triangle', 0.12);
+        playTone(659.25, 0.08, 0.15, 'triangle', 0.12);
+        playTone(783.99, 0.16, 0.22, 'triangle', 0.13);
+      }
+
+      function sfxWrong() {
+        playTone(280, 0, 0.15, 'sine', 0.11);
+        playTone(215, 0.11, 0.22, 'sine', 0.1);
+      }
+
+      function sfxTap() {
+        playTone(460, 0, 0.055, 'sine', 0.065);
+      }
+
+      function sfxHint() {
+        playTone(659.25, 0, 0.1, 'sine', 0.08);
+        playTone(783.99, 0.08, 0.14, 'sine', 0.08);
+      }
+
+      function sfxMastered() {
+        playTone(523.25, 0, 0.12, 'triangle', 0.12);
+        playTone(659.25, 0.08, 0.12, 'triangle', 0.12);
+        playTone(783.99, 0.16, 0.12, 'triangle', 0.12);
+        playTone(1046.5, 0.24, 0.32, 'triangle', 0.14);
+      }
+
+      // 축하 콘페티
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = window.innerWidth;
+        const h = canvas.height = window.innerHeight;
+        const colors = ['#5BC49B', '#5AAEE6', '#A082F0', '#F5C542', '#FF9FB0'];
+        const pieces = Array.from({ length: 48 }, () => ({
+          x: w * (0.18 + Math.random() * 0.64),
+          y: h * 0.24 + Math.random() * 40,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -Math.random() * 9 - 3,
+          size: 7 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 14
+        }));
+        let frame = 0;
+        const maxFrames = 68;
+        function tick() {
+          frame++;
+          ctx.clearRect(0, 0, w, h);
+          pieces.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.globalAlpha = Math.max(0, 1 - frame / maxFrames);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          });
+          if (frame < maxFrames) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, w, h);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // 토스트
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // ---- localStorage 오답노트 ----
+      let wrongStore = {};
+
+      function loadWrongStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') wrongStore = parsed;
+          }
+        } catch (e) { wrongStore = {}; }
+      }
+
+      function saveWrongStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(wrongStore));
+        } catch (e) {}
+        updateWrongBadge();
+      }
+
+      function recordWrong(entry) {
+        const existing = wrongStore[entry.id];
+        if (existing) {
+          existing.wrongCount = (existing.wrongCount || 1) + 1;
+          existing.streak = 0;
+          existing.mastered = false;
+          existing.lastWrongAt = new Date().toISOString();
+          if (entry.note) existing.note = entry.note;
+        } else {
+          wrongStore[entry.id] = {
+            ...entry,
+            streak: 0,
+            wrongCount: 1,
+            mastered: false,
+            lastWrongAt: new Date().toISOString()
+          };
+        }
+        saveWrongStore();
+      }
+
+      function getActiveWrong() { return Object.values(wrongStore).filter(x => !x.mastered); }
+      function getMasteredWrong() { return Object.values(wrongStore).filter(x => x.mastered); }
+
+      function updateWrongBadge() {
+        const a = getActiveWrong().length;
+        const m = getMasteredWrong().length;
+        const badge = document.getElementById('wrongTabBadge');
+        badge.textContent = String(a);
+        badge.classList.toggle('zero', a === 0);
+        const tabA = document.getElementById('wrongActiveTab');
+        const tabM = document.getElementById('wrongMasteredTab');
+        if (tabA) tabA.textContent = `도전 중 (${a})`;
+        if (tabM) tabM.textContent = `정복 완료! (${m})`;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getTodayYMD() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      // ---- 모드 전환 ----
+      let currentMode = 'story';
+
+      function switchMode(mode) {
+        currentMode = mode;
+        stopBalloonTimer();
+
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+          const act = btn.dataset.mode === mode;
+          btn.classList.toggle('active', act);
+          btn.setAttribute('aria-selected', act ? 'true' : 'false');
+        });
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === `view-${mode}`);
+        });
+        sfxTap();
+
+        if (mode === 'balloon') {
+          if (balloonDeck.length === 0 || balloonIndex >= balloonDeck.length) {
+            startBalloonGame();
+          } else {
+            renderBalloonRound();
+          }
+        } else if (mode === 'wrong') {
+          renderWrongView();
+        }
+      }
+
+      // ---- 탭 1: 연상 스토리 뒤집기 카드 ----
+      let allFlipped = false;
+
+      function renderStoryCards() {
+        const grid = document.getElementById('storyGrid');
+        grid.innerHTML = EVENTS.map(ev => `
+          <div class="flip-card theme-${ev.theme}" data-id="${ev.id}" tabindex="0" role="button" aria-label="${ev.year}년 ${ev.title} 카드 뒤집기">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <div class="fc-top">
+                  <span class="fc-badge">${ev.badge}</span>
+                  <span class="fc-emoji" aria-hidden="true">${ev.emoji}</span>
+                </div>
+                <div>
+                  <div class="fc-year">${ev.year}년</div>
+                  <div class="fc-event">${ev.title}</div>
+                </div>
+                <div class="fc-flip-hint">
+                  <span>눌러서 스토리 보기</span>
+                  <span>↻</span>
+                </div>
+              </div>
+              <div class="flip-face flip-back">
+                <div class="fc-top">
+                  <span class="fc-badge">${ev.year} · ${ev.title}</span>
+                  <span class="fc-emoji" aria-hidden="true">💡</span>
+                </div>
+                <div class="fc-story">${ev.storyHtml}</div>
+                <div class="fc-note">${ev.note}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.flip-card').forEach(card => {
+          const toggle = () => {
+            sfxTap();
+            card.classList.toggle('flipped');
+          };
+          card.addEventListener('click', toggle);
+          card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggle();
+            }
+          });
+        });
+      }
+
+      // ---- 탭 2: 풍선 팡팡 게임 (2단계 자동 힌트) ----
+      const BALLOON_ROUND_MS = 14000; // 전체 타이머 14초
+      const HINT1_MS = 4500;          // 1단계 힌트 자동 등장 (4.5초)
+      const HINT2_MS = 9500;          // 2단계 힌트 자동 등장 (9.5초)
+
+      let balloonDeck = [];
+      let balloonIndex = 0;
+      let balloonScore = 0;
+      let balloonSolved = false;
+      let balloonWrongTried = false;
+      let balloonWrongIds = [];
+      let balloonTimerId = null;
+      let balloonElapsed = 0;
+      let hintStage = 0; // 0, 1, 2
+      let currentBalloons = [];
+
+      function stopBalloonTimer() {
+        if (balloonTimerId !== null) {
+          clearInterval(balloonTimerId);
+          balloonTimerId = null;
+        }
+      }
+
+      function startBalloonGame() {
+        stopBalloonTimer();
+        balloonDeck = shuffle(EVENTS);
+        balloonIndex = 0;
+        balloonScore = 0;
+        balloonWrongIds = [];
+        renderBalloonRound();
+      }
+
+      function pickDistractors(targetEvent, count = 3) {
+        const others = shuffle(EVENTS.filter(e => e.id !== targetEvent.id));
+        return others.slice(0, count);
+      }
+
+      function renderBalloonRound() {
+        stopBalloonTimer();
+        const area = document.getElementById('balloonGameArea');
+        const progText = document.getElementById('balloonProgressText');
+        const scoreText = document.getElementById('balloonScoreText');
+
+        if (balloonIndex >= balloonDeck.length) {
+          progText.textContent = `${balloonDeck.length} / ${balloonDeck.length}`;
+          scoreText.textContent = `팡! 성공 ${balloonScore}개`;
+          const pct = Math.round((balloonScore / balloonDeck.length) * 100);
+          area.innerHTML = `
+            <div class="empty-state" style="background: var(--mint-card); border-color: var(--mint-line);">
+              <div class="es-emoji">${pct >= 80 ? '🎉' : '🎈'}</div>
+              <h3>풍선 팡팡 완주! 한 번에 팡! ${balloonScore} / ${balloonDeck.length}</h3>
+              <p>${balloonWrongIds.length > 0
+                ? `중간에 헷갈렸던 ${balloonWrongIds.length}개는 오답노트에 자동 저장했어요!`
+                : '와! 모든 연도 풍선을 한 번에 팡팡 터뜨렸어요!'}</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="primary-btn sky" id="replayBalloonBtn">🎈 다시 풍선 팡팡!</button>
+                ${balloonWrongIds.length > 0 ? `<button type="button" class="primary-btn lav" id="balloonToWrongBtn">🔥 오답노트 복습</button>` : ''}
+                <button type="button" class="primary-btn mint" id="balloonToQuizBtn">📝 스토리 퀴즈 도전</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('replayBalloonBtn').addEventListener('click', startBalloonGame);
+          const toW = document.getElementById('balloonToWrongBtn');
+          if (toW) toW.addEventListener('click', () => switchMode('wrong'));
+          document.getElementById('balloonToQuizBtn').addEventListener('click', () => switchMode('quiz'));
+          launchConfetti();
+          return;
+        }
+
+        const ev = balloonDeck[balloonIndex];
+        balloonSolved = false;
+        balloonWrongTried = false;
+        balloonElapsed = 0;
+        hintStage = 0;
+
+        progText.textContent = `${balloonIndex + 1} / ${balloonDeck.length}`;
+        scoreText.textContent = `팡! 성공 ${balloonScore}개`;
+
+        currentBalloons = shuffle([ev, ...pickDistractors(ev, 3)]);
+        const colors = shuffle(BALLOON_COLORS);
+
+        const h1Pct = Math.round((HINT1_MS / BALLOON_ROUND_MS) * 100);
+        const h2Pct = Math.round((HINT2_MS / BALLOON_ROUND_MS) * 100);
+
+        area.innerHTML = `
+          <div class="balloon-prompt-box">
+            <span class="bp-tag">🎈 알맞은 연도 풍선을 팡! 눌러 보세요</span>
+            <h2 class="bp-question">${ev.prompt}</h2>
+          </div>
+
+          <div class="timer-wrap">
+            <div class="timer-meta">
+              <span id="timerLabel">⏱️ 힌트가 곧 열려요! (0.0초)</span>
+              <span>① 4.5초 1단계 힌트 · ② 9.5초 연상 힌트</span>
+            </div>
+            <div class="timer-track">
+              <div class="timer-fill" id="timerFill"></div>
+              <div class="hint-marker" id="hm1" style="left:${h1Pct}%;" title="1단계 힌트">①</div>
+              <div class="hint-marker" id="hm2" style="left:${h2Pct}%;" title="2단계 힌트">②</div>
+            </div>
+          </div>
+
+          <div class="auto-hints-area" id="autoHintsArea"></div>
+
+          <div class="balloon-sky" id="balloonSky">
+            <div class="cloud c1" aria-hidden="true"></div>
+            <div class="cloud c2" aria-hidden="true"></div>
+            <div class="cloud c3" aria-hidden="true"></div>
+            ${currentBalloons.map((b, i) => `
+              <div class="balloon-slot">
+                <button type="button"
+                        class="balloon-btn ${colors[i]}"
+                        data-ev-id="${b.id}"
+                        data-year="${b.year}"
+                        style="--dur:${(3.3 + i * 0.45).toFixed(2)}s; --delay:${(-i * 0.7).toFixed(2)}s;"
+                        aria-label="${b.year}년 풍선">
+                  <span class="b-year">${b.year}</span>
+                  <span class="b-unit">년</span>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="balloon-result-box" id="balloonResultBox"></div>
+        `;
+
+        area.querySelectorAll('.balloon-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleBalloonTap(btn, ev));
+        });
+
+        startBalloonTimer(ev);
+      }
+
+      function startBalloonTimer(ev) {
+        stopBalloonTimer();
+        balloonTimerId = setInterval(() => {
+          if (currentMode !== 'balloon' || balloonSolved) {
+            stopBalloonTimer();
+            return;
+          }
+          balloonElapsed += 120;
+          const pct = Math.min(100, (balloonElapsed / BALLOON_ROUND_MS) * 100);
+          const fill = document.getElementById('timerFill');
+          const lbl = document.getElementById('timerLabel');
+          if (fill) fill.style.width = pct + '%';
+
+          if (balloonElapsed >= HINT1_MS && hintStage < 1) {
+            unlockHintStage(1, ev);
+          }
+          if (balloonElapsed >= HINT2_MS && hintStage < 2) {
+            unlockHintStage(2, ev);
+          }
+
+          if (lbl) {
+            const sec = (Math.min(balloonElapsed, BALLOON_ROUND_MS) / 1000).toFixed(1);
+            if (balloonElapsed >= BALLOON_ROUND_MS) {
+              lbl.textContent = '✨ 힌트 2단계 완료! 천천히 정답 풍선을 팡! 눌러 보세요.';
+            } else {
+              lbl.textContent = `⏱️ 생각 시간 ${sec}초`;
+            }
+          }
+
+          if (balloonElapsed >= BALLOON_ROUND_MS) {
+            // 끝까지 못 눌렀을 때 정답 풍선을 은은하게 반짝여 줌
+            const targetBtn = document.querySelector(`.balloon-btn[data-ev-id="${ev.id}"]`);
+            if (targetBtn && !balloonSolved) targetBtn.classList.add('hint-glow');
+            stopBalloonTimer();
+          }
+        }, 120);
+      }
+
+      function unlockHintStage(stage, ev) {
+        if (stage <= hintStage) return;
+        const hintsArea = document.getElementById('autoHintsArea');
+        if (!hintsArea) return;
+        sfxHint();
+
+        if (stage >= 1 && hintStage < 1) {
+          hintStage = 1;
+          const m1 = document.getElementById('hm1');
+          if (m1) m1.classList.add('unlocked');
+          const div = document.createElement('div');
+          div.className = 'hint-banner stage1';
+          div.innerHTML = `<span class="hint-step-tag">1단계 힌트</span><span>${ev.hint1}</span>`;
+          hintsArea.appendChild(div);
+        }
+        if (stage >= 2 && hintStage < 2) {
+          hintStage = 2;
+          const m2 = document.getElementById('hm2');
+          if (m2) m2.classList.add('unlocked');
+          const div = document.createElement('div');
+          div.className = 'hint-banner stage2';
+          div.innerHTML = `<span class="hint-step-tag">2단계 힌트</span><span>${ev.hint2}</span>`;
+          hintsArea.appendChild(div);
+        }
+      }
+
+      function spawnPopParticles(btn) {
+        const sky = document.getElementById('balloonSky');
+        if (!sky) return;
+        const skyRect = sky.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        const cx = btnRect.left - skyRect.left + btnRect.width / 2;
+        const cy = btnRect.top - skyRect.top + btnRect.height / 2;
+        const colors = ['#5BC49B', '#5AAEE6', '#A082F0', '#F5C542', '#FF9FB0', '#FFFFFF'];
+
+        for (let i = 0; i < 14; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'pop-particle';
+          const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.25;
+          const dist = 48 + Math.random() * 52;
+          dot.style.left = `${cx}px`;
+          dot.style.top = `${cy}px`;
+          dot.style.background = colors[i % colors.length];
+          dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+          sky.appendChild(dot);
+          setTimeout(() => dot.remove(), 620);
+        }
+      }
+
+      function handleBalloonTap(btn, targetEv) {
+        if (balloonSolved) return;
+        const pickedId = btn.dataset.evId;
+        const pickedEv = EVENTS.find(e => e.id === pickedId);
+        const resBox = document.getElementById('balloonResultBox');
+
+        if (pickedId === targetEv.id) {
+          balloonSolved = true;
+          stopBalloonTimer();
+          sfxPop();
+          spawnPopParticles(btn);
+          btn.classList.add('popped');
+          btn.classList.remove('hint-glow');
+
+          if (!balloonWrongTried) {
+            balloonScore++;
+            document.getElementById('balloonScoreText').textContent = `팡! 성공 ${balloonScore}개`;
+          }
+
+          resBox.className = 'balloon-result-box show ok';
+          resBox.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:1.05rem; font-weight:900;">🎉 팡! 정답! ${targetEv.year}년 ${targetEv.title}</div>
+                <div style="font-size:0.92rem; font-weight:700; color:var(--ink); margin-top:4px;">💡 ${targetEv.storyHtml}</div>
+              </div>
+              <button type="button" class="primary-btn mint" id="nextBalloonBtn">
+                ${balloonIndex >= balloonDeck.length - 1 ? '결과 보기 →' : '다음 풍선 →'}
+              </button>
+            </div>
+          `;
+          document.getElementById('nextBalloonBtn').addEventListener('click', () => {
+            sfxTap();
+            balloonIndex++;
+            renderBalloonRound();
+          });
+        } else {
+          balloonWrongTried = true;
+          sfxWrong();
+          btn.classList.remove('wrong-pop');
+          void btn.offsetWidth;
+          btn.classList.add('wrong-pop');
+          setTimeout(() => btn.classList.remove('wrong-pop'), 520);
+
+          if (!balloonWrongIds.includes(targetEv.id)) balloonWrongIds.push(targetEv.id);
+
+          // 오답노트 자동 저장
+          recordWrong({
+            id: `balloon_${targetEv.id}`,
+            source: '풍선 팡팡',
+            quizQuestionId: findMatchingQuizId(targetEv.id),
+            yearLabel: `${targetEv.year}년 ${targetEv.title}`,
+            title: targetEv.prompt,
+            story: targetEv.storyPlain,
+            note: `헷갈린 풍선: ${pickedEv.year}년(${pickedEv.title}) → 정답: ${targetEv.year}년`
+          });
+
+          resBox.className = 'balloon-result-box show no';
+          resBox.innerHTML = `
+            <div style="font-size:0.94rem; font-weight:800;">
+              ❌ <strong>${pickedEv.year}년</strong>은 <strong>${pickedEv.title}</strong>이에요! 다시 팡! 눌러 보세요.
+            </div>
+          `;
+          if (hintStage < 1) unlockHintStage(1, targetEv);
+        }
+      }
+
+      function findMatchingQuizId(evId) {
+        const map = {
+          e1392: 'sq1',
+          e1394: 'sq2',
+          e1442: 'sq3',
+          e1443: 'sq4',
+          e1446: 'sq5',
+          e1485: 'sq6',
+          e1592: 'sq8',
+          e1636: 'sq9',
+          e1796: 'sq11'
+        };
+        return map[evId] || 'sq1';
+      }
+
+      // ---- 탭 3: 스토리 퀴즈 (객관식) ----
+      let quizFilter = 'all';
+      let quizDeck = [];
+      let quizIndex = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+      let quizWrongThisRound = [];
+
+      function startQuiz(filter) {
+        quizFilter = filter;
+        const pool = filter === 'all'
+          ? QUIZ_QUESTIONS
+          : QUIZ_QUESTIONS.filter(q => q.type === filter);
+        quizDeck = shuffle(pool);
+        quizIndex = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        quizWrongThisRound = [];
+
+        document.querySelectorAll('#quizFilterGroup .filter-chip').forEach(ch => {
+          ch.classList.toggle('active', ch.dataset.filter === filter);
+        });
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const body = document.getElementById('quizBody');
+        const progText = document.getElementById('quizProgressText');
+        const scoreText = document.getElementById('quizScoreText');
+        const fill = document.getElementById('quizProgressFill');
+
+        if (quizIndex >= quizDeck.length) {
+          const pct = Math.round((quizScore / quizDeck.length) * 100);
+          progText.textContent = `${quizDeck.length} / ${quizDeck.length}`;
+          scoreText.textContent = `정답 ${quizScore}개`;
+          fill.style.width = '100%';
+          body.innerHTML = `
+            <div class="empty-state" style="background: var(--mint-card); border-color: var(--mint-line);">
+              <div class="es-emoji">${pct >= 80 ? '🎉' : '💪'}</div>
+              <h3>스토리 퀴즈 완주! ${quizDeck.length}문제 중 ${quizScore}개 정답 (${pct}%)</h3>
+              <p>${quizWrongThisRound.length > 0
+                ? `틀린 ${quizWrongThisRound.length}문제는 오답노트에 저장했어요. 3연속 정답으로 졸업해 봐요!`
+                : '와! 모든 문제를 말맛 스토리로 완벽하게 맞췄어요!'}</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="primary-btn mint" id="retryQuizBtn">🔄 다시 풀기</button>
+                ${quizWrongThisRound.length > 0 ? `<button type="button" class="primary-btn lav" id="goWrongBtn">🔥 오답노트 가기</button>` : ''}
+                <button type="button" class="primary-btn sky" id="goBalloonFromQuiz">🎈 풍선 팡팡</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('retryQuizBtn').addEventListener('click', () => startQuiz(quizFilter));
+          const gw = document.getElementById('goWrongBtn');
+          if (gw) gw.addEventListener('click', () => switchMode('wrong'));
+          document.getElementById('goBalloonFromQuiz').addEventListener('click', () => switchMode('balloon'));
+          if (pct >= 80) launchConfetti();
+          return;
+        }
+
+        const q = quizDeck[quizIndex];
+        quizAnswered = false;
+        progText.textContent = `${quizIndex + 1} / ${quizDeck.length}`;
+        scoreText.textContent = `정답 ${quizScore}개`;
+        fill.style.width = `${Math.round((quizIndex / quizDeck.length) * 100)}%`;
+
+        const typeCls = q.type === 'year' ? 't-year' : (q.type === 'event' ? 't-event' : 't-story');
+        body.innerHTML = `
+          <div class="q-type-row">
+            <span class="q-type-badge ${typeCls}">${q.typeLabel}</span>
+          </div>
+          <h2 class="q-title">${q.prompt}</h2>
+          <p class="q-subhint">힌트: ${q.subhint}</p>
+          <div class="options-grid" id="quizOptionsGrid">
+            ${q.options.map((opt, idx) => `
+              <button type="button" class="opt-btn" data-idx="${idx}">
+                <span class="opt-num">${idx + 1}</span>
+                <span>${opt.text}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedbackArea"></div>
+        `;
+
+        document.querySelectorAll('#quizOptionsGrid .opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleQuizAnswer(Number(btn.dataset.idx)));
+        });
+      }
+
+      function handleQuizAnswer(pickedIdx) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+
+        const q = quizDeck[quizIndex];
+        const isCorrect = pickedIdx === q.correctIndex;
+        document.querySelectorAll('#quizOptionsGrid .opt-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.correctIndex) btn.classList.add('correct');
+          else if (idx === pickedIdx && !isCorrect) btn.classList.add('wrong-selected');
+          else btn.classList.add('dimmed');
+        });
+
+        if (isCorrect) {
+          quizScore++;
+          sfxCorrect();
+          document.getElementById('quizScoreText').textContent = `정답 ${quizScore}개`;
+        } else {
+          sfxWrong();
+          quizWrongThisRound.push(q.id);
+          const panel = document.getElementById('quizContainer');
+          panel.classList.remove('shake');
+          void panel.offsetWidth;
+          panel.classList.add('shake');
+
+          recordWrong({
+            id: q.id,
+            source: '스토리 퀴즈',
+            quizQuestionId: q.id,
+            yearLabel: q.options[q.correctIndex].text,
+            title: q.prompt,
+            story: q.story,
+            note: `내가 고른 오답: "${q.options[pickedIdx].text}" → 정답: "${q.options[q.correctIndex].text}"`
+          });
+        }
+
+        const area = document.getElementById('quizFeedbackArea');
+        area.innerHTML = buildOptionExplanationHtml(q, pickedIdx, isCorrect, quizIndex === quizDeck.length - 1 ? '결과 보기 →' : '다음 문제 →', 'nextQuizBtn');
+        document.getElementById('nextQuizBtn').addEventListener('click', () => {
+          sfxTap();
+          quizIndex++;
+          renderQuizQuestion();
+        });
+      }
+
+      function buildOptionExplanationHtml(q, pickedIdx, isCorrect, nextLabel, nextBtnId) {
+        const rows = q.options.map((opt, idx) => {
+          const isAns = idx === q.correctIndex;
+          const isPickedWrong = !isAns && idx === pickedIdx;
+          const cls = isAns ? 'is-correct' : (isPickedWrong ? 'is-picked-wrong' : '');
+          const tagCls = isAns ? 'ok' : (isPickedWrong ? 'picked-wrong' : 'other');
+          const tagText = isAns ? '정답' : (isPickedWrong ? '내가 고른 오답' : '다른 보기');
+          return `
+            <div class="why-item ${cls}">
+              <span class="why-tag ${tagCls}">${tagText}</span>
+              <div><strong>${idx + 1}. ${opt.text}</strong> — ${opt.why}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="feedback-box ${isCorrect ? 'ok' : 'no'}">
+            <div class="fb-head">
+              <div class="fb-title">${isCorrect ? '✅ 정답이에요!' : '❌ 아쉬워요! 오답노트에 저장했어요.'}</div>
+            </div>
+            <p class="fb-story">💡 연상 스토리: ${q.story}</p>
+            <div class="why-header">🔎 오답인 이유 살펴보기 (모든 보기 해설)</div>
+            <div class="why-list">${rows}</div>
+            <div class="next-row">
+              <button type="button" class="primary-btn ${isCorrect ? 'mint' : ''}" id="${nextBtnId}">${nextLabel}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ---- 탭 4: 오답노트 (3연속 정답 졸업) ----
+      let wrongTab = 'active';
+      let runnerQueue = [];
+      let runnerIdx = 0;
+      let runnerAnswered = false;
+
+      function renderWrongView() {
+        updateWrongBadge();
+        const activeItems = getActiveWrong();
+        const masteredItems = getMasteredWrong();
+
+        document.getElementById('wrongActiveTab').classList.toggle('active', wrongTab === 'active');
+        document.getElementById('wrongMasteredTab').classList.toggle('active', wrongTab === 'mastered');
+
+        const runnerArea = document.getElementById('wrongRunnerArea');
+        if (runnerQueue.length > 0) renderWrongRunner();
+        else { runnerArea.style.display = 'none'; runnerArea.innerHTML = ''; }
+
+        const listArea = document.getElementById('wrongListArea');
+        const items = wrongTab === 'active' ? activeItems : masteredItems;
+
+        if (items.length === 0) {
+          listArea.innerHTML = `
+            <div class="empty-state">
+              <div class="es-emoji">${wrongTab === 'active' ? '🌟' : '🎯'}</div>
+              <h3>${wrongTab === 'active' ? '아직 틀린 문제가 없어요!' : '아직 정복 완료한 카드가 없어요.'}</h3>
+              <p>${wrongTab === 'active'
+                ? '풍선 팡팡이나 스토리 퀴즈를 풀면 헷갈린 문제가 자동으로 모여요.'
+                : '도전 중 탭에서 같은 문제를 3번 연속 맞추면 정복 완료로 졸업해요!'}</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="primary-btn sky" id="emptyToBalloon">🎈 풍선 팡팡</button>
+                <button type="button" class="primary-btn mint" id="emptyToQuiz">📝 스토리 퀴즈</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('emptyToBalloon').addEventListener('click', () => switchMode('balloon'));
+          document.getElementById('emptyToQuiz').addEventListener('click', () => switchMode('quiz'));
+          return;
+        }
+
+        const topBar = wrongTab === 'active'
+          ? `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+               <span style="font-size:0.9rem; font-weight:700; color:var(--ink-soft);">같은 카드를 <strong>3번 연속(●●●)</strong> 맞추면 <span style="color:var(--mint-deep);">정복 완료!</span>로 졸업해요.</span>
+               <button type="button" class="primary-btn lav" id="runAllWrongBtn">🚀 도전 중 전체 연속 풀기 (${activeItems.length})</button>
+             </div>`
+          : `<div style="font-size:0.9rem; font-weight:700; color:var(--mint-deep); margin-bottom:10px;">🎉 3연속 정답으로 멋지게 정복한 문제들이에요!</div>`;
+
+        listArea.innerHTML = topBar + `
+          <div class="wrong-grid">
+            ${items.map(item => {
+              const s = Math.min(3, item.streak || 0);
+              const dots = [0, 1, 2].map(i => `<span class="dot-gauge ${i < s ? 'filled' : ''}"></span>`).join('');
+              return `
+                <article class="wrong-card ${item.mastered ? 'mastered' : ''}">
+                  <div>
+                    <div class="wc-top">
+                      <span class="wc-source">${item.source}</span>
+                      ${item.mastered
+                        ? `<span class="mastered-stamp">🏆 정복 완료!</span>`
+                        : `<span class="streak-gauge">${dots} <span style="margin-left:3px;">${s}/3</span></span>`
+                      }
+                    </div>
+                    <h3 class="wc-title">${item.title}</h3>
+                    <div class="wc-meta">
+                      <div><strong>연상 스토리:</strong> ${item.story}</div>
+                      ${item.note ? `<div style="margin-top:4px; color:var(--coral-deep);">${item.note}</div>` : ''}
+                    </div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span style="font-size:0.78rem; color:var(--ink-muted); font-weight:700;">틀린 횟수 ${item.wrongCount || 1}회</span>
+                    ${item.mastered
+                      ? `<button type="button" class="pill-btn" data-repractice="${item.id}">다시 복습</button>`
+                      : `<button type="button" class="primary-btn mint" style="padding:8px 14px; font-size:0.86rem;" data-retry-one="${item.id}">다시 풀기</button>`
+                    }
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const runAll = document.getElementById('runAllWrongBtn');
+        if (runAll) {
+          runAll.addEventListener('click', () => {
+            sfxTap();
+            runnerQueue = activeItems.map(x => x.id);
+            runnerIdx = 0;
+            renderWrongRunner();
+          });
+        }
+        listArea.querySelectorAll('[data-retry-one]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfxTap();
+            runnerQueue = [btn.dataset.retryOne];
+            runnerIdx = 0;
+            renderWrongRunner();
+            document.getElementById('wrongRunnerArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+        listArea.querySelectorAll('[data-repractice]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.repractice;
+            if (wrongStore[id]) {
+              wrongStore[id].mastered = false;
+              wrongStore[id].streak = 0;
+              saveWrongStore();
+              wrongTab = 'active';
+              runnerQueue = [id];
+              runnerIdx = 0;
+              renderWrongView();
+            }
+          });
+        });
+      }
+
+      function renderWrongRunner() {
+        const area = document.getElementById('wrongRunnerArea');
+        if (runnerIdx >= runnerQueue.length) {
+          runnerQueue = [];
+          area.style.display = 'none';
+          area.innerHTML = '';
+          renderWrongView();
+          return;
+        }
+        const item = wrongStore[runnerQueue[runnerIdx]];
+        if (!item) { runnerIdx++; renderWrongRunner(); return; }
+
+        const q = QUIZ_QUESTIONS.find(x => x.id === item.quizQuestionId) || QUIZ_QUESTIONS[0];
+        runnerAnswered = false;
+        area.style.display = 'block';
+
+        const s = Math.min(3, item.streak || 0);
+        const dots = [0, 1, 2].map(i => `<span class="dot-gauge ${i < s ? 'filled' : ''}"></span>`).join('');
+
+        area.innerHTML = `
+          <div class="panel-card lav-theme" style="margin-bottom:0;">
+            <div class="control-row" style="margin-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="wc-source" style="font-size:0.82rem;">${item.source} 복습</span>
+                <span class="streak-gauge" style="background:var(--white); padding:5px 10px; border-radius:999px; border:2px solid var(--border-soft);">
+                  3연속 게이지: ${dots} <span style="margin-left:4px;">${s}/3</span>
+                </span>
+              </div>
+              <button type="button" class="pill-btn" id="closeRunnerBtn">닫기 ✕</button>
+            </div>
+            <h3 class="q-title" style="font-size:1.18rem;">${q.prompt}</h3>
+            <p class="q-subhint" style="margin-bottom:14px;">힌트: ${q.subhint}</p>
+            <div class="options-grid" id="runnerOptionsGrid">
+              ${q.options.map((opt, idx) => `
+                <button type="button" class="opt-btn" data-idx="${idx}">
+                  <span class="opt-num">${idx + 1}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="runnerFeedbackArea"></div>
+          </div>
+        `;
+
+        document.getElementById('closeRunnerBtn').addEventListener('click', () => {
+          runnerQueue = [];
+          area.style.display = 'none';
+          renderWrongView();
+        });
+
+        area.querySelectorAll('#runnerOptionsGrid .opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (runnerAnswered) return;
+            runnerAnswered = true;
+            const pickedIdx = Number(btn.dataset.idx);
+            const isCorrect = pickedIdx === q.correctIndex;
+
+            area.querySelectorAll('#runnerOptionsGrid .opt-btn').forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === q.correctIndex) b.classList.add('correct');
+              else if (idx === pickedIdx && !isCorrect) b.classList.add('wrong-selected');
+              else b.classList.add('dimmed');
+            });
+
+            let statusMsg = '';
+            if (isCorrect) {
+              item.streak = (item.streak || 0) + 1;
+              if (item.streak >= 3) {
+                item.streak = 3;
+                item.mastered = true;
+                sfxMastered();
+                launchConfetti();
+                statusMsg = '🎉 3연속 정답! [정복 완료!]로 자동 졸업했어요!';
+                showToast('🏆 정복 완료! 자동 졸업 축하해요!');
+              } else {
+                sfxCorrect();
+                statusMsg = `좋아요! 연속 정답 게이지가 ${item.streak}/3이 되었어요!`;
+              }
+            } else {
+              item.streak = 0;
+              item.wrongCount = (item.wrongCount || 1) + 1;
+              sfxWrong();
+              statusMsg = '아쉬워요! 연속 정답 게이지가 0/3으로 초기화됐어요.';
+            }
+            saveWrongStore();
+
+            const fb = document.getElementById('runnerFeedbackArea');
+            const isLast = runnerIdx >= runnerQueue.length - 1;
+            fb.innerHTML = buildOptionExplanationHtml(q, pickedIdx, isCorrect, isLast ? '오답노트로 돌아가기' : '다음 문제 →', 'nextRunnerBtn');
+            const extra = document.createElement('div');
+            extra.style.cssText = 'margin-bottom:8px; font-weight:800; font-size:0.93rem; color:' + (isCorrect ? 'var(--mint-deep)' : 'var(--coral-deep)');
+            extra.textContent = statusMsg;
+            fb.querySelector('.fb-story').before(extra);
+
+            document.getElementById('nextRunnerBtn').addEventListener('click', () => {
+              sfxTap();
+              runnerIdx++;
+              renderWrongRunner();
+            });
+          });
+        });
+      }
+
+      // ---- Markdown 오답노트 내보내기 & 복사 ----
+      function getMdFilename() {
+        return `초5_사회2단원_연상스토리_오답노트_${getTodayYMD()}.md`;
+      }
+
+      function generateMarkdownNote() {
+        const today = getTodayYMD();
+        const active = getActiveWrong();
+        const mastered = getMasteredWrong();
+        const lines = [
+          `# 초5 사회 2단원 조선 연표 오답노트 (${today})`,
+          ``,
+          `- 앱: 연상 스토리 & 풍선 팡팡! 조선 연표 게임 (아이스크림 『사회 5-2』 2022 개정)`,
+          `- 핵심 기둥: **1392년 조선 건국** → **(+200년)** → **1592년 임진왜란** *(앞자리 3→5만 바꾸기!)*`,
+          `- 현황: 도전 중 ${active.length}개 / 정복 완료 ${mastered.length}개`,
+          ``,
+          `## 🔥 도전 중 (3연속 정답으로 졸업!)`
+        ];
+
+        if (active.length === 0) {
+          lines.push(`- 현재 도전 중인 오답이 없어요!`);
+        } else {
+          active.forEach((it, i) => {
+            const dots = '●'.repeat(it.streak || 0) + '○'.repeat(Math.max(0, 3 - (it.streak || 0)));
+            lines.push(`${i + 1}. **[${it.source}]** ${it.title}`);
+            lines.push(`   - 연속 정답 게이지: ${dots} (${it.streak || 0}/3) / 틀린 횟수: ${it.wrongCount || 1}회`);
+            lines.push(`   - 연상 스토리: ${it.story}`);
+            if (it.note) lines.push(`   - 헷갈린 점: ${it.note}`);
+          });
+        }
+
+        lines.push(``, `## 🏆 정복 완료!`);
+        if (mastered.length === 0) {
+          lines.push(`- 아직 정복 완료한 항목이 없어요.`);
+        } else {
+          mastered.forEach((it, i) => {
+            lines.push(`${i + 1}. ~~${it.title}~~ (●●● 정복 완료!)`);
+            lines.push(`   - 연상 스토리: ${it.story}`);
+          });
+        }
+
+        lines.push(``, `## 📖 한눈에 보는 말맛 연상 스토리표`);
+        EVENTS.forEach(ev => {
+          lines.push(`- **${ev.year}년 ${ev.title}**: ${ev.storyPlain}`);
+        });
+
+        return lines.join('\n');
+      }
+
+      function copyMarkdownNote() {
+        const text = generateMarkdownNote();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('📋 오답노트를 복사했어요!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 오답노트를 복사했어요!');
+        } catch (e) {
+          showToast('복사에 실패했어요. 미리보기에서 직접 복사해 주세요.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadMarkdownNote() {
+        const blob = new Blob([generateMarkdownNote()], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getMdFilename();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`💾 ${getMdFilename()} 저장 완료!`);
+      }
+
+      // ---- 이벤트 바인딩 ----
+      function bindEvents() {
+        const soundBtn = document.getElementById('soundToggleBtn');
+        const syncSoundUI = () => {
+          document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+          document.getElementById('soundLabel').textContent = soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+        };
+        syncSoundUI();
+        soundBtn.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          try { localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); } catch (e) {}
+          syncSoundUI();
+          if (soundEnabled) sfxTap();
+        });
+
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+        });
+
+        // 탭 1
+        document.getElementById('flipAllBtn').addEventListener('click', () => {
+          sfxTap();
+          allFlipped = !allFlipped;
+          document.querySelectorAll('#storyGrid .flip-card').forEach(c => c.classList.toggle('flipped', allFlipped));
+          document.getElementById('flipAllBtn').textContent = allFlipped ? '🔄 앞면으로 보기' : '🔄 전체 뒤집기';
+        });
+        document.getElementById('goBalloonFromStory').addEventListener('click', () => switchMode('balloon'));
+
+        // 탭 2
+        document.getElementById('hintNowBtn').addEventListener('click', () => {
+          if (currentMode !== 'balloon' || balloonSolved || balloonIndex >= balloonDeck.length) return;
+          const ev = balloonDeck[balloonIndex];
+          if (hintStage === 0) unlockHintStage(1, ev);
+          else if (hintStage === 1) unlockHintStage(2, ev);
+          else showToast('이미 2단계 힌트가 모두 열려 있어요!');
+        });
+        document.getElementById('restartBalloonBtn').addEventListener('click', () => {
+          sfxTap();
+          startBalloonGame();
+        });
+
+        // 탭 3
+        document.querySelectorAll('#quizFilterGroup .filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => { sfxTap(); startQuiz(btn.dataset.filter); });
+        });
+
+        // 탭 4
+        document.getElementById('wrongActiveTab').addEventListener('click', () => { sfxTap(); wrongTab = 'active'; renderWrongView(); });
+        document.getElementById('wrongMasteredTab').addEventListener('click', () => { sfxTap(); wrongTab = 'mastered'; renderWrongView(); });
+        document.getElementById('copyMdBtn').addEventListener('click', () => { sfxTap(); copyMarkdownNote(); });
+        document.getElementById('downloadMdBtn').addEventListener('click', () => { sfxTap(); downloadMarkdownNote(); });
+        document.getElementById('previewMdBtn').addEventListener('click', () => {
+          sfxTap();
+          document.getElementById('mdFileNameLabel').textContent = `파일명: ${getMdFilename()}`;
+          document.getElementById('mdPreviewText').textContent = generateMarkdownNote();
+          document.getElementById('mdModal').classList.add('open');
+        });
+        document.getElementById('resetWrongBtn').addEventListener('click', () => {
+          sfxTap();
+          document.getElementById('confirmResetModal').classList.add('open');
+        });
+
+        // 모달 닫기
+        document.getElementById('closeMdModal').addEventListener('click', () => document.getElementById('mdModal').classList.remove('open'));
+        document.getElementById('modalCopyBtn').addEventListener('click', copyMarkdownNote);
+        document.getElementById('modalDownloadBtn').addEventListener('click', downloadMarkdownNote);
+        document.getElementById('closeConfirmModal').addEventListener('click', () => document.getElementById('confirmResetModal').classList.remove('open'));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('confirmResetModal').classList.remove('open'));
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          wrongStore = {};
+          runnerQueue = [];
+          saveWrongStore();
+          document.getElementById('confirmResetModal').classList.remove('open');
+          renderWrongView();
+          showToast('🗑️ 오답 기록을 깨끗이 비웠어요.');
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(bd => {
+          bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach(bd => bd.classList.remove('open'));
+          }
+        });
+      }
+
+      // 초기화
+      loadWrongStore();
+      bindEvents();
+      updateWrongBadge();
+      renderStoryCards();
+      startQuiz('all');
+    })();
+  </script>
+</body>
+</html>
