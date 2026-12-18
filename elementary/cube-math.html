@@ -1,0 +1,3202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초등 5학년 2학기 수학 · 5. 직육면체</title>
+  <style id="offline-styles">
+    /* Preflight / Base Reset */
+    *, ::before, ::after { box-sizing: border-box; border: 0 solid #e5e7eb; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; line-height: inherit; }
+    h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+    p, blockquote, dl, dd, figure, pre { margin: 0; }
+    a { color: inherit; text-decoration: inherit; }
+    button, input, select, textarea { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
+    button, select { text-transform: none; }
+    button { background-color: transparent; background-image: none; cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+    img, svg, iframe { display: block; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    /* Display & Layout */
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .self-start { align-self: flex-start; }
+
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col-span-full { grid-column: 1 / -1; }
+
+    /* Position & Z-Index */
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .top-2\.5 { top: 0.625rem; }
+    .bottom-2 { bottom: 0.5rem; }
+    .left-2\.5 { left: 0.625rem; }
+    .right-2\.5 { right: 0.625rem; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-8 { width: 2rem; }
+    .w-10 { width: 2.5rem; }
+    .w-11 { width: 2.75rem; }
+    .w-12 { width: 3rem; }
+    .h-full { height: 100%; }
+    .h-2 { height: 0.5rem; }
+    .h-5 { height: 1.25rem; }
+    .h-6 { height: 1.5rem; }
+    .h-8 { height: 2rem; }
+    .h-11 { height: 2.75rem; }
+    .h-12 { height: 3rem; }
+    .h-24 { height: 6rem; }
+    .h-\[96px\] { height: 96px; }
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0px; }
+    .min-w-\[20px\] { min-width: 20px; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .max-w-\[200px\] { max-width: 200px; }
+    .max-w-\[220px\] { max-width: 220px; }
+    .aspect-video { aspect-ratio: 16 / 9; }
+
+    /* Spacing: margin & padding */
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .ml-auto { margin-left: auto; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+
+    .p-1 { padding: 0.25rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-10 { padding: 2.5rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-16 { padding-bottom: 4rem; }
+
+    /* Gaps */
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-6 { gap: 1.5rem; }
+
+    /* Space-Y */
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+
+    /* Overflow */
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+
+    /* Typography */
+    .text-\[10px\] { font-size: 10px; line-height: 1.35; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.4; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.35rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.6rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .leading-none { line-height: 1; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .whitespace-pre-line { white-space: pre-line; }
+    .underline { text-decoration-line: underline; }
+    .hover\:underline:hover { text-decoration-line: underline; }
+
+    /* Text Colors */
+    .text-white { color: #ffffff; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-blue-300 { color: #93c5fd; }
+    .text-blue-600 { color: #2563eb; }
+    .text-blue-700 { color: #1d4ed8; }
+    .text-blue-800 { color: #1e40af; }
+    .text-blue-900 { color: #1e3a8a; }
+    .text-teal-600 { color: #0d9488; }
+    .text-teal-700 { color: #0f766e; }
+    .text-teal-800 { color: #115e59; }
+    .text-teal-900 { color: #134e4a; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+    .text-amber-900 { color: #78350f; }
+    .text-rose-500 { color: #f43f5e; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-800 { color: #9f1239; }
+    .text-rose-900 { color: #881337; }
+    .text-indigo-600 { color: #4f46e5; }
+    .text-indigo-700 { color: #4338ca; }
+    .text-indigo-800 { color: #3730a3; }
+    .text-indigo-900 { color: #312e81; }
+    .text-purple-600 { color: #9333ea; }
+    .text-purple-700 { color: #7e22ce; }
+    .text-purple-800 { color: #6b21a8; }
+    .text-purple-900 { color: #581c87; }
+    .text-emerald-800 { color: #065f46; }
+    .text-fuchsia-800 { color: #86198f; }
+    .text-sky-800 { color: #075985; }
+    .text-orange-800 { color: #9a3412; }
+    .text-pink-800 { color: #9d174d; }
+
+    /* Background Colors */
+    .bg-white { background-color: #ffffff; }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .bg-white\/25 { background-color: rgba(255, 255, 255, 0.25); }
+    .bg-white\/80 { background-color: rgba(255, 255, 255, 0.8); }
+    .bg-white\/90 { background-color: rgba(255, 255, 255, 0.9); }
+    .bg-black { background-color: #000000; }
+    .bg-black\/30 { background-color: rgba(0, 0, 0, 0.3); }
+    .bg-black\/45 { background-color: rgba(0, 0, 0, 0.45); }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-50\/60 { background-color: rgba(248, 250, 252, 0.6); }
+    .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-900\/40 { background-color: rgba(15, 23, 42, 0.4); }
+    .bg-blue-50 { background-color: #eff6ff; }
+    .bg-blue-50\/40 { background-color: rgba(239, 246, 255, 0.4); }
+    .bg-blue-100 { background-color: #dbeafe; }
+    .bg-blue-600 { background-color: #2563eb; }
+    .bg-teal-50 { background-color: #f0fdfa; }
+    .bg-teal-50\/40 { background-color: rgba(240, 253, 250, 0.4); }
+    .bg-teal-100 { background-color: #ccfbf1; }
+    .bg-teal-600 { background-color: #0d9488; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-50\/50 { background-color: rgba(255, 251, 235, 0.5); }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-600 { background-color: #d97706; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-50\/40 { background-color: rgba(255, 241, 242, 0.4); }
+    .bg-rose-50\/70 { background-color: rgba(255, 241, 242, 0.7); }
+    .bg-rose-100 { background-color: #ffe4e6; }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-indigo-50 { background-color: #eef2ff; }
+    .bg-indigo-50\/40 { background-color: rgba(238, 242, 255, 0.4); }
+    .bg-indigo-100 { background-color: #e0e7ff; }
+    .bg-purple-50 { background-color: #faf5ff; }
+    .bg-purple-50\/50 { background-color: rgba(250, 245, 255, 0.5); }
+    .bg-purple-100 { background-color: #f3e8ff; }
+    .bg-purple-600 { background-color: #9333ea; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-fuchsia-100 { background-color: #fae8ff; }
+    .bg-sky-100 { background-color: #e0f2fe; }
+    .bg-orange-100 { background-color: #ffedd5; }
+    .bg-pink-100 { background-color: #fce7f3; }
+
+    /* Gradients */
+    .bg-gradient-to-r { --grad-dir: to right; background-image: linear-gradient(var(--grad-dir), var(--g-from, transparent), var(--g-via, var(--g-from, transparent)), var(--g-to, transparent)); }
+    .bg-gradient-to-br { --grad-dir: to bottom right; background-image: linear-gradient(var(--grad-dir), var(--g-from, transparent), var(--g-to, transparent)); }
+    .bg-gradient-to-br.via-white { background-image: linear-gradient(var(--grad-dir), var(--g-from, transparent), #ffffff, var(--g-to, transparent)); }
+    .from-blue-50 { --g-from: #eff6ff; }
+    .from-blue-500 { --g-from: #3b82f6; }
+    .from-blue-600 { --g-from: #2563eb; }
+    .from-purple-500 { --g-from: #a855f7; }
+    .from-teal-500 { --g-from: #14b8a6; }
+    .from-indigo-500 { --g-from: #6366f1; }
+    .from-sky-500 { --g-from: #0ea5e9; }
+    .from-orange-400 { --g-from: #fb923c; }
+    .from-emerald-500 { --g-from: #10b981; }
+    .from-fuchsia-500 { --g-from: #d946ef; }
+    .from-amber-400 { --g-from: #fbbf24; }
+    .from-pink-500 { --g-from: #ec4899; }
+    .to-teal-50 { --g-to: #f0fdfa; }
+    .to-teal-500 { --g-to: #14b8a6; }
+    .to-teal-600 { --g-to: #0d9488; }
+    .to-indigo-500 { --g-to: #6366f1; }
+    .to-indigo-600 { --g-to: #4f46e5; }
+    .to-blue-500 { --g-to: #3b82f6; }
+    .to-blue-600 { --g-to: #2563eb; }
+    .to-emerald-500 { --g-to: #10b981; }
+    .to-amber-500 { --g-to: #f59e0b; }
+    .to-orange-500 { --g-to: #f97316; }
+    .to-purple-600 { --g-to: #9333ea; }
+    .to-cyan-500 { --g-to: #06b6d4; }
+    .to-rose-500 { --g-to: #f43f5e; }
+
+    /* Borders & Radius */
+    .border-collapse { border-collapse: collapse; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-0 { border-width: 0px; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-dashed { border-style: dashed; }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-200\/80 { border-color: rgba(226, 232, 240, 0.8); }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-blue-100 { border-color: #dbeafe; }
+    .border-blue-200 { border-color: #bfdbfe; }
+    .border-blue-400 { border-color: #60a5fa; }
+    .border-teal-100 { border-color: #ccfbf1; }
+    .border-teal-300 { border-color: #5eead4; }
+    .border-teal-500 { border-color: #14b8a6; }
+    .border-indigo-100 { border-color: #e0e7ff; }
+    .border-purple-100 { border-color: #f3e8ff; }
+    .border-purple-200 { border-color: #e9d5ff; }
+    .border-amber-100 { border-color: #fef3c7; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-rose-100 { border-color: #ffe4e6; }
+    .border-rose-200 { border-color: #fecdd3; }
+    .border-rose-300 { border-color: #fda4af; }
+    .border-rose-500 { border-color: #f43f5e; }
+
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-top-style: solid; }
+    .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Effects */
+    .opacity-75 { opacity: 0.75; }
+    .shadow { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06); }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.08); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); }
+    .backdrop-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .backdrop-blur-xs { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .ring-2 { box-shadow: 0 0 0 2px var(--ring-color, #3b82f6); }
+    .ring-blue-500 { --ring-color: #3b82f6; }
+    .ring-offset-1 { box-shadow: 0 0 0 1px #ffffff, 0 0 0 3px var(--ring-color, #3b82f6); }
+
+    /* Transitions & Transforms */
+    .transition { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-all { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+    .duration-300 { transition-duration: 300ms; }
+    .transform { transform: translateZ(0); }
+
+    /* Hover, Focus, Disabled, Group-Hover */
+    .hover\:bg-slate-50:hover { background-color: #f8fafc; }
+    .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+    .hover\:bg-slate-800:hover { background-color: #1e293b; }
+    .hover\:bg-blue-50\/40:hover { background-color: rgba(239, 246, 255, 0.4); }
+    .hover\:bg-blue-100:hover { background-color: #dbeafe; }
+    .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+    .hover\:bg-teal-50:hover { background-color: #f0fdfa; }
+    .hover\:bg-teal-700:hover { background-color: #0f766e; }
+    .hover\:bg-amber-50:hover { background-color: #fffbeb; }
+    .hover\:bg-amber-100:hover { background-color: #fef3c7; }
+    .hover\:bg-amber-600:hover { background-color: #d97706; }
+    .hover\:bg-amber-700:hover { background-color: #b45309; }
+    .hover\:bg-rose-50:hover { background-color: #fff1f2; }
+    .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
+    .hover\:bg-rose-700:hover { background-color: #be123c; }
+    .hover\:bg-purple-700:hover { background-color: #7e22ce; }
+    .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .hover\:border-blue-400:hover { border-color: #60a5fa; }
+    .hover\:border-amber-300:hover { border-color: #fcd34d; }
+    .hover\:text-slate-700:hover { color: #334155; }
+    .hover\:text-slate-900:hover { color: #0f172a; }
+    .hover\:text-slate-950:hover { color: #020617; }
+    .hover\:text-rose-700:hover { color: #be123c; }
+    .hover\:text-rose-950:hover { color: #4c0519; }
+    .hover\:shadow-lg:hover { box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.14); }
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:border-blue-500:focus { border-color: #3b82f6; }
+    .focus\:border-purple-500:focus { border-color: #a855f7; }
+    .disabled\:opacity-40:disabled { opacity: 0.4; }
+    .group:hover .group-hover\:bg-white\/35 { background-color: rgba(255, 255, 255, 0.35); }
+    .group:hover .group-hover\:scale-105 { transform: scale(1.05); }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:flex-none { flex: none; }
+      .sm\:items-center { align-items: center; }
+      .sm\:items-end { align-items: flex-end; }
+      .sm\:justify-between { justify-content: space-between; }
+      .sm\:justify-end { justify-content: flex-end; }
+      .sm\:self-auto { align-self: auto; }
+      .sm\:w-auto { width: auto; }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-7 { padding: 1.75rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.35rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.6rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:flex { display: flex; }
+      .md\:flex-row { flex-direction: row; }
+      .md\:items-center { align-items: center; }
+      .md\:justify-between { justify-content: space-between; }
+      .md\:w-72 { width: 18rem; }
+      .md\:col-span-2 { grid-column: span 2 / span 2; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+  <style>
+    :root {
+      --bg: #F6F8FC;
+      --card: #FFFFFF;
+      --primary: #3B6EF6;
+      --primary-soft: #EEF3FF;
+      --mint: #0D9488;
+      --mint-soft: #ECFAF7;
+      --amber: #D97706;
+      --amber-soft: #FFF7E6;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F4;
+      --purple: #7C3AED;
+      --purple-soft: #F5F1FF;
+      --text: #1E293B;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      word-break: keep-all;
+      margin: 0;
+    }
+    .soft-card {
+      background: var(--card);
+      border: 1px solid #E5EBF5;
+      border-radius: 1.5rem;
+      box-shadow: 0 6px 24px -12px rgba(30, 41, 59, 0.12);
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -6px rgba(59, 110, 246, 0.45);
+    }
+    .pill-btn {
+      transition: all 0.18s ease;
+    }
+    .pill-btn.active {
+      background: #1E293B;
+      color: #FFFFFF;
+      border-color: #1E293B;
+    }
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .net-cell {
+      fill: #EEF3FF;
+      stroke: #3B6EF6;
+      stroke-width: 2;
+    }
+    .net-fold {
+      stroke: #3B6EF6;
+      stroke-width: 2;
+      stroke-dasharray: 4 3;
+    }
+    .net-cut {
+      stroke: #1E3A8A;
+      stroke-width: 2.2;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md shrink-0">
+          📦
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">초등 5학년 2학기</span>
+            <span class="text-[11px] font-semibold text-slate-500">수학 5단원</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">5. 직육면체 완전 정복</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <div id="headerStats" class="hidden md:flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+          <span>풀이 <strong id="statSolved" class="text-slate-900">0</strong>/<span id="statTotal">35</span></span>
+          <span class="text-slate-300">|</span>
+          <span>정답 <strong id="statCorrect" class="text-teal-700">0</strong></span>
+        </div>
+        <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl w-full sm:w-auto" aria-label="주요 메뉴">
+          <button type="button" data-tab="concept" class="tab-btn active flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+            📘 개념정리
+          </button>
+          <button type="button" data-tab="board" class="tab-btn flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            📺 영상 보드
+          </button>
+          <button type="button" data-tab="quiz" class="tab-btn flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            ✏️ 문제 풀기
+          </button>
+          <button type="button" data-tab="wrong" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap inline-flex items-center justify-center gap-1.5">
+            <span>📒 오답노트</span>
+            <span id="wrongBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16">
+
+    <!-- ===================== TAB 1: 개념정리 ===================== -->
+    <section id="tab-concept" class="space-y-6 fade-in">
+
+      <!-- Intro Banner -->
+      <div class="soft-card p-6 sm:p-8 bg-gradient-to-br from-blue-50 via-white to-teal-50 border-blue-100">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <div class="space-y-2.5 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white text-blue-700 border border-blue-200">
+              ✨ 핵심만 콕콕 시각 개념 카드
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">직육면체와 정육면체를 한눈에!</h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              면·모서리·꼭짓점을 직접 눌러 보고, <strong class="text-blue-700">평행·수직</strong> 관계와 <strong class="text-purple-700">겨냥도·전개도 11종</strong>을 눈으로 확인한 뒤 35개의 문제로 실력을 다져 보세요.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="switchTab('quiz')" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
+              문제 풀러 가기 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- 0. 추천 영상 모아보기 -->
+      <div class="soft-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-rose-600 tracking-wider">VIDEO</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">🎬 추천 영상 모아보기</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">미리보기로 앱 안에서 바로 보거나, <strong>유튜브에서 보기</strong>로 크게 시청해 보세요.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+            <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">검증된 5-2 직육면체 영상 8편 + 검색 1곳</span>
+            <button type="button" onclick="switchTab('board')" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+              📺 영상 보드 크게 보기 →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Video 1: 키출판사 겨냥도 -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">겨냥도</span>
+                <span class="text-[11px] font-semibold text-slate-500">키출판사 (@Keypub10)</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                [키출판사] 그림으로 개념 잡는 초등 키 수학 5-2 5. 직육면체 - 5-2. 직육면체의 겨냥도 [개념 펼치기]
+              </h4>
+            </div>
+            <div id="vid-wrap-1" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-1', 'https://www.youtube.com/embed/JY4E0XXZv6U', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=JY4E0XXZv6U" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+              <a href="https://youtube.com/@keypub10" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition inline-flex items-center gap-1">
+                키출판사 채널 더 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 2: 키출판사 전개도 -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">전개도</span>
+                <span class="text-[11px] font-semibold text-slate-500">키출판사 (@Keypub10)</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                [키출판사] 그림으로 개념 잡는 초등 키 수학 5-2 5. 직육면체 - 5-5. 정육면체의 전개도 [개념 쏙쏙]
+              </h4>
+            </div>
+            <div id="vid-wrap-2" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-2', 'https://www.youtube.com/embed/vyy9QCB2fDE', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=vyy9QCB2fDE" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+              <a href="https://youtube.com/@keypub10" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition inline-flex items-center gap-1">
+                키출판사 채널 더 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 3: EBSMath -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">핵심 개념</span>
+                <span class="text-[11px] font-semibold text-slate-500">EBSMath</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                직육면체｜초등수학사전｜#ebsmath #정육면체
+              </h4>
+            </div>
+            <div id="vid-wrap-3" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-3', 'https://www.youtube.com/embed/iFzPbYtwXD0', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=iFzPbYtwXD0" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 4: 진격의홍쌤 (5분정리) -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">5분 총정리</span>
+                <span class="text-[11px] font-semibold text-slate-500">진격의홍쌤 · 4분 17초</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                [5분정리] 5학년 2학기 수학 5단원. 직육면체 - [진격의홍쌤] / 2020년
+              </h4>
+              <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600">
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200">00:14 직육면체·정육면체</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200">01:14 성질</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200">02:14 겨냥도·전개도</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200">03:58 노트정리</span>
+              </div>
+            </div>
+            <div id="vid-wrap-4" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-4', 'https://www.youtube.com/embed/CKXvPqknr-g', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=CKXvPqknr-g" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 5: 고슴쌤의 교실 -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">단원 총정리</span>
+                <span class="text-[11px] font-semibold text-slate-500">고슴쌤의 교실 · 10분 23초</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                📖5학년 2학기 수학 ✨5단원 직육면체
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                5-2 5단원 직육면체·정육면체·겨냥도·전개도 총정리 (천재교과서 그림 자료 참고)
+              </p>
+            </div>
+            <div id="vid-wrap-5" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-5', 'https://www.youtube.com/embed/A8zxSf5Gr2I', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=A8zxSf5Gr2I" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 6: 비상교육 비바샘 -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">구성 요소</span>
+                <span class="text-[11px] font-semibold text-slate-500">비상교육 비바샘 · 3분 39초</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                [비상교육] 초등 수학_5-2_직육면체의 구성 요소
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                정육면체 모양 물건 관찰 및 면·모서리·꼭짓점 비교
+              </p>
+            </div>
+            <div id="vid-wrap-6" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-6', 'https://www.youtube.com/embed/tKaQ-OxAaFs', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=tKaQ-OxAaFs" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 7: 수학공장 Math Factory -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">기초 개념</span>
+                <span class="text-[11px] font-semibold text-slate-500">수학공장 Math Factory · 6분 11초</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                초등수학 5학년 2학기 5단원_직육면체_① 직육면체를 알아보기
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                캐릭터로 쉽게 배우는 직육면체 기초 개념
+              </p>
+            </div>
+            <div id="vid-wrap-7" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-7', 'https://www.youtube.com/embed/kIxS3m54gH8', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=kIxS3m54gH8" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Video 8: 돼지쌤 수학정주행 -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">전체 정주행</span>
+                <span class="text-[11px] font-semibold text-slate-500">돼지쌤 수학정주행 · 32분 05초</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                [5-2, 5단원] 직육면체, 정육면체는 이 영상만 보면 Flex~ yo~(구성요소,성질,겨냥도,전개도)
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                구성요소·성질·겨냥도·정육면체/직육면체 전개도 전체 총정리
+              </p>
+            </div>
+            <div id="vid-wrap-8" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="toggleVideoPreview('vid-wrap-8', 'https://www.youtube.com/embed/LoCEiW1lhvg', this)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+                ▶ 미리보기 열기
+              </button>
+              <a href="https://www.youtube.com/watch?v=LoCEiW1lhvg" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                유튜브에서 보기 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 9: 작은형의공부발전소 (검색 바로가기) -->
+          <div class="md:col-span-2 rounded-2xl border border-dashed border-amber-300 bg-amber-50/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">검색 바로가기</span>
+                <span class="text-[11px] font-semibold text-amber-800">5-2 직육면체 업로드 확인용</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
+                작은형의공부발전소 · 5학년 2학기 직육면체 검색
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                현재 확인된 직육면체 영상은 6학년 1학기(겉넓이·부피) 내용이라 혼동을 막기 위해 직접 삽입하지 않았어요. 아래 버튼으로 최신 업로드 여부를 확인해 보세요.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="https://www.youtube.com/results?search_query=%EC%9E%91%EC%9D%80%ED%98%95%EC%9D%98%EA%B3%B5%EB%B6%80%EB%B0%9C%EC%A0%84%EC%86%8C+5%ED%95%99%EB%85%84+2%ED%95%99%EA%B8%B0+%EC%A7%81%EC%9C%A1%EB%A9%B4%EC%B2%B4" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1">
+                🔍 유튜브 검색 바로가기 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. 정의 및 포함 관계 -->
+      <div class="soft-card p-6 sm:p-7 space-y-5">
+        <div>
+          <span class="text-xs font-extrabold text-blue-600 tracking-wider">개념 01</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">직육면체와 정육면체의 정의 · 포함 관계</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 직육면체 -->
+          <div class="rounded-2xl border border-blue-100 bg-blue-50/40 p-5 flex flex-col items-center text-center">
+            <div class="svg-box w-full max-w-[200px]" id="svgDefCuboid"></div>
+            <h4 class="text-base font-extrabold text-blue-800 mt-2">직육면체</h4>
+            <p class="text-sm text-slate-700 mt-1">
+              <strong>직사각형 6개</strong>로 둘러싸인 도형이에요.<br />
+              가로·세로·높이 길이가 서로 다를 수 있어요.
+            </p>
+          </div>
+
+          <!-- 정육면체 -->
+          <div class="rounded-2xl border border-teal-100 bg-teal-50/40 p-5 flex flex-col items-center text-center">
+            <div class="svg-box w-full max-w-[200px]" id="svgDefCube"></div>
+            <h4 class="text-base font-extrabold text-teal-800 mt-2">정육면체</h4>
+            <p class="text-sm text-slate-700 mt-1">
+              <strong>정사각형 6개</strong>로 둘러싸인 도형이에요.<br />
+              12개 모서리의 길이가 모두 같아요.
+            </p>
+          </div>
+
+          <!-- 포함 관계 -->
+          <div class="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-5 flex flex-col items-center text-center">
+            <div class="svg-box w-full max-w-[220px]" id="svgInclusion"></div>
+            <h4 class="text-base font-extrabold text-indigo-800 mt-2">포함 관계</h4>
+            <p class="text-sm text-slate-700 mt-1">
+              정사각형은 직사각형이므로 <strong>정육면체는 직육면체의 특별한 경우</strong>예요.<br />
+              <span class="text-xs text-rose-600 font-semibold">반대로 직육면체가 모두 정육면체는 아니에요!</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 구성 요소 표 & 인터랙티브 라벨 SVG -->
+      <div class="soft-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-blue-600 tracking-wider">개념 02</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">구성 요소: 면 6개 · 모서리 12개 · 꼭짓점 8개</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="elemToggleGroup">
+            <button type="button" data-elem="all" class="pill-btn active px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">전체 보기</button>
+            <button type="button" data-elem="face" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">면 (6개)</button>
+            <button type="button" data-elem="edge" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">모서리 (12개)</button>
+            <button type="button" data-elem="vertex" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">꼭짓점 (8개)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+            <div class="svg-box" id="svgInteractiveElements"></div>
+            <p id="elemCaption" class="text-center text-xs sm:text-sm font-semibold text-slate-600 mt-2">
+              면 6개, 모서리 12개, 꼭짓점 8개가 만나 직육면체를 이루어요.
+            </p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse rounded-2xl overflow-hidden border border-slate-200">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="py-3 px-4 text-left font-bold">구성 요소</th>
+                  <th class="py-3 px-3 text-center font-bold">직육면체</th>
+                  <th class="py-3 px-3 text-center font-bold">정육면체</th>
+                  <th class="py-3 px-4 text-left font-bold">뜻</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="py-3 px-4 font-bold text-blue-700">면</td>
+                  <td class="py-3 px-3 text-center font-extrabold">6개</td>
+                  <td class="py-3 px-3 text-center font-extrabold">6개</td>
+                  <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">선분으로 둘러싸인 평평한 부분</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-teal-700">모서리</td>
+                  <td class="py-3 px-3 text-center font-extrabold">12개</td>
+                  <td class="py-3 px-3 text-center font-extrabold">12개</td>
+                  <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">면과 면이 만나 생기는 선분</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-rose-600">꼭짓점</td>
+                  <td class="py-3 px-3 text-center font-extrabold">8개</td>
+                  <td class="py-3 px-3 text-center font-extrabold">8개</td>
+                  <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">모서리와 모서리가 만나는 점</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="py-3 px-4 font-bold text-slate-700">면의 모양</td>
+                  <td class="py-3 px-3 text-center text-xs sm:text-sm">직사각형</td>
+                  <td class="py-3 px-3 text-center text-xs sm:text-sm">정사각형</td>
+                  <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">정육면체는 6개 면이 모두 합동</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="py-3 px-4 font-bold text-slate-700">모서리 길이</td>
+                  <td class="py-3 px-3 text-center text-xs sm:text-sm">4개씩 3쌍 같음</td>
+                  <td class="py-3 px-3 text-center text-xs sm:text-sm">12개 모두 같음</td>
+                  <td class="py-3 px-4 text-slate-600 text-xs sm:text-sm">합 = (가로+세로+높이)×4</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 직육면체의 성질 (평행 · 수직 관계) -->
+      <div class="soft-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-teal-600 tracking-wider">개념 03</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">직육면체의 성질: 평행과 수직 관계</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="relToggleGroup">
+            <button type="button" data-rel="parallelFace" class="pill-btn active px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">평행한 면 (1개)</button>
+            <button type="button" data-rel="perpFace" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">수직인 면 (4개)</button>
+            <button type="button" data-rel="parallelEdge" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">평행한 모서리 (3개)</button>
+            <button type="button" data-rel="pairs" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">마주 보는 3쌍</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+            <div class="svg-box" id="svgRelations"></div>
+            <p id="relCaption" class="text-center text-xs sm:text-sm font-semibold text-teal-800 mt-2">
+              윗면(면 ㄱㄴㄷㄹ)과 마주 보는 아랫면(면 ㅁㅂㅅㅇ)은 계속 늘여도 만나지 않는 평행 관계이며 합동이에요!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-2xl p-4 bg-teal-50 border border-teal-100">
+              <div class="text-xs font-bold text-teal-700">평행한 면 (밑면)</div>
+              <div class="text-2xl font-extrabold text-teal-900 mt-1">3쌍</div>
+              <p class="text-xs text-slate-600 mt-1">마주 보는 두 면은 <strong>평행</strong>하고 <strong>합동</strong>이에요. 한 면에 평행한 면은 <strong>1개</strong>예요.</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-amber-50 border border-amber-100">
+              <div class="text-xs font-bold text-amber-700">수직인 면 (옆면)</div>
+              <div class="text-2xl font-extrabold text-amber-900 mt-1">4개</div>
+              <p class="text-xs text-slate-600 mt-1">한 면(밑면)과 수직으로 만나는 면은 언제나 <strong>4개</strong>예요.</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-blue-50 border border-blue-100">
+              <div class="text-xs font-bold text-blue-700">평행한 모서리</div>
+              <div class="text-2xl font-extrabold text-blue-900 mt-1">3개</div>
+              <p class="text-xs text-slate-600 mt-1">기준 모서리 1개를 제외하고, 길이가 같고 평행한 모서리는 <strong>3개</strong>예요.</p>
+            </div>
+            <div class="rounded-2xl p-4 bg-purple-50 border border-purple-100">
+              <div class="text-xs font-bold text-purple-700">한 꼭짓점에서</div>
+              <div class="text-2xl font-extrabold text-purple-900 mt-1">모서리 3 · 면 3</div>
+              <p class="text-xs text-slate-600 mt-1">한 꼭짓점에 모이는 모서리는 3개, 면도 3개이며 서로 수직이에요.</p>
+            </div>
+            <div class="sm:col-span-2 rounded-2xl p-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold text-blue-300">꼭 외우는 계산 공식</div>
+                <div class="text-sm sm:text-base font-extrabold mt-0.5">모든 모서리 길이의 합 = (가로 + 세로 + 높이) × 4</div>
+              </div>
+              <div class="text-xs text-slate-300 bg-white/10 px-3 py-1.5 rounded-xl whitespace-nowrap">정육면체 = 한 모서리 × 12</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 겨냥도 그리는 규칙 -->
+      <div class="soft-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold text-indigo-600 tracking-wider">개념 04</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">겨냥도 그리는 규칙: 실선 vs 점선</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="sketchToggleGroup">
+            <button type="button" data-sketch="both" class="pill-btn active px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">완성 겨냥도</button>
+            <button type="button" data-sketch="solid" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">보이는 실선 (9개)</button>
+            <button type="button" data-sketch="dashed" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">안 보이는 점선 (3개)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="rounded-2xl bg-indigo-50/40 border border-indigo-100 p-4 sm:p-5">
+            <div class="svg-box" id="svgSketch"></div>
+            <p id="sketchCaption" class="text-center text-xs sm:text-sm font-semibold text-indigo-900 mt-2">
+              보이는 모서리 9개는 <strong>실선</strong>, 보이지 않는 모서리 3개는 <strong>점선</strong>으로 그려요.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200">
+              <div class="w-10 h-6 rounded bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
+                <svg width="32" height="6"><line x1="2" y1="3" x2="30" y2="3" stroke="#1E3A8A" stroke-width="3" /></svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">보이는 모서리 = 실선 (9개)</div>
+                <p class="text-xs text-slate-600">앞쪽·위쪽·오른쪽에서 직접 눈에 보이는 면 3개와 꼭짓점 7개를 감싸는 모서리예요.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200">
+              <div class="w-10 h-6 rounded bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
+                <svg width="32" height="6"><line x1="2" y1="3" x2="30" y2="3" stroke="#E11D48" stroke-width="3" stroke-dasharray="5 3" /></svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">보이지 않는 모서리 = 점선 (3개)</div>
+                <p class="text-xs text-slate-600">뒤쪽 아래 꼭짓점 1개에서 만나는 모서리 3개는 가려져 있어 점선으로 나타내요.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+              <span class="text-lg leading-none mt-0.5">💡</span>
+              <p class="text-xs text-amber-900">
+                <strong>빠짐없이 세는 팁!</strong> 실선(9개) + 점선(3개) = 전체 모서리 <strong>12개</strong>, 보이는 꼭짓점(7개) + 숨겨진 꼭짓점(1개) = 전체 꼭짓점 <strong>8개</strong>!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 전개도 핵심 예시 & 11종 갤러리 & 틀린 전개도 비교 -->
+      <div class="soft-card p-6 sm:p-7 space-y-6">
+        <div>
+          <span class="text-xs font-extrabold text-purple-600 tracking-wider">개념 05</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">전개도 핵심 규칙 · 정육면체 11종 · 틀린 전개도 비교</h3>
+          <p class="text-sm text-slate-600 mt-1">
+            입체도형의 모서리를 잘라 평면으로 펼친 그림을 <strong>전개도</strong>라고 해요.
+            <strong>잘린 모서리는 실선</strong>, <strong>접는 선(잘리지 않는 모서리)은 점선</strong>으로 나타내요.
+          </p>
+        </div>
+
+        <!-- 직육면체 전개도 & 만나는 점/면 -->
+        <div class="rounded-2xl bg-purple-50/50 border border-purple-100 p-4 sm:p-5">
+          <div class="flex flex-col md:flex-row gap-5 items-center">
+            <div class="svg-box flex-1 w-full" id="svgLabeledNet"></div>
+            <div class="md:w-72 space-y-2.5 text-xs sm:text-sm">
+              <div class="font-extrabold text-purple-900">접었을 때 확인 포인트</div>
+              <div class="p-3 rounded-xl bg-white border border-purple-100">
+                <strong class="text-blue-700">① 마주 보는(평행한) 면:</strong><br />
+                (가, 바) · (나, 라) · (다, 마) — 같은 색끼리 평행!
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-purple-100">
+                <strong class="text-teal-700">② 만나는 변의 길이 같음:</strong><br />
+                접었을 때 맞닿는 두 선분은 길이가 반드시 같아야 해요.
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-purple-100">
+                <strong class="text-rose-600">③ 한 꼭짓점에 모이는 점:</strong><br />
+                점 ㄱ은 접었을 때 점 ㅊ, 점 ㅌ과 한 점에서 만나요!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 정육면체 전개도 11종 갤러리 -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-base font-extrabold text-slate-900">🧩 정육면체 전개도 11종 한눈에 보기</h4>
+            <span class="text-xs font-semibold text-slate-500">돌리거나 뒤집어서 같은 모양을 1가지로 세면 모두 11가지!</span>
+          </div>
+          <div id="nets11Grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- 틀린 전개도 비교 -->
+        <div class="space-y-3 pt-2">
+          <h4 class="text-base font-extrabold text-rose-700">✕ 자주 나오는 틀린 전개도 비교</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="wrongNetsGrid"></div>
+        </div>
+      </div>
+
+      <!-- 6. 자주 틀리는 포인트 & 출처 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 soft-card p-6 space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">⚠️ 시험에서 자주 틀리는 포인트</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-100">
+              <div class="font-extrabold text-rose-800">1. "직육면체는 정육면체다?"</div>
+              <p class="text-slate-700 mt-1">거짓! 정육면체는 직육면체지만, 직육면체는 모든 모서리 길이가 같지 않을 수 있어요.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+              <div class="font-extrabold text-amber-800">2. 평행한 모서리 개수 실수</div>
+              <p class="text-slate-700 mt-1">한 모서리와 평행한 모서리는 자기 자신을 빼고 <strong>3개</strong>예요. (4개 아님!)</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100">
+              <div class="font-extrabold text-blue-800">3. 모서리 길이 합 공식</div>
+              <p class="text-slate-700 mt-1">가로·세로·높이가 <strong>각각 4개씩</strong> 있으므로 (가로+세로+높이)에 꼭 <strong>×4</strong>를 해요.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+              <div class="font-extrabold text-purple-800">4. 전개도 실선 · 점선 반대!</div>
+              <p class="text-slate-700 mt-1">전개도에서 잘린 바깥 테두리는 <strong>실선</strong>, 안쪽 접는 선은 <strong>점선</strong>이에요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-card p-6 bg-slate-50 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">📎 참고 자료 안내</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            제시하신 단축 링크(<code>share.google/FxnZAHG1KqJai2rp0</code>)는 보안 정책상 직접 접속이 제한되어 본문을 열람하지 못했습니다.
+          </p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            대신 <strong>솔터디(티스토리)</strong>의 「초등수학 5학년 2학기 '직육면체' 평가문제 모음」(에듀넷 평가문제 기반) 및 <strong>초등 5학년 2학기 수학 「5. 직육면체」</strong> 교육과정 핵심 개념을 바탕으로 구성했습니다.
+          </p>
+          <a href="https://soltudy.tistory.com/entry/%EC%B4%88%EB%93%B1%EC%88%98%ED%95%99-5%ED%95%99%EB%85%84-2%ED%95%99%EA%B8%B0-%EC%A7%81%EC%9C%A1%EB%A9%B4%EC%B2%B4-%ED%8F%89%EA%B0%80%EB%AC%B8%EC%A0%9C-%EB%AA%A8%EC%9D%8C" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline mt-1">
+            솔터디 직육면체 자료 보러 가기 ↗
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================== TAB: 영상 보드 ===================== -->
+    <section id="tab-board" class="hidden space-y-5 fade-in">
+
+      <!-- Header & Filters -->
+      <div class="soft-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-rose-600 tracking-wider">VIDEO BOARD</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-100">클릭하면 위에서 바로 재생!</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">📺 직육면체 영상 보드</h2>
+            <p class="text-xs text-slate-500 mt-0.5">검증된 5-2 직육면체 영상 8편과 채널 바로가기를 한눈에 모았어요. 나만의 유튜브 링크도 추가해 둘 수 있어요.</p>
+          </div>
+          <button type="button" onclick="openAddVideoModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition self-start sm:self-auto whitespace-nowrap">
+            + 영상 링크 추가
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100" id="boardFilterGroup">
+          <button type="button" data-bfilter="all" class="bfilter-btn pill-btn active px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">전체</button>
+          <button type="button" data-bfilter="short" class="bfilter-btn pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">개념·짧은 영상</button>
+          <button type="button" data-bfilter="long" class="bfilter-btn pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">총정리·긴 영상</button>
+          <button type="button" data-bfilter="channel" class="bfilter-btn pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">채널 바로가기</button>
+        </div>
+      </div>
+
+      <!-- Featured Top Player Stage -->
+      <div id="boardPlayerStage" class="soft-card overflow-hidden border-slate-800 bg-slate-900 text-white hidden">
+        <div class="aspect-video w-full bg-black" id="boardPlayerFrameWrap"></div>
+        <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="bpBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white">재생 중</span>
+              <span id="bpChannel" class="text-xs font-semibold text-slate-300"></span>
+            </div>
+            <h3 id="bpTitle" class="text-sm sm:text-base font-extrabold text-white leading-snug"></h3>
+            <p id="bpNote" class="text-xs text-slate-300 leading-relaxed"></p>
+            <div id="bpChapters" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a id="bpLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition inline-flex items-center gap-1 whitespace-nowrap">
+              유튜브에서 바로 보기 ↗
+            </a>
+            <button type="button" onclick="closeBoardPlayer()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition whitespace-nowrap">
+              닫기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Board Grid -->
+      <div id="boardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    </section>
+
+    <!-- ===================== TAB 2: 문제 풀기 ===================== -->
+    <section id="tab-quiz" class="hidden space-y-5 fade-in">
+
+      <!-- Filters & Progress -->
+      <div class="soft-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">✏️ 직육면체 문제 풀기</h2>
+            <p class="text-xs text-slate-500">5가지 유형 총 35문제 · 틀린 문제는 오답노트에 자동 저장돼요!</p>
+          </div>
+          <div id="reviewBanner" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+            <span>🔁 오답만 다시 풀기 모드</span>
+            <button type="button" onclick="exitReviewMode()" class="underline hover:text-rose-950">해제</button>
+          </div>
+        </div>
+
+        <!-- Round Filter -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-400 mr-1">회차:</span>
+          <button type="button" data-round="all" class="round-btn pill-btn active px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">전체 (35)</button>
+          <button type="button" data-round="1" class="round-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">1회차 기초 (12)</button>
+          <button type="button" data-round="2" class="round-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">2회차 겨냥도·전개도 (12)</button>
+          <button type="button" data-round="3" class="round-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">3회차 종합·서술형 (11)</button>
+        </div>
+
+        <!-- Type Filter -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-400 mr-1">유형:</span>
+          <button type="button" data-qtype="all" class="qtype-btn pill-btn active px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">전체</button>
+          <button type="button" data-qtype="ox" class="qtype-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">O/X</button>
+          <button type="button" data-qtype="mcq" class="qtype-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">객관식</button>
+          <button type="button" data-qtype="short" class="qtype-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">단답형</button>
+          <button type="button" data-qtype="subj" class="qtype-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">주관식</button>
+          <button type="button" data-qtype="desc" class="qtype-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">서술형</button>
+        </div>
+
+        <!-- Progress bar & Question jump chips -->
+        <div class="space-y-2.5 pt-1 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span id="quizCounter">문제 1 / 35</span>
+            <span id="quizFilterStatus">현재 목록 정답 0개</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div id="quizProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-teal-500 transition-all duration-300" style="width: 3%"></div>
+          </div>
+          <div id="questionChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="questionCard" class="soft-card p-6 sm:p-8 space-y-6"></div>
+
+      <!-- Navigation Footer -->
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" id="prevQBtn" onclick="moveQuestion(-1)" class="px-5 py-3 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition disabled:opacity-40">
+          ← 이전 문제
+        </button>
+        <button type="button" id="nextQBtn" onclick="moveQuestion(1)" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition disabled:opacity-40">
+          다음 문제 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: 오답노트 ===================== -->
+    <section id="tab-wrong" class="hidden space-y-5 fade-in">
+      <div class="soft-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">📒 나만의 오답노트</h2>
+            <p class="text-xs text-slate-500">틀린 문제와 스스로 체크한 서술형 문제가 이 기기에 자동 저장돼요.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="startWrongReviewMode()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              🔁 오답만 다시 풀기
+            </button>
+            <button type="button" onclick="downloadMarkdown()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              💾 오답노트 .md 파일 저장
+            </button>
+            <button type="button" onclick="copyMarkdown()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm transition">
+              📋 복사하기
+            </button>
+            <button type="button" onclick="openClearModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm transition">
+              전체 비우기
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <div class="flex gap-1.5" id="wrongFilterGroup">
+            <button type="button" data-wfilter="all" class="wfilter-btn pill-btn active px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">전체</button>
+            <button type="button" data-wfilter="open" class="wfilter-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">복습 필요</button>
+            <button type="button" data-wfilter="resolved" class="wfilter-btn pill-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700">해결 완료</button>
+          </div>
+          <div id="wrongSummaryText" class="text-xs font-semibold text-slate-600"></div>
+        </div>
+      </div>
+
+      <div id="wrongList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Clear Confirmation Modal (no confirm()) -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">오답노트를 모두 비울까요?</h3>
+      <p class="text-sm text-slate-600">저장된 오답 기록이 모두 삭제되며 되돌릴 수 없어요. 먼저 <strong>.md 파일 저장</strong>으로 백업할 수 있어요.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeClearModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">취소</button>
+        <button type="button" onclick="clearAllWrong()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">모두 비우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Video Modal (no prompt()) -->
+  <div id="addVideoModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">📺 영상 링크 추가</h3>
+        <button type="button" onclick="closeAddVideoModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none px-2">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">유튜브 링크 <span class="text-rose-500">*</span></label>
+          <input id="newVidUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">영상 제목 <span class="text-rose-500">*</span></label>
+          <input id="newVidTitle" type="text" placeholder="예: 5-2 직육면체 복습 영상" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">채널명 (선택)</label>
+            <input id="newVidChannel" type="text" placeholder="예: EBS" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">분류</label>
+            <select id="newVidCat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-sm bg-white">
+              <option value="short">개념·짧은 영상</option>
+              <option value="long">총정리·긴 영상</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">간단 메모 (선택)</label>
+          <input id="newVidNote" type="text" placeholder="예: 전개도 헷갈릴 때 다시 보기" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeAddVideoModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">취소</button>
+        <button type="button" onclick="saveCustomVideo()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">보드에 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. SVG GENERATOR HELPERS (Crisp inline diagrams for every concept & question)
+    ===================================================================== */
+    function svgCuboid(opts = {}) {
+      const {
+        w = 240, h = 175,
+        mode = 'default', // 'default' | 'cube' | 'elem' | 'rel' | 'sketch' | 'dim'
+        highlight = 'all',
+        dimLabels = null,
+        showLabels = false,
+        edgeLabels = null,
+        dashedOpacity = 1,
+        solidOpacity = 1,
+        dashedColor = '#64748B',
+        solidColor = '#1E3A8A',
+      } = opts;
+
+      // Vertices for clean isometric-style oblique projection
+      const isCube = mode === 'cube';
+      // Front face: ㅂ(bl), ㅅ(br), ㄴ(tr), ㄱ(tl) -> Actually let's use standard textbook order:
+      // Top: ㄱ(back-left), ㄴ(back-right), ㄷ(front-right), ㄹ(front-left)
+      // Bottom: ㅁ(back-left hidden), ㅂ(back-right), ㅅ(front-right), ㅇ(front-left)
+      const dx = isCube ? 34 : 42;
+      const dy = isCube ? -28 : -28;
+      const bw = isCube ? 86 : 112;
+      const bh = isCube ? 86 : 72;
+      const ox = isCube ? 60 : 48;
+      const oy = isCube ? 68 : 66;
+
+      const L = { x: ox, y: oy }; // ㄹ (front-top-left)
+      const D = { x: ox + bw, y: oy }; // ㄷ (front-top-right)
+      const G = { x: ox + dx, y: oy + dy }; // ㄱ (back-top-left)
+      const N = { x: ox + bw + dx, y: oy + dy }; // ㄴ (back-top-right)
+      const O = { x: ox, y: oy + bh }; // ㅇ (front-bottom-left)
+      const S = { x: ox + bw, y: oy + bh }; // ㅅ (front-bottom-right)
+      const M = { x: ox + dx, y: oy + bh + dy }; // ㅁ (back-bottom-left, hidden)
+      const B = { x: ox + bw + dx, y: oy + bh + dy }; // ㅂ (back-bottom-right)
+
+      const pts = p => `${p.x},${p.y}`;
+      const poly = (arr, fill, opacity = 1, stroke = 'none', sw = 0) =>
+        `<polygon points="${arr.map(pts).join(' ')}" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="${sw}" />`;
+
+      // Base face colors
+      let topF = isCube ? '#CCFBF1' : '#DBEAFE';
+      let frontF = isCube ? '#99F6E4' : '#EFF6FF';
+      let rightF = isCube ? '#5EEAD4' : '#BFDBFE';
+      let bottomF = 'none', backF = 'none', leftF = 'none';
+      let topOp = 0.78, frontOp = 0.72, rightOp = 0.78;
+      let extraFace = '';
+      let extraEdge = '';
+      let extraDot = '';
+
+      if (mode === 'elem') {
+        if (highlight === 'face') {
+          topF = '#60A5FA'; frontF = '#93C5FD'; rightF = '#3B82F6';
+          topOp = 0.85; frontOp = 0.72; rightOp = 0.9;
+        } else if (highlight === 'edge') {
+          topOp = 0.25; frontOp = 0.25; rightOp = 0.25;
+        } else if (highlight === 'vertex') {
+          topOp = 0.25; frontOp = 0.25; rightOp = 0.25;
+        }
+      }
+
+      if (mode === 'rel') {
+        topF = '#E2E8F0'; frontF = '#F1F5F9'; rightF = '#E2E8F0';
+        topOp = 0.4; frontOp = 0.35; rightOp = 0.4;
+        if (highlight === 'parallelFace') {
+          // Top and bottom highlighted in teal
+          topF = '#14B8A6'; topOp = 0.6;
+          bottomF = '#14B8A6';
+          extraFace += poly([M, B, S, O], '#14B8A6', 0.45, '#0D9488', 2);
+          extraFace += `<text x="${(G.x + D.x)/2}" y="${(G.y + D.y)/2 + 4}" font-size="11" font-weight="800" fill="#0F766E" text-anchor="middle">밑면(기준)</text>`;
+          extraFace += `<text x="${(M.x + S.x)/2}" y="${(M.y + S.y)/2 + 4}" font-size="11" font-weight="800" fill="#0F766E" text-anchor="middle">평행한 면</text>`;
+        } else if (highlight === 'perpFace') {
+          topF = '#14B8A6'; topOp = 0.62;
+          extraFace += poly([G, N, B, M], '#F59E0B', 0.28, '#D97706', 1.2);
+          extraFace += poly([G, L, O, M], '#F59E0B', 0.35, '#D97706', 1.2);
+          frontF = '#F59E0B'; frontOp = 0.48;
+          rightF = '#F59E0B'; rightOp = 0.58;
+          extraFace += `<text x="${(G.x + D.x)/2}" y="${(G.y + D.y)/2 + 4}" font-size="11" font-weight="800" fill="#0F766E" text-anchor="middle">기준면</text>`;
+          extraFace += `<text x="${(L.x + S.x)/2}" y="${(L.y + S.y)/2 + 4}" font-size="11" font-weight="800" fill="#92400E" text-anchor="middle">수직 (옆면)</text>`;
+        } else if (highlight === 'parallelEdge') {
+          // Reference edge L-O + parallel vertical edges G-M, N-B, D-S
+          extraEdge += `<line x1="${L.x}" y1="${L.y}" x2="${O.x}" y2="${O.y}" stroke="#E11D48" stroke-width="5" stroke-linecap="round"/>`;
+          extraEdge += `<line x1="${D.x}" y1="${D.y}" x2="${S.x}" y2="${S.y}" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round"/>`;
+          extraEdge += `<line x1="${N.x}" y1="${N.y}" x2="${B.x}" y2="${B.y}" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round"/>`;
+          extraEdge += `<line x1="${G.x}" y1="${G.y}" x2="${M.x}" y2="${M.y}" stroke="#0D9488" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>`;
+        } else if (highlight === 'pairs') {
+          topF = '#14B8A6'; topOp = 0.48;
+          extraFace += poly([M, B, S, O], '#14B8A6', 0.35, '#0D9488', 1.5);
+          frontF = '#3B82F6'; frontOp = 0.38;
+          extraFace += poly([G, N, B, M], '#3B82F6', 0.22, '#2563EB', 1.2);
+          rightF = '#F59E0B'; rightOp = 0.5;
+          extraFace += poly([G, L, O, M], '#F59E0B', 0.25, '#D97706', 1.2);
+        }
+      }
+
+      const solidEdgeColor = (mode === 'elem' && highlight === 'edge') ? '#0D9488' : solidColor;
+      const dashEdgeColor = (mode === 'sketch' && highlight === 'dashed') ? '#E11D48' :
+                            (mode === 'elem' && highlight === 'edge') ? '#0D9488' : dashedColor;
+      const sW = (mode === 'elem' && highlight === 'edge') ? 3.8 : 2.3;
+      const dW = (mode === 'sketch' && highlight === 'dashed') ? 3.5 :
+                 (mode === 'elem' && highlight === 'edge') ? 3.2 : 2.0;
+
+      const sOp = (mode === 'sketch' && highlight === 'dashed') ? 0.22 : solidOpacity;
+      const dOp = (mode === 'sketch' && highlight === 'solid') ? 0.14 : dashedOpacity;
+
+      const facesHtml = `
+        ${extraFace}
+        ${poly([L, D, S, O], frontF, frontOp)}
+        ${poly([D, N, B, S], rightF, rightOp)}
+        ${poly([G, N, D, L], topF, topOp)}
+      `;
+
+      // Hidden edges (3): G-M, M-B, M-O
+      const hiddenEdges = [
+        [G, M], [M, B], [M, O]
+      ].map(([a, b]) =>
+        `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${dashEdgeColor}" stroke-width="${dW}" stroke-dasharray="5 4" stroke-opacity="${dOp}" stroke-linecap="round"/>`
+      ).join('');
+
+      // Visible edges (9)
+      const visibleEdges = [
+        [G, N], [N, D], [D, L], [L, G],
+        [L, O], [D, S], [N, B],
+        [O, S], [S, B]
+      ].map(([a, b]) =>
+        `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${solidEdgeColor}" stroke-width="${sW}" stroke-opacity="${sOp}" stroke-linecap="round"/>`
+      ).join('');
+
+      // Vertices dots
+      let verticesHtml = '';
+      if (mode === 'elem' && highlight === 'vertex') {
+        const allV = [G, N, D, L, M, B, S, O];
+        verticesHtml = allV.map((p, idx) => {
+          const isHidden = idx === 4;
+          return `<circle cx="${p.x}" cy="${p.y}" r="${isHidden ? 5.5 : 6}" fill="${isHidden ? '#FDA4AF' : '#E11D48'}" stroke="#FFFFFF" stroke-width="2" />`;
+        }).join('');
+      } else if (mode === 'sketch' && highlight === 'dashed') {
+        verticesHtml = `<circle cx="${M.x}" cy="${M.y}" r="5.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="2" />`;
+      }
+
+      // Labels ㄱ~ㅇ
+      let labelsHtml = '';
+      if (showLabels) {
+        const items = [
+          [G, 'ㄱ', -10, -6], [N, 'ㄴ', 6, -6], [D, 'ㄷ', 6, -4], [L, 'ㄹ', -12, -2],
+          [M, 'ㅁ', -10, 14], [B, 'ㅂ', 7, 10], [S, 'ㅅ', 6, 15], [O, 'ㅇ', -12, 15]
+        ];
+        labelsHtml = items.map(([p, t, ox2, oy2]) =>
+          `<text x="${p.x + ox2}" y="${p.y + oy2}" font-size="12" font-weight="800" fill="#1E293B">${t}</text>`
+        ).join('');
+      }
+
+      // Dimension labels (가로, 세로, 높이)
+      let dimHtml = '';
+      if (dimLabels) {
+        if (dimLabels.length) {
+          dimHtml += `<text x="${(O.x + S.x)/2}" y="${O.y + 18}" font-size="12" font-weight="800" fill="#1E3A8A" text-anchor="middle">${dimLabels.length}</text>`;
+        }
+        if (dimLabels.width) {
+          dimHtml += `<text x="${(S.x + B.x)/2 + 16}" y="${(S.y + B.y)/2 + 10}" font-size="12" font-weight="800" fill="#0F766E" text-anchor="start">${dimLabels.width}</text>`;
+        }
+        if (dimLabels.height) {
+          dimHtml += `<text x="${O.x - 10}" y="${(L.y + O.y)/2 + 4}" font-size="12" font-weight="800" fill="#B45309" text-anchor="end">${dimLabels.height}</text>`;
+        }
+      }
+
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+        ${facesHtml}
+        ${hiddenEdges}
+        ${visibleEdges}
+        ${extraEdge}
+        ${verticesHtml}
+        ${extraDot}
+        ${labelsHtml}
+        ${dimHtml}
+      </svg>`;
+    }
+
+    function svgInclusionDiagram() {
+      return `<svg viewBox="0 0 230 160" width="230" height="160" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="16" width="206" height="130" rx="28" fill="#DBEAFE" stroke="#3B6EF6" stroke-width="2.5" />
+        <text x="115" y="42" font-size="14" font-weight="800" fill="#1E40AF" text-anchor="middle">직육면체</text>
+        <text x="115" y="59" font-size="10.5" font-weight="600" fill="#3B6EF6" text-anchor="middle">직사각형 6개로 둘러싸인 도형</text>
+        <rect x="34" y="72" width="162" height="58" rx="20" fill="#CCFBF1" stroke="#0D9488" stroke-width="2.5" />
+        <text x="115" y="98" font-size="14" font-weight="800" fill="#0F766E" text-anchor="middle">정육면체</text>
+        <text x="115" y="114" font-size="10.5" font-weight="600" fill="#0D9488" text-anchor="middle">정사각형 6개 (특별한 경우)</text>
+      </svg>`;
+    }
+
+    // Draw a crisp cube net from cell coordinates [[c, r], ...]
+    function svgCubeNet(cells, title = '', wrongReason = '', isWrong = false) {
+      const size = 24;
+      const pad = 10;
+      const maxC = Math.max(...cells.map(c => c[0]));
+      const maxR = Math.max(...cells.map(c => c[1]));
+      const w = (maxC + 1) * size + pad * 2;
+      const h = (maxR + 1) * size + pad * 2;
+      const set = new Set(cells.map(c => `${c[0]},${c[1]}`));
+
+      const fill = isWrong ? '#FFF1F4' : '#EEF3FF';
+      const cutColor = isWrong ? '#BE123C' : '#1E3A8A';
+      const foldColor = isWrong ? '#FB7185' : '#3B6EF6';
+
+      let rects = '';
+      let edges = '';
+      for (const [c, r] of cells) {
+        const x = pad + c * size;
+        const y = pad + r * size;
+        rects += `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="${fill}" />`;
+        // top
+        if (!set.has(`${c},${r - 1}`)) edges += `<line x1="${x}" y1="${y}" x2="${x + size}" y2="${y}" stroke="${cutColor}" stroke-width="2.2" />`;
+        // left
+        if (!set.has(`${c - 1},${r}`)) edges += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + size}" stroke="${cutColor}" stroke-width="2.2" />`;
+        // bottom
+        if (set.has(`${c},${r + 1}`)) {
+          edges += `<line x1="${x}" y1="${y + size}" x2="${x + size}" y2="${y + size}" stroke="${foldColor}" stroke-width="1.6" stroke-dasharray="3 2.5" />`;
+        } else {
+          edges += `<line x1="${x}" y1="${y + size}" x2="${x + size}" y2="${y + size}" stroke="${cutColor}" stroke-width="2.2" />`;
+        }
+        // right
+        if (set.has(`${c + 1},${r}`)) {
+          edges += `<line x1="${x + size}" y1="${y}" x2="${x + size}" y2="${y + size}" stroke="${foldColor}" stroke-width="1.6" stroke-dasharray="3 2.5" />`;
+        } else {
+          edges += `<line x1="${x + size}" y1="${y}" x2="${x + size}" y2="${y + size}" stroke="${cutColor}" stroke-width="2.2" />`;
+        }
+      }
+      return `<svg viewBox="0 0 ${w} ${h}" width="${Math.min(w, 130)}" height="${Math.min(h, 110)}" xmlns="http://www.w3.org/2000/svg">${rects}${edges}</svg>`;
+    }
+
+    // Labeled rectangular prism net (가~바, ㄱ~ㅌ)
+    function svgLabeledRectNet(highlightSet = []) {
+      // Cross-like net:
+      // Row 0: [1] 가 (top: 60x38)
+      // Row 1: [0] 나 (38x46), [1] 다 (60x46), [2] 라 (38x46), [3] 마 (60x46)
+      // Row 2: [1] 바 (bottom: 60x38)
+      const x0 = 40, x1 = 78, x2 = 138, x3 = 176, x4 = 236;
+      const y0 = 26, y1 = 64, y2 = 110, y3 = 148;
+      const hColor = f => highlightSet.includes(f) ? '#FDE68A' : null;
+      const fillGa = hColor('가') || '#CCFBF1';
+      const fillBa = hColor('바') || '#CCFBF1';
+      const fillNa = hColor('나') || '#FEF3C7';
+      const fillRa = hColor('라') || '#FEF3C7';
+      const fillDa = hColor('다') || '#DBEAFE';
+      const fillMa = hColor('마') || '#DBEAFE';
+
+      return `<svg viewBox="0 0 278 176" width="278" height="176" xmlns="http://www.w3.org/2000/svg">
+        <!-- Faces -->
+        <rect x="${x1}" y="${y0}" width="60" height="38" fill="${fillGa}" />
+        <rect x="${x0}" y="${y1}" width="38" height="46" fill="${fillNa}" />
+        <rect x="${x1}" y="${y1}" width="60" height="46" fill="${fillDa}" />
+        <rect x="${x2}" y="${y1}" width="38" height="46" fill="${fillRa}" />
+        <rect x="${x3}" y="${y1}" width="60" height="46" fill="${fillMa}" />
+        <rect x="${x1}" y="${y2}" width="60" height="38" fill="${fillBa}" />
+
+        <!-- Fold lines (dashed) -->
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}" stroke="#3B6EF6" stroke-width="2" stroke-dasharray="4 3" />
+        <line x1="${x1}" y1="${y2}" x2="${x2}" y2="${y2}" stroke="#3B6EF6" stroke-width="2" stroke-dasharray="4 3" />
+        <line x1="${x1}" y1="${y1}" x2="${x1}" y2="${y2}" stroke="#3B6EF6" stroke-width="2" stroke-dasharray="4 3" />
+        <line x1="${x2}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3B6EF6" stroke-width="2" stroke-dasharray="4 3" />
+        <line x1="${x3}" y1="${y1}" x2="${x3}" y2="${y2}" stroke="#3B6EF6" stroke-width="2" stroke-dasharray="4 3" />
+
+        <!-- Cut lines (solid) -->
+        <path d="M ${x1} ${y0} L ${x2} ${y0} L ${x2} ${y1} L ${x4} ${y1} L ${x4} ${y2} L ${x2} ${y2} L ${x2} ${y3} L ${x1} ${y3} L ${x1} ${y2} L ${x0} ${y2} L ${x0} ${y1} L ${x1} ${y1} Z"
+              fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linejoin="round" />
+
+        <!-- Face Labels -->
+        <text x="108" y="49" font-size="13" font-weight="800" fill="#0F766E" text-anchor="middle">가</text>
+        <text x="59" y="92" font-size="13" font-weight="800" fill="#92400E" text-anchor="middle">나</text>
+        <text x="108" y="92" font-size="13" font-weight="800" fill="#1E40AF" text-anchor="middle">다</text>
+        <text x="157" y="92" font-size="13" font-weight="800" fill="#92400E" text-anchor="middle">라</text>
+        <text x="206" y="92" font-size="13" font-weight="800" fill="#1E40AF" text-anchor="middle">마</text>
+        <text x="108" y="133" font-size="13" font-weight="800" fill="#0F766E" text-anchor="middle">바</text>
+
+        <!-- Vertex labels -->
+        <text x="${x1 - 4}" y="${y0 - 6}" font-size="11" font-weight="800" fill="#E11D48" text-anchor="end">ㄱ</text>
+        <circle cx="${x1}" cy="${y0}" r="3.5" fill="#E11D48" />
+        <text x="${x2 + 4}" y="${y0 - 6}" font-size="11" font-weight="700" fill="#334155">ㄴ</text>
+        <text x="${x0 - 12}" y="${y1 - 4}" font-size="11" font-weight="800" fill="#E11D48">ㅊ</text>
+        <circle cx="${x0}" cy="${y1}" r="3.5" fill="#E11D48" />
+        <text x="${x4 + 6}" y="${y1 - 4}" font-size="11" font-weight="800" fill="#E11D48">ㅌ</text>
+        <circle cx="${x4}" cy="${y1}" r="3.5" fill="#E11D48" />
+        <text x="${x0 - 12}" y="${y2 + 12}" font-size="11" font-weight="700" fill="#334155">ㅂ</text>
+        <text x="${x1 - 12}" y="${y3 + 12}" font-size="11" font-weight="700" fill="#334155">ㅅ</text>
+        <text x="${x2 + 4}" y="${y3 + 12}" font-size="11" font-weight="700" fill="#334155">ㅇ</text>
+        <text x="${x4 + 6}" y="${y2 + 12}" font-size="11" font-weight="700" fill="#334155">ㅈ</text>
+      </svg>`;
+    }
+
+    // Wrong rect net examples for concept & quiz
+    const ALL_11_CUBE_NETS = [
+      { group: '1-4-1형', label: '① 1-4-1형', cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[0,2]] },
+      { group: '1-4-1형', label: '② 1-4-1형', cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[1,2]] },
+      { group: '1-4-1형', label: '③ 1-4-1형', cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[2,2]] },
+      { group: '1-4-1형', label: '④ 1-4-1형', cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]] },
+      { group: '1-4-1형', label: '⑤ 1-4-1형', cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]] },
+      { group: '1-4-1형', label: '⑥ 1-4-1형', cells: [[1,0],[0,1],[1,1],[2,1],[3,1],[2,2]] },
+      { group: '2-3-1형', label: '⑦ 2-3-1형', cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[1,2]] },
+      { group: '2-3-1형', label: '⑧ 2-3-1형', cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]] },
+      { group: '2-3-1형', label: '⑨ 2-3-1형', cells: [[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]] },
+      { group: '2-2-2형', label: '⑩ 2-2-2형', cells: [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]] },
+      { group: '3-3형', label: '⑪ 3-3형', cells: [[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]] },
+    ];
+
+    const WRONG_NETS = [
+      {
+        title: '같은 쪽에 면 2개가 몰린 경우',
+        reason: '윗면과 아랫면이 같은 쪽에 있어 접으면 두 면이 서로 겹쳐요!',
+        cells: [[0,0],[2,0],[0,1],[1,1],[2,1],[3,1]]
+      },
+      {
+        title: '면의 개수가 부족한 경우',
+        reason: '정육면체와 직육면체는 면이 6개여야 해요. 5개뿐이면 한쪽이 뚫려요!',
+        cells: [[1,0],[0,1],[1,1],[2,1],[3,1]]
+      },
+      {
+        title: '2×2 뭉침(겹침)이 생긴 경우',
+        reason: '정사각형 4개가 2×2로 붙으면 접었을 때 겹쳐서 상자가 안 닫혀요!',
+        cells: [[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]]
+      }
+    ];
+
+    /* =====================================================================
+       2. QUESTION BANK (35 Rich, Verified Questions across ALL 5 types)
+       - Round 1 (12): 기초 개념 · 면/모서리/꼭짓점 · 평행·수직
+       - Round 2 (12): 겨냥도 · 전개도 · 만나는 점·면
+       - Round 3 (11): 모서리 합 응용 · 종합 · 서술형 5문항
+    ===================================================================== */
+    const QUESTIONS = [
+      // ---------------- ROUND 1: 기초 (12문제) ----------------
+      {
+        id: 'q1', round: 1, type: 'ox',
+        text: '모든 정육면체는 직육면체라고 할 수 있다.',
+        answer: 'O',
+        solution: '정사각형은 네 각이 모두 직각인 직사각형이에요. 따라서 정사각형 6개로 둘러싸인 정육면체도 직사각형 6개로 둘러싸인 직육면체의 특별한 경우이므로 맞습니다.'
+      },
+      {
+        id: 'q2', round: 1, type: 'ox',
+        text: '직육면체에서 한 면과 평행한 면은 모두 2개이다.',
+        answer: 'X',
+        solution: '직육면체에서 한 면과 평행한 면은 마주 보는 면 딱 1개뿐이에요. 나머지 4개 면은 모두 수직으로 만납니다.'
+      },
+      {
+        id: 'q3', round: 1, type: 'ox',
+        text: '직육면체의 면, 모서리, 꼭짓점의 개수를 모두 더하면 26개이다.',
+        answer: 'O',
+        solution: '면 6개 + 모서리 12개 + 꼭짓점 8개 = 26개입니다.'
+      },
+      {
+        id: 'q4', round: 1, type: 'mcq',
+        text: '다음 중 직육면체와 정육면체의 공통점으로 옳지 않은 것은 어느 것인가요?',
+        svg: () => svgCuboid({ w: 220, h: 145, mode: 'elem', highlight: 'all' }),
+        options: [
+          '면이 6개이다.',
+          '모서리가 12개이다.',
+          '꼭짓점이 8개이다.',
+          '12개 모서리의 길이가 모두 같다.'
+        ],
+        answerIndex: 3,
+        wrongReasons: {
+          0: '직육면체와 정육면체 모두 면이 6개인 공통점이 있어요.',
+          1: '직육면체와 정육면체 모두 모서리가 12개인 공통점이 있어요.',
+          2: '직육면체와 정육면체 모두 꼭짓점이 8개인 공통점이 있어요.'
+        },
+        solution: '12개 모서리의 길이가 모두 같은 것은 정육면체만의 특징이에요. 직육면체는 길이가 같은 모서리가 4개씩 3쌍 있습니다.'
+      },
+      {
+        id: 'q5', round: 1, type: 'mcq',
+        text: '오른쪽 직육면체에서 면 ㄱㄴㄷㄹ(윗면)과 수직인 면은 모두 몇 개인가요?',
+        svg: () => svgCuboid({ w: 240, h: 165, showLabels: true, mode: 'rel', highlight: 'parallelFace' }),
+        options: ['1개', '2개', '3개', '4개'],
+        answerIndex: 3,
+        wrongReasons: {
+          0: '1개는 면 ㄱㄴㄷㄹ과 평행한 면(면 ㅁㅂㅅㅇ)의 개수예요.',
+          1: '앞·뒤 면만 세었거나 옆면 중 절반만 센 값이에요. 윗면과 만나는 4개의 면이 모두 수직이에요.',
+          2: '보이는 면만 세지 않도록 주의하세요! 가려진 면도 윗면과 수직으로 만납니다.'
+        },
+        solution: '직육면체에서 한 밑면과 수직으로 만나는 옆면은 앞, 뒤, 왼쪽, 오른쪽 모두 4개입니다.'
+      },
+      {
+        id: 'q6', round: 1, type: 'mcq',
+        text: '직육면체에서 한 모서리와 평행한 모서리는 모두 몇 개인가요?',
+        svg: () => svgCuboid({ w: 240, h: 165, showLabels: true, mode: 'rel', highlight: 'parallelEdge' }),
+        options: ['1개', '2개', '3개', '4개'],
+        answerIndex: 2,
+        wrongReasons: {
+          0: '1개는 한 면과 평행한 면의 개수예요.',
+          1: '점선으로 가려진 모서리 1개를 빼먹기 쉬워요! 보이지 않는 모서리까지 세어 보세요.',
+          3: '4개는 자기 자신(기준 모서리)까지 포함한 전체 묶음 수예요. 기준 모서리와 평행한 "다른" 모서리는 3개입니다.'
+        },
+        solution: '서로 평행하고 길이가 같은 모서리는 4개씩 한 묶음이에요. 기준 모서리 1개를 제외한 나머지 3개가 평행한 모서리입니다.'
+      },
+      {
+        id: 'q7', round: 1, type: 'short',
+        text: '직육면체에서 마주 보고 있어 서로 평행하고 합동인 면은 모두 몇 쌍인가요? (숫자만 입력)',
+        hint: '위·아래, 앞·뒤, 왼쪽·오른쪽을 세어 보세요!',
+        answer: ['3', '3쌍'],
+        solution: '위·아래 1쌍, 앞·뒤 1쌍, 왼쪽·오른쪽 1쌍으로 모두 3쌍입니다.'
+      },
+      {
+        id: 'q8', round: 1, type: 'short',
+        text: '직육면체의 한 꼭짓점에서 만나는 모서리는 모두 몇 개인가요? (숫자만 입력)',
+        hint: '상자의 한 모퉁이에 모이는 가로, 세로, 높이를 세어 보세요.',
+        answer: ['3', '3개'],
+        solution: '한 꼭짓점에는 가로, 세로, 높이 방향의 모서리 3개가 서로 수직으로 만납니다.'
+      },
+      {
+        id: 'q9', round: 1, type: 'mcq',
+        text: '그림의 직육면체에서 모서리 ㄹㅇ과 길이가 같은 모서리를 모두 고른 것은?',
+        svg: () => svgCuboid({ w: 240, h: 165, showLabels: true, mode: 'rel', highlight: 'parallelEdge' }),
+        options: [
+          '모서리 ㄱㅁ, ㄴㅂ, ㄷㅅ',
+          '모서리 ㄹㄷ, ㄱㄴ, ㅇㅅ',
+          '모서리 ㄹㄱ, ㄷㄴ, ㅇㅁ',
+          '모서리 ㄱㅁ, ㄷㅅ, ㅇㅅ'
+        ],
+        answerIndex: 0,
+        wrongReasons: {
+          1: '모서리 ㄹㄷ, ㄱㄴ, ㅇㅅ은 가로 방향 모서리로, 높이(ㄹㅇ)와 방향이 달라 길이가 같지 않을 수 있어요.',
+          2: '모서리 ㄹㄱ, ㄷㄴ, ㅇㅁ은 세로(앞뒤) 방향 모서리예요.',
+          3: '모서리 ㅇㅅ은 가로 방향이라 높이 방향인 ㄹㅇ과 다른 묶음이에요.'
+        },
+        solution: '모서리 ㄹㅇ은 높이 방향이에요. 같은 방향에 평행한 모서리 ㄱㅁ, ㄴㅂ, ㄷㅅ이 길이가 같습니다.'
+      },
+      {
+        id: 'q10', round: 1, type: 'subj',
+        text: '가로 7 cm, 세로 4 cm, 높이 5 cm인 직육면체의 모든 모서리 길이의 합은 몇 cm인가요? (숫자만 입력)',
+        answer: ['64', '64cm'],
+        solution: '모서리는 가로, 세로, 높이가 각각 4개씩 있습니다.\n(7 + 4 + 5) × 4 = 16 × 4 = 64 (cm)'
+      },
+      {
+        id: 'q11', round: 1, type: 'subj',
+        text: '한 모서리의 길이가 6 cm인 정육면체의 모든 모서리 길이의 합은 몇 cm인가요? (숫자만 입력)',
+        answer: ['72', '72cm'],
+        solution: '정육면체는 길이가 같은 모서리가 12개입니다.\n6 × 12 = 72 (cm)'
+      },
+      {
+        id: 'q12', round: 1, type: 'ox',
+        text: '직육면체의 옆면은 밑면을 어디로 정하는지에 따라 달라질 수 있다.',
+        answer: 'O',
+        solution: '직육면체는 평행한 3쌍의 면 중 어느 한 쌍이든 밑면이 될 수 있어요. 밑면을 바꾸면 그에 수직인 4개의 옆면도 함께 바뀝니다.'
+      },
+
+      // ---------------- ROUND 2: 겨냥도·전개도 (12문제) ----------------
+      {
+        id: 'q13', round: 2, type: 'ox',
+        text: '직육면체의 겨냥도에서 보이지 않는 모서리는 실선으로 그린다.',
+        answer: 'X',
+        solution: '겨냥도에서 보이는 모서리는 실선, 보이지 않는 모서리는 점선으로 그립니다.'
+      },
+      {
+        id: 'q14', round: 2, type: 'ox',
+        text: '직육면체의 전개도에서 잘린 모서리는 실선으로, 접는 선(잘리지 않는 모서리)은 점선으로 그린다.',
+        answer: 'O',
+        solution: '전개도는 모서리를 잘라 펼친 그림이므로 가위로 자른 바깥 선은 실선, 접는 안쪽 선은 점선으로 나타냅니다.'
+      },
+      {
+        id: 'q15', round: 2, type: 'mcq',
+        text: '직육면체의 겨냥도를 바르게 그렸을 때, 실선과 점선의 개수로 옳은 것은?',
+        svg: () => svgCuboid({ w: 230, h: 160, mode: 'sketch', highlight: 'both' }),
+        options: [
+          '실선 6개, 점선 6개',
+          '실선 8개, 점선 4개',
+          '실선 9개, 점선 3개',
+          '실선 10개, 점선 2개'
+        ],
+        answerIndex: 2,
+        wrongReasons: {
+          0: '합이 12개이지만, 앞·위·오른쪽에서 보이는 모서리는 6개보다 많아요.',
+          1: '뒤쪽 아래 꼭짓점 1개에 모이는 모서리는 3개이므로 점선은 4개가 아니라 3개입니다.',
+          3: '한 꼭짓점에서 만나는 모서리는 3개이므로 보이지 않는 점선은 3개여야 해요.'
+        },
+        solution: '숨겨진 꼭짓점 1개에서 만나는 모서리 3개가 점선이고, 나머지 9개가 보이는 실선입니다.'
+      },
+      {
+        id: 'q16', round: 2, type: 'mcq',
+        text: '다음 전개도를 접어 직육면체를 만들 때, 면 가와 평행한 면은 어느 것인가요?',
+        svg: () => svgLabeledRectNet(['가']),
+        options: ['면 나', '면 다', '면 라', '면 바'],
+        answerIndex: 3,
+        wrongReasons: {
+          0: '면 나는 면 가의 왼쪽 옆으로 접혀 올라와 서로 수직으로 만나요.',
+          1: '면 다는 면 가와 점선으로 바로 붙어 있어 수직으로 만나요.',
+          2: '면 라는 면 가의 오른쪽 옆으로 접혀 올라와 서로 수직으로 만나요.'
+        },
+        solution: '면 다를 바닥으로 두고 접으면 면 가는 앞쪽(위쪽 날개), 면 바는 뒤쪽(아래쪽 날개)으로 마주 보게 되어 평행합니다.'
+      },
+      {
+        id: 'q17', round: 2, type: 'mcq',
+        text: '위 전개도를 접어 직육면체를 만들 때, 점 ㄱ과 만나는 점을 모두 고른 것은?',
+        svg: () => svgLabeledRectNet([]),
+        options: [
+          '점 ㅂ, 점 ㅅ',
+          '점 ㅊ, 점 ㅌ',
+          '점 ㄴ, 점 ㅊ',
+          '점 ㅅ, 점 ㅇ'
+        ],
+        answerIndex: 1,
+        wrongReasons: {
+          0: '점 ㅂ과 점 ㅅ은 아래쪽(면 바 쪽) 모서리에 있어서 위쪽 꼭짓점인 점 ㄱ과 만나지 않아요.',
+          2: '점 ㄴ은 점 ㄱ과 같은 면 가의 반대편 꼭짓점이라서 서로 다른 위치예요.',
+          3: '점 ㅅ, 점 ㅇ은 면 바의 아래쪽 꼭짓점들이에요.'
+        },
+        solution: '면 가를 접어 올리면 왼쪽 끝인 점 ㄱ이 면 나의 왼쪽 위 꼭짓점 ㅊ과 만나고, 한 바퀴 돌아온 면 마의 오른쪽 위 꼭짓점 ㅌ과도 한 점에서 만납니다.'
+      },
+      {
+        id: 'q18', round: 2, type: 'mcq',
+        text: '다음 중 정육면체의 전개도로 옳지 않은 것은 어느 것인가요?',
+        svg: () => svgCubeNet(WRONG_NETS[0].cells, '', '', true),
+        options: [
+          '1-4-1형 (위 1개, 가운데 4개, 아래 1개)',
+          '2-3-1형 (위 2개, 가운데 3개, 아래 1개)',
+          '2-2-2형 (계단 모양으로 2개씩)',
+          '위 그림처럼 같은 쪽에 날개 면이 2개 몰린 모양'
+        ],
+        answerIndex: 3,
+        wrongReasons: {
+          0: '1-4-1형은 가장 대표적인 정육면체 전개도로 6가지나 있어요.',
+          1: '2-3-1형은 정육면체 전개도로 3가지가 있어요.',
+          2: '2-2-2형(계단 모양)도 접으면 예쁜 정육면체가 됩니다.'
+        },
+        solution: '위 그림처럼 한쪽(위쪽)에 날개 면이 2개 있고 반대쪽에 없으면 접었을 때 두 면이 겹치고 반대쪽은 뚫려서 정육면체가 되지 않습니다.'
+      },
+      {
+        id: 'q19', round: 2, type: 'short',
+        text: '직육면체 전개도에서 면 나와 평행한 면은 면 (   )입니다. (글자 한 글자만 입력)',
+        svg: () => svgLabeledRectNet(['나']),
+        hint: '가운데 줄에서 한 칸 건너뛰어 있는 면을 찾아보세요!',
+        answer: ['라', '면 라', '면라'],
+        solution: '가운데 4개 면(나-다-라-마)은 띠처럼 둘러싼 옆면이에요. 한 칸 건너뛴 면 나와 면 라가 서로 마주 보며 평행합니다.'
+      },
+      {
+        id: 'q20', round: 2, type: 'short',
+        text: '정육면체의 전개도를 돌리거나 뒤집어서 같은 것을 하나로 셀 때, 서로 다른 전개도는 모두 몇 가지인가요? (숫자만 입력)',
+        hint: '1-4-1형 6개, 2-3-1형 3개, 2-2-2형 1개, 3-3형 1개를 더해 보세요!',
+        answer: ['11', '11가지', '11개'],
+        solution: '6 + 3 + 1 + 1 = 11가지입니다.'
+      },
+      {
+        id: 'q21', round: 2, type: 'short',
+        text: '직육면체의 겨냥도에서 보이지 않는 꼭짓점은 모두 몇 개인가요? (숫자만 입력)',
+        svg: () => svgCuboid({ w: 220, h: 150, mode: 'sketch', highlight: 'dashed' }),
+        hint: '점선 3개가 모이는 안쪽 꼭짓점을 세어 보세요.',
+        answer: ['1', '1개'],
+        solution: '전체 꼭짓점 8개 중 7개는 보이고, 뒤쪽 아래에 있는 1개만 보이지 않습니다.'
+      },
+      {
+        id: 'q22', round: 2, type: 'mcq',
+        text: '직육면체의 전개도에서 한 면을 접어 올렸을 때 만나는 두 모서리에 대한 설명으로 옳은 것은?',
+        svg: () => svgLabeledRectNet([]),
+        options: [
+          '길이가 서로 달라도 상관없다.',
+          '만나는 두 모서리의 길이는 반드시 같아야 한다.',
+          '항상 점선과 점선이 만난다.',
+          '면 2개만 한 꼭짓점에서 만난다.'
+        ],
+        answerIndex: 1,
+        wrongReasons: {
+          0: '길이가 다르면 접었을 때 남거나 모자라서 깔끔하게 닫히지 않아요.',
+          2: '점선은 이미 붙어 있는 선이고, 접어서 새로 만나는 두 선은 바깥쪽 실선들이에요.',
+          3: '입체도형 상자가 되려면 한 꼭짓점에서 면 3개가 만나야 해요.'
+        },
+        solution: '전개도를 접었을 때 서로 맞닿는 두 모서리는 직육면체의 같은 모서리가 되므로 길이가 반드시 같아야 합니다.'
+      },
+      {
+        id: 'q23', round: 2, type: 'subj',
+        text: '위 전개도에서 면 다와 수직으로 만나는 면은 모두 몇 개인가요? (숫자만 입력)',
+        svg: () => svgLabeledRectNet(['다']),
+        answer: ['4', '4개'],
+        solution: '면 다와 평행한 면은 면 마(1개)이고, 나머지 면 가, 나, 라, 바 4개가 모두 면 다와 수직으로 만납니다.'
+      },
+      {
+        id: 'q24', round: 2, type: 'ox',
+        text: '정육면체 전개도를 접으면 면 5개만 있어도 뚜껑 없는 상자가 아니라 완전한 정육면체가 된다.',
+        answer: 'X',
+        solution: '정육면체는 면이 6개이므로 전개도에도 정사각형이 반드시 6개 있어야 합니다.'
+      },
+
+      // ---------------- ROUND 3: 종합 · 서술형 (11문제) ----------------
+      {
+        id: 'q25', round: 3, type: 'mcq',
+        text: '모든 모서리 길이의 합이 96 cm인 정육면체가 있습니다. 이 정육면체의 한 모서리 길이는 몇 cm인가요?',
+        svg: () => svgCuboid({ w: 210, h: 160, mode: 'cube', dimLabels: { length: '? cm' } }),
+        options: ['6 cm', '8 cm', '12 cm', '16 cm'],
+        answerIndex: 1,
+        wrongReasons: {
+          0: '6 × 12 = 72 cm이므로 96 cm보다 작아요.',
+          2: '12는 정육면체의 모서리 개수예요. 12 × 12 = 144 cm가 되어 버려요.',
+          3: '16 cm는 96 ÷ 6을 계산한 값이에요. 정육면체의 모서리는 면(6개)이 아니라 12개입니다!'
+        },
+        solution: '정육면체는 길이가 같은 모서리가 12개 있으므로 96 ÷ 12 = 8 (cm)입니다.'
+      },
+      {
+        id: 'q26', round: 3, type: 'subj',
+        text: '가로 10 cm, 세로 6 cm인 직육면체의 모든 모서리 길이의 합이 84 cm일 때, 높이는 몇 cm인가요? (숫자만 입력)',
+        svg: () => svgCuboid({ w: 230, h: 165, dimLabels: { length: '10 cm', width: '6 cm', height: '? cm' } }),
+        answer: ['5', '5cm'],
+        solution: '가로+세로+높이 = 84 ÷ 4 = 21 (cm)\n따라서 높이 = 21 - (10 + 6) = 5 (cm)입니다.'
+      },
+      {
+        id: 'q27', round: 3, type: 'short',
+        text: '길이가 100 cm인 철사를 남김없이 사용하여 가로 9 cm, 세로 8 cm, 높이 7 cm인 직육면체 뼈대를 만들었습니다. 남는 철사는 몇 cm인가요? (숫자만 입력)',
+        hint: '먼저 모든 모서리 길이의 합을 구한 뒤 100에서 빼 보세요.',
+        answer: ['4', '4cm'],
+        solution: '필요한 철사 길이 = (9 + 8 + 7) × 4 = 24 × 4 = 96 (cm)\n남는 철사 = 100 - 96 = 4 (cm)'
+      },
+      {
+        id: 'q28', round: 3, type: 'mcq',
+        text: '정육면체에서 마주 보는 두 면의 숫자의 합이 항상 7이 되도록 주사위를 만들었습니다. 전개도에서 2가 적힌 면과 평행한 면의 숫자는?',
+        svg: () => svgCubeNet(ALL_11_CUBE_NETS[0].cells),
+        options: ['3', '4', '5', '6'],
+        answerIndex: 2,
+        wrongReasons: {
+          0: '2 + 3 = 5로 7이 되지 않아요.',
+          1: '2 + 4 = 6으로 7이 되지 않아요.',
+          3: '2 + 6 = 8로 7이 되지 않아요.'
+        },
+        solution: '마주 보는 면이 서로 평행하므로 합이 7이 되려면 7 - 2 = 5입니다.'
+      },
+      {
+        id: 'q29', round: 3, type: 'subj',
+        text: '가로 12 cm, 세로 5 cm, 높이 8 cm인 직육면체의 가장 넓은 면의 넓이는 몇 cm²인가요? (숫자만 입력)',
+        svg: () => svgCuboid({ w: 230, h: 165, dimLabels: { length: '12 cm', width: '5 cm', height: '8 cm' } }),
+        answer: ['96', '96cm2', '96cm²'],
+        solution: '세 종류의 면의 넓이는:\n· 12 × 5 = 60 (cm²)\n· 12 × 8 = 96 (cm²)\n· 5 × 8 = 40 (cm²)\n가장 넓은 면은 96 cm²입니다.'
+      },
+      {
+        id: 'q30', round: 3, type: 'short',
+        text: '정육면체 전개도를 접었을 때 생기는 잘린 모서리(바깥쪽 실선)는 모두 몇 쌍(몇 개)인가요? 정육면체 모서리 12개 중 점선이 5개라면, 잘린 모서리는 원래 몇 개였나요? (숫자만 입력)',
+        hint: '전체 모서리 12개에서 접는 선(점선) 5개를 빼 보세요!',
+        answer: ['7', '7개'],
+        solution: '정육면체의 모서리 12개 중 5개는 붙어 있는 점선이고, 나머지 7개가 잘려 실선이 됩니다.'
+      },
+
+      // --------- 서술형 5문항 (자가 채점 체크리스트) ---------
+      {
+        id: 'q31', round: 3, type: 'desc',
+        text: '민지는 "직사각형 6개로 둘러싸여 있으니까 직육면체는 모두 정육면체야!"라고 말했습니다. 민지의 말이 틀린 이유를 직사각형과 정사각형의 성질을 이용해 설명해 보세요.',
+        modelAnswer: '정육면체는 모든 모서리의 길이가 같은 정사각형 6개로 둘러싸여 있어야 합니다. 하지만 직육면체는 가로, 세로, 높이가 서로 다른 직사각형으로 둘러싸일 수 있기 때문에 모든 직육면체가 정육면체는 아닙니다.',
+        checklist: [
+          '정육면체는 정사각형 6개(모든 모서리 길이 같음)로 이루어짐을 썼어요.',
+          '직육면체는 가로·세로·높이가 다를 수 있음을 설명했어요.'
+        ]
+      },
+      {
+        id: 'q32', round: 3, type: 'desc',
+        text: '직육면체의 겨냥도에서 보이는 모서리와 보이지 않는 모서리를 다르게 그리는 규칙과, 각각의 개수를 써 보세요.',
+        svg: () => svgCuboid({ w: 220, h: 150, mode: 'sketch', highlight: 'both' }),
+        modelAnswer: '직육면체의 겨냥도에서 눈에 보이는 모서리는 실선으로 9개를 그리고, 가려져 보이지 않는 모서리는 점선으로 3개를 그립니다. 그래서 전체 모서리는 12개입니다.',
+        checklist: [
+          '보이는 모서리는 실선(9개)이라고 썼어요.',
+          '보이지 않는 모서리는 점선(3개)이라고 썼어요.'
+        ]
+      },
+      {
+        id: 'q33', round: 3, type: 'desc',
+        text: '오른쪽 그림과 같이 전개도의 위쪽에 면 2개가 같은 쪽으로 붙어 있으면 정육면체를 만들 수 없습니다. 그 이유를 접었을 때의 모습으로 설명해 보세요.',
+        svg: () => svgCubeNet(WRONG_NETS[0].cells, '', '', true),
+        modelAnswer: '가운데 4개 면을 옆면으로 둘러싸면 위쪽의 면 2개가 모두 같은 윗면 자리에 오게 되어 서로 겹칩니다. 반대로 아랫면 자리는 비어 있어 상자가 닫히지 않으므로 정육면체의 전개도가 될 수 없습니다.',
+        checklist: [
+          '접었을 때 같은 쪽의 두 면이 서로 겹친다는 내용을 썼어요.',
+          '반대쪽(아랫면)이 뚫려 상자가 완성되지 않음을 썼어요.'
+        ]
+      },
+      {
+        id: 'q34', round: 3, type: 'desc',
+        text: '직육면체 모양의 선물 상자 모서리에 반짝이 테이프를 모두 붙이려고 합니다. 가로 11 cm, 세로 7 cm, 높이 6 cm일 때 필요한 테이프의 길이를 풀이 과정과 함께 구해 보세요.',
+        svg: () => svgCuboid({ w: 230, h: 165, dimLabels: { length: '11 cm', width: '7 cm', height: '6 cm' } }),
+        modelAnswer: '직육면체의 모서리는 가로, 세로, 높이가 각각 4개씩 있으므로\n(11 + 7 + 6) × 4 = 24 × 4 = 96 (cm)\n따라서 필요한 테이프의 길이는 96 cm입니다.',
+        checklist: [
+          '가로, 세로, 높이가 각각 4개씩 있음을 식에 반영했어요.',
+          '정확한 계산 과정과 단위(96 cm)를 썼어요.'
+        ]
+      },
+      {
+        id: 'q35', round: 3, type: 'desc',
+        text: '직육면체의 전개도를 보고 접었을 때 한 면과 평행한 면과 수직인 면을 각각 몇 개씩 찾을 수 있는지 설명하고, 그 이유를 써 보세요.',
+        svg: () => svgLabeledRectNet(['다']),
+        modelAnswer: '직육면체는 마주 보는 3쌍의 면이 평행하고 합동입니다. 따라서 한 면과 평행한 면은 마주 보는 1개이고, 나머지 4개 면은 모두 그 면과 만나므로 수직인 면은 4개입니다.',
+        checklist: [
+          '평행한 면이 1개(마주 보는 면)임을 썼어요.',
+          '수직인 면이 4개임을 썼어요.'
+        ]
+      }
+    ];
+
+    const TYPE_LABELS = {
+      ox: 'O/X',
+      mcq: '객관식',
+      short: '단답형',
+      subj: '주관식',
+      desc: '서술형'
+    };
+
+    /* =====================================================================
+       3. STATE & STORAGE (try/catch safe for sandboxed iframes)
+    ===================================================================== */
+    const STORAGE_KEY = 'rect_prism_5_2_state_v1';
+
+    let state = {
+      tab: 'concept',
+      roundFilter: 'all',
+      typeFilter: 'all',
+      reviewMode: false,
+      wrongFilter: 'all',
+      currentIdx: 0,
+      boardFilter: 'all',
+      activeBoardVideoId: null,
+      customVideos: [], // user-added YouTube links saved in localStorage
+      answers: {},     // { qId: { userAnswer, correct, selfStatus, submittedAt } }
+      wrongNotes: {},  // { qId: { qId, userAnswer, resolved, timestamp, selfStatus } }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.answers = parsed.answers || {};
+            state.wrongNotes = parsed.wrongNotes || {};
+            state.customVideos = Array.isArray(parsed.customVideos) ? parsed.customVideos : [];
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          wrongNotes: state.wrongNotes,
+          customVideos: state.customVideos
+        }));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeAns(str) {
+      return String(str ?? '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/²/g, '2')
+        .replace(/cm2|cm|개|쌍|가지/g, match => match);
+    }
+
+    function stripUnits(str) {
+      return String(str ?? '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/²/g, '2')
+        .replace(/(cm2|cm|개|쌍|가지|면)/g, '');
+    }
+
+
+    function toggleVideoPreview(containerId, embedUrl, btn) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.innerHTML = `<iframe src="${embedUrl}" title="추천 개념 영상" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+        box.classList.remove('hidden');
+        btn.textContent = '✕ 미리보기 닫기';
+      } else {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        btn.textContent = '▶ 미리보기 열기';
+      }
+    }
+
+    /* =====================================================================
+       4. CONCEPT TAB INITIALIZATION
+    ===================================================================== */
+    function initConceptVisuals() {
+      document.getElementById('svgDefCuboid').innerHTML = svgCuboid({ w: 200, h: 140, mode: 'default' });
+      document.getElementById('svgDefCube').innerHTML = svgCuboid({ w: 190, h: 140, mode: 'cube' });
+      document.getElementById('svgInclusion').innerHTML = svgInclusionDiagram();
+      document.getElementById('svgLabeledNet').innerHTML = svgLabeledRectNet([]);
+
+      updateElementDiagram('all');
+      updateRelationDiagram('parallelFace');
+      updateSketchDiagram('both');
+
+      // 11 cube nets grid
+      const grid = document.getElementById('nets11Grid');
+      grid.innerHTML = ALL_11_CUBE_NETS.map(n => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-3 flex flex-col items-center gap-1.5">
+          <div class="svg-box h-[96px] flex items-center justify-center">${svgCubeNet(n.cells)}</div>
+          <span class="text-xs font-bold text-slate-700">${n.label}</span>
+        </div>
+      `).join('');
+
+      // Wrong nets grid
+      document.getElementById('wrongNetsGrid').innerHTML = WRONG_NETS.map(wn => `
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-4 flex flex-col items-center text-center gap-2">
+          <div class="svg-box h-[96px] flex items-center justify-center">${svgCubeNet(wn.cells, '', '', true)}</div>
+          <div class="text-sm font-extrabold text-rose-800">✕ ${wn.title}</div>
+          <p class="text-xs text-slate-700 leading-relaxed">${wn.reason}</p>
+        </div>
+      `).join('');
+
+      // Interactive toggles
+      document.querySelectorAll('#elemToggleGroup button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#elemToggleGroup button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateElementDiagram(btn.dataset.elem);
+        });
+      });
+
+      document.querySelectorAll('#relToggleGroup button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#relToggleGroup button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateRelationDiagram(btn.dataset.rel);
+        });
+      });
+
+      document.querySelectorAll('#sketchToggleGroup button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sketchToggleGroup button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateSketchDiagram(btn.dataset.sketch);
+        });
+      });
+    }
+
+    function updateElementDiagram(mode) {
+      document.getElementById('svgInteractiveElements').innerHTML = svgCuboid({
+        w: 250, h: 175, mode: 'elem', highlight: mode, showLabels: true
+      });
+      const captions = {
+        all: '면 6개, 모서리 12개, 꼭짓점 8개가 만나 직육면체를 이루어요.',
+        face: '선분으로 둘러싸인 평평한 부분인 면이 앞·뒤·위·아래·왼·오 모두 6개예요.',
+        edge: '면과 면이 만나는 선분인 모서리가 모두 12개예요. (실선 9개 + 점선 3개)',
+        vertex: '모서리와 모서리가 만나는 점인 꼭짓점이 모두 8개예요. (연한 점은 가려진 꼭짓점 ㅁ)'
+      };
+      document.getElementById('elemCaption').textContent = captions[mode];
+    }
+
+    function updateRelationDiagram(mode) {
+      document.getElementById('svgRelations').innerHTML = svgCuboid({
+        w: 250, h: 175, mode: 'rel', highlight: mode, showLabels: true
+      });
+      const captions = {
+        parallelFace: '윗면(ㄱㄴㄷㄹ)과 아랫면(ㅁㅂㅅㅇ)은 계속 늘여도 만나지 않는 평행 관계이며 합동이에요.',
+        perpFace: '윗면(기준면)과 만나는 앞·뒤·왼·오 4개의 옆면은 모두 기준면과 수직이에요.',
+        parallelEdge: '빨간 모서리(ㄹㅇ)와 평행하고 길이가 같은 모서리는 초록색 3개(ㄱㅁ, ㄴㅂ, ㄷㅅ)예요.',
+        pairs: '마주 보는 3쌍의 면(민트: 위·아래, 파랑: 앞·뒤, 노랑: 왼·오)이 각각 평행하고 합동이에요.'
+      };
+      document.getElementById('relCaption').textContent = captions[mode];
+    }
+
+    function updateSketchDiagram(mode) {
+      document.getElementById('svgSketch').innerHTML = svgCuboid({
+        w: 250, h: 175, mode: 'sketch', highlight: mode, showLabels: true
+      });
+      const captions = {
+        both: '보이는 모서리 9개는 실선, 보이지 않는 모서리 3개는 점선으로 그려요.',
+        solid: '앞·위·오른쪽에서 직접 보이는 실선 모서리는 모두 9개예요.',
+        dashed: '숨겨진 꼭짓점(ㅁ)에서 만나는 점선 모서리는 모두 3개예요.'
+      };
+      document.getElementById('sketchCaption').textContent = captions[mode];
+    }
+
+    /* =====================================================================
+       5. NAVIGATION & HEADER STATS
+    ===================================================================== */
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll('nav button[data-tab]').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      document.getElementById('tab-concept').classList.toggle('hidden', tabName !== 'concept');
+      document.getElementById('tab-board').classList.toggle('hidden', tabName !== 'board');
+      document.getElementById('tab-quiz').classList.toggle('hidden', tabName !== 'quiz');
+      document.getElementById('tab-wrong').classList.toggle('hidden', tabName !== 'wrong');
+
+      if (tabName === 'board') renderVideoBoard();
+      if (tabName === 'quiz') renderQuiz();
+      if (tabName === 'wrong') renderWrongNotes();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderStats() {
+      const solvedIds = Object.keys(state.answers);
+      const correctCount = solvedIds.filter(id => state.answers[id]?.correct).length;
+      const openWrongCount = Object.values(state.wrongNotes).filter(n => !n.resolved).length;
+      document.getElementById('statSolved').textContent = solvedIds.length;
+      document.getElementById('statTotal').textContent = QUESTIONS.length;
+      document.getElementById('statCorrect').textContent = correctCount;
+      const badge = document.getElementById('wrongBadge');
+      badge.textContent = openWrongCount;
+      badge.className = openWrongCount > 0
+        ? 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white'
+        : 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-600';
+    }
+
+    /* =====================================================================
+       6. QUIZ FILTERING & RENDERING
+    ===================================================================== */
+    function getFilteredQuestions() {
+      return QUESTIONS.filter(q => {
+        if (state.reviewMode) {
+          const note = state.wrongNotes[q.id];
+          if (!note || note.resolved) return false;
+        }
+        if (state.roundFilter !== 'all' && String(q.round) !== state.roundFilter) return false;
+        if (state.typeFilter !== 'all' && q.type !== state.typeFilter) return false;
+        return true;
+      });
+    }
+
+    function renderQuiz() {
+      const list = getFilteredQuestions();
+      const banner = document.getElementById('reviewBanner');
+      banner.classList.toggle('hidden', !state.reviewMode);
+      banner.classList.toggle('inline-flex', state.reviewMode);
+
+      if (list.length === 0) {
+        document.getElementById('quizCounter').textContent = '문제 0 / 0';
+        document.getElementById('quizFilterStatus').textContent = '조건에 맞는 문제가 없어요';
+        document.getElementById('quizProgressBar').style.width = '0%';
+        document.getElementById('questionChips').innerHTML = '';
+        document.getElementById('questionCard').innerHTML = `
+          <div class="text-center py-10 space-y-3">
+            <div class="text-4xl">🎉</div>
+            <h3 class="text-lg font-extrabold text-slate-900">${state.reviewMode ? '복습할 오답이 모두 해결되었어요!' : '선택한 조건에 해당하는 문제가 없어요.'}</h3>
+            <p class="text-sm text-slate-500">다른 회차나 유형을 선택하거나 전체 보기로 돌아가 보세요.</p>
+            <button type="button" onclick="resetQuizFilters()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm">전체 문제 보기</button>
+          </div>`;
+        document.getElementById('prevQBtn').disabled = true;
+        document.getElementById('nextQBtn').disabled = true;
+        return;
+      }
+
+      if (state.currentIdx >= list.length) state.currentIdx = list.length - 1;
+      if (state.currentIdx < 0) state.currentIdx = 0;
+
+      const q = list[state.currentIdx];
+      const rec = state.answers[q.id];
+      const filterCorrect = list.filter(item => state.answers[item.id]?.correct).length;
+
+      document.getElementById('quizCounter').textContent = `문제 ${state.currentIdx + 1} / ${list.length}`;
+      document.getElementById('quizFilterStatus').textContent = `현재 목록 정답 ${filterCorrect} / ${list.length}`;
+      document.getElementById('quizProgressBar').style.width = `${((state.currentIdx + 1) / list.length) * 100}%`;
+
+      document.getElementById('prevQBtn').disabled = state.currentIdx === 0;
+      document.getElementById('nextQBtn').disabled = state.currentIdx === list.length - 1;
+
+      // Render jump chips
+      document.getElementById('questionChips').innerHTML = list.map((item, idx) => {
+        const a = state.answers[item.id];
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (a) {
+          cls = a.correct
+            ? 'bg-teal-100 text-teal-800 border-teal-300'
+            : 'bg-rose-100 text-rose-800 border-rose-300';
+        }
+        if (idx === state.currentIdx) {
+          cls += ' ring-2 ring-blue-500 ring-offset-1';
+        }
+        return `<button type="button" onclick="jumpToQuestion(${idx})" class="w-8 h-8 rounded-lg text-xs font-extrabold border ${cls} transition">${idx + 1}</button>`;
+      }).join('');
+
+      // Badges
+      const typeColors = {
+        ox: 'bg-amber-50 text-amber-700 border-amber-200',
+        mcq: 'bg-blue-50 text-blue-700 border-blue-200',
+        short: 'bg-teal-50 text-teal-700 border-teal-200',
+        subj: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        desc: 'bg-purple-50 text-purple-700 border-purple-200'
+      };
+
+      const svgHtml = q.svg
+        ? `<div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex justify-center svg-box">${q.svg()}</div>`
+        : '';
+
+      let interactionHtml = '';
+      if (q.type === 'ox') {
+        interactionHtml = `
+          <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            ${['O', 'X'].map(val => {
+              let btnStyle = 'bg-white border-slate-200 hover:border-blue-400 text-slate-800';
+              if (rec) {
+                if (val === q.answer) btnStyle = 'bg-teal-50 border-teal-500 text-teal-800';
+                else if (rec.userAnswer === val && !rec.correct) btnStyle = 'bg-rose-50 border-rose-500 text-rose-800';
+                else btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
+              }
+              return `<button type="button" onclick="submitOX('${q.id}', '${val}')" class="py-6 rounded-2xl border-2 text-3xl font-black transition ${btnStyle}">
+                ${val}
+                <div class="text-xs font-bold mt-1">${val === 'O' ? '맞다' : '아니다'}</div>
+              </button>`;
+            }).join('')}
+          </div>`;
+      } else if (q.type === 'mcq') {
+        const nums = ['①', '②', '③', '④'];
+        interactionHtml = `
+          <div class="space-y-2.5">
+            ${q.options.map((opt, idx) => {
+              let cls = 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-slate-800';
+              let icon = '';
+              if (rec) {
+                if (idx === q.answerIndex) {
+                  cls = 'bg-teal-50 border-teal-500 text-teal-900';
+                  icon = '<span class="ml-auto text-xs font-extrabold text-teal-700 shrink-0">정답 ✓</span>';
+                } else if (rec.userAnswer === idx) {
+                  cls = 'bg-rose-50 border-rose-500 text-rose-900';
+                  icon = '<span class="ml-auto text-xs font-extrabold text-rose-600 shrink-0">내 선택 ✕</span>';
+                } else {
+                  cls = 'bg-slate-50 border-slate-200 text-slate-500';
+                }
+              }
+              return `<button type="button" onclick="submitMCQ('${q.id}', ${idx})" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center gap-3 transition ${cls}">
+                <span class="font-extrabold text-base shrink-0">${nums[idx]}</span>
+                <span>${escapeHtml(opt)}</span>
+                ${icon}
+              </button>`;
+            }).join('')}
+          </div>`;
+      } else if (q.type === 'short' || q.type === 'subj') {
+        const savedVal = rec ? escapeHtml(rec.userAnswer || '') : '';
+        interactionHtml = `
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="textAnsInput" type="text" value="${savedVal}" placeholder="정답을 입력하세요"
+                     onkeydown="if(event.key==='Enter') submitText('${q.id}')"
+                     class="flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none text-base font-bold text-slate-800" />
+              <button type="button" onclick="submitText('${q.id}')" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition shrink-0">
+                채점하기
+              </button>
+            </div>
+            ${q.hint ? `
+              <div>
+                <button type="button" onclick="document.getElementById('hintBox').classList.toggle('hidden')" class="text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-full transition">
+                  💡 힌트 보기
+                </button>
+                <div id="hintBox" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+                  ${escapeHtml(q.hint)}
+                </div>
+              </div>` : ''}
+          </div>`;
+      } else if (q.type === 'desc') {
+        const savedVal = rec ? escapeHtml(rec.userAnswer || '') : '';
+        const showModel = Boolean(rec?.showModel || rec?.selfStatus);
+        interactionHtml = `
+          <div class="space-y-3">
+            <textarea id="descAnsInput" rows="4" placeholder="자신의 생각과 풀이 과정을 자유롭게 써 보세요!"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none text-sm leading-relaxed">${savedVal}</textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="revealModelAnswer('${q.id}')" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition">
+                모범 답안 및 체크리스트 보기
+              </button>
+            </div>
+            <div id="descModelArea" class="${showModel ? '' : 'hidden'} rounded-2xl bg-purple-50 border border-purple-200 p-4 sm:p-5 space-y-4">
+              <div>
+                <div class="text-xs font-extrabold text-purple-700">📝 모범 답안</div>
+                <p class="text-sm text-slate-800 mt-1 whitespace-pre-line leading-relaxed">${escapeHtml(q.modelAnswer)}</p>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-extrabold text-purple-700">✅ 채점 포인트</div>
+                ${q.checklist.map(item => `<div class="text-xs sm:text-sm text-slate-700 flex items-start gap-2"><span>•</span><span>${escapeHtml(item)}</span></div>`).join('')}
+              </div>
+              <div class="pt-2 border-t border-purple-200 space-y-2">
+                <div class="text-xs font-bold text-slate-600">내 답안과 비교해서 스스로 채점해 보세요:</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="markDescriptive('${q.id}', 'perfect')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${rec?.selfStatus === 'perfect' ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-teal-700 border-teal-300 hover:bg-teal-50'}">
+                    🌟 완벽해요
+                  </button>
+                  <button type="button" onclick="markDescriptive('${q.id}', 'partial')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${rec?.selfStatus === 'partial' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'}">
+                    🤔 부분정답 (오답노트 저장)
+                  </button>
+                  <button type="button" onclick="markDescriptive('${q.id}', 'retry')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${rec?.selfStatus === 'retry' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50'}">
+                    🔁 다시볼래요 (오답노트 저장)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Feedback block after answer (for non-desc)
+      let feedbackHtml = '';
+      if (rec && q.type !== 'desc') {
+        const isCorrect = rec.correct;
+        const headBg = isCorrect ? 'bg-teal-50 border-teal-200 text-teal-900' : 'bg-rose-50 border-rose-200 text-rose-900';
+        const correctDisplay = q.type === 'mcq'
+          ? `${['①','②','③','④'][q.answerIndex]} ${q.options[q.answerIndex]}`
+          : (Array.isArray(q.answer) ? q.answer[0] : q.answer);
+
+        let wrongReasonsHtml = '';
+        if (q.type === 'mcq' && q.wrongReasons) {
+          const nums = ['①', '②', '③', '④'];
+          const rows = Object.keys(q.wrongReasons).map(k => `
+            <div class="text-xs sm:text-sm text-slate-700 flex items-start gap-2">
+              <span class="font-extrabold text-rose-600 shrink-0">${nums[Number(k)]}</span>
+              <span>${escapeHtml(q.wrongReasons[k])}</span>
+            </div>`).join('');
+          wrongReasonsHtml = `
+            <div class="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5">
+              <div class="text-xs font-extrabold text-rose-700">🔍 오답인 이유 살펴보기</div>
+              ${rows}
+            </div>`;
+        }
+
+        feedbackHtml = `
+          <div class="rounded-2xl border p-4 sm:p-5 space-y-2 ${headBg} fade-in">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="text-sm sm:text-base font-extrabold">
+                ${isCorrect ? '🎉 정답이에요! 참 잘했어요.' : '💪 아쉬워요! 오답노트에 자동 저장했어요.'}
+              </div>
+              <div class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/80">
+                정답: ${escapeHtml(correctDisplay)}
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed pt-1">
+              <strong>풀이:</strong> ${escapeHtml(q.solution)}
+            </div>
+            ${wrongReasonsHtml}
+            ${!isCorrect ? `<div class="pt-2"><button type="button" onclick="retrySingle('${q.id}')" class="text-xs font-bold underline text-slate-700 hover:text-slate-950">이 문제 다시 선택하기</button></div>` : ''}
+          </div>`;
+      }
+
+      document.getElementById('questionCard').innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${q.round}회차</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${typeColors[q.type]}">${TYPE_LABELS[q.type]}</span>
+          </div>
+          ${rec ? `<span class="text-xs font-bold ${rec.correct ? 'text-teal-700' : 'text-rose-600'}">${rec.correct ? '완료 · 정답' : (q.type === 'desc' ? '자가채점: 복습 필요' : '오답노트 저장됨')}</span>` : ''}
+        </div>
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(q.text)}</h3>
+        ${svgHtml}
+        ${interactionHtml}
+        ${feedbackHtml}
+      `;
+    }
+
+    function recordWrong(q, userAnswerDisplay, selfStatus = null) {
+      state.wrongNotes[q.id] = {
+        qId: q.id,
+        userAnswer: userAnswerDisplay,
+        resolved: false,
+        selfStatus,
+        timestamp: Date.now()
+      };
+    }
+
+    function submitOX(qId, val) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      const correct = val === q.answer;
+      state.answers[qId] = { userAnswer: val, correct, submittedAt: Date.now() };
+      if (!correct) recordWrong(q, val);
+      else if (state.wrongNotes[qId]) state.wrongNotes[qId].resolved = true;
+      saveState();
+      updateHeaderStats();
+      renderQuiz();
+    }
+
+    function submitMCQ(qId, idx) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      const correct = idx === q.answerIndex;
+      state.answers[qId] = { userAnswer: idx, correct, submittedAt: Date.now() };
+      if (!correct) recordWrong(q, `${['①','②','③','④'][idx]} ${q.options[idx]}`);
+      else if (state.wrongNotes[qId]) state.wrongNotes[qId].resolved = true;
+      saveState();
+      updateHeaderStats();
+      renderQuiz();
+    }
+
+    function submitText(qId) {
+      const input = document.getElementById('textAnsInput');
+      const raw = (input?.value || '').trim();
+      if (!raw) {
+        showToast('정답을 먼저 입력해 주세요!');
+        return;
+      }
+      const q = QUESTIONS.find(item => item.id === qId);
+      const accepted = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const normRaw = normalizeAns(raw);
+      const numRaw = stripUnits(raw);
+      const correct = accepted.some(a => normalizeAns(a) === normRaw || stripUnits(a) === numRaw);
+      state.answers[qId] = { userAnswer: raw, correct, submittedAt: Date.now() };
+      if (!correct) recordWrong(q, raw);
+      else if (state.wrongNotes[qId]) state.wrongNotes[qId].resolved = true;
+      saveState();
+      updateHeaderStats();
+      renderQuiz();
+    }
+
+    function revealModelAnswer(qId) {
+      const raw = (document.getElementById('descAnsInput')?.value || '').trim();
+      const prev = state.answers[qId] || {};
+      state.answers[qId] = { ...prev, userAnswer: raw, showModel: true };
+      saveState();
+      document.getElementById('descModelArea')?.classList.remove('hidden');
+    }
+
+    function markDescriptive(qId, status) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      const raw = (document.getElementById('descAnsInput')?.value || '').trim() || '(작성한 답안 없음)';
+      const correct = status === 'perfect';
+      state.answers[qId] = {
+        userAnswer: raw,
+        correct,
+        selfStatus: status,
+        showModel: true,
+        submittedAt: Date.now()
+      };
+      if (!correct) {
+        recordWrong(q, raw, status);
+        showToast('오답노트에 저장했어요. 나중에 다시 확인해 보세요!');
+      } else {
+        if (state.wrongNotes[qId]) state.wrongNotes[qId].resolved = true;
+        showToast('완벽해요! 스스로 채점이 완료되었어요.');
+      }
+      saveState();
+      updateHeaderStats();
+      renderQuiz();
+    }
+
+    function retrySingle(qId) {
+      delete state.answers[qId];
+      saveState();
+      updateHeaderStats();
+      renderQuiz();
+    }
+
+    function moveQuestion(delta) {
+      state.currentIdx += delta;
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToQuestion(idx) {
+      state.currentIdx = idx;
+      renderQuiz();
+    }
+
+    function resetQuizFilters() {
+      state.roundFilter = 'all';
+      state.typeFilter = 'all';
+      state.reviewMode = false;
+      state.currentIdx = 0;
+      syncFilterButtons();
+      renderQuiz();
+    }
+
+    function exitReviewMode() {
+      state.reviewMode = false;
+      state.currentIdx = 0;
+      renderQuiz();
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll('.round-btn').forEach(b => b.classList.toggle('active', b.dataset.round === state.roundFilter));
+      document.querySelectorAll('.qtype-btn').forEach(b => b.classList.toggle('active', b.dataset.qtype === state.typeFilter));
+    }
+
+    /* =====================================================================
+       7. WRONG NOTEBOOK & MARKDOWN EXPORT
+    ===================================================================== */
+    function renderWrongNotes() {
+      const entries = Object.values(state.wrongNotes).sort((a, b) => b.timestamp - a.timestamp);
+      const openCount = entries.filter(e => !e.resolved).length;
+      const resolvedCount = entries.filter(e => e.resolved).length;
+      document.getElementById('wrongSummaryText').textContent = `복습 필요 ${openCount}개 · 해결 완료 ${resolvedCount}개`;
+
+      const filtered = entries.filter(e => {
+        if (state.wrongFilter === 'open') return !e.resolved;
+        if (state.wrongFilter === 'resolved') return e.resolved;
+        return true;
+      });
+
+      const listEl = document.getElementById('wrongList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="soft-card p-10 text-center space-y-2">
+            <div class="text-4xl">${entries.length === 0 ? '🌟' : '✅'}</div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              ${entries.length === 0 ? '아직 저장된 오답이 없어요!' : '이 조건에 해당하는 오답 기록이 없어요.'}
+            </h3>
+            <p class="text-sm text-slate-500">문제를 풀고 틀리거나 서술형에서 ‘부분정답 / 다시볼래요’를 선택하면 여기에 자동 저장돼요.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(note => {
+        const q = QUESTIONS.find(item => item.id === note.qId);
+        if (!q) return '';
+        const correctStr = q.type === 'mcq'
+          ? `${['①','②','③','④'][q.answerIndex]} ${q.options[q.answerIndex]}`
+          : (q.type === 'desc' ? q.modelAnswer : (Array.isArray(q.answer) ? q.answer[0] : q.answer));
+
+        let wrongReasonsHtml = '';
+        if (q.type === 'mcq' && q.wrongReasons) {
+          const nums = ['①', '②', '③', '④'];
+          wrongReasonsHtml = `
+            <div class="rounded-xl bg-rose-50/70 border border-rose-100 p-3 space-y-1">
+              <div class="text-xs font-extrabold text-rose-700">🔍 오답인 이유 살펴보기</div>
+              ${Object.keys(q.wrongReasons).map(k => `<div class="text-xs text-slate-700"><strong>${nums[Number(k)]}</strong> ${escapeHtml(q.wrongReasons[k])}</div>`).join('')}
+            </div>`;
+        }
+
+        const selfBadge = note.selfStatus === 'partial'
+          ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">부분정답</span>'
+          : (note.selfStatus === 'retry'
+            ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">다시볼래요</span>'
+            : '');
+
+        return `
+          <div class="soft-card p-5 sm:p-6 space-y-3.5 ${note.resolved ? 'opacity-75' : ''}">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${q.round}회차</span>
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">${TYPE_LABELS[q.type]}</span>
+                ${selfBadge}
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${note.resolved ? 'bg-teal-100 text-teal-800' : 'bg-rose-100 text-rose-700'}">
+                  ${note.resolved ? '해결 완료' : '복습 필요'}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="retryFromWrong('${q.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">다시 풀기</button>
+                <button type="button" onclick="toggleResolved('${q.id}')" class="px-3 py-1.5 rounded-lg ${note.resolved ? 'bg-slate-100 text-slate-700' : 'bg-teal-600 text-white hover:bg-teal-700'} text-xs font-bold transition">
+                  ${note.resolved ? '복습으로 되돌리기' : '해결 완료 ✓'}
+                </button>
+                <button type="button" onclick="deleteWrongNote('${q.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold transition">삭제</button>
+              </div>
+            </div>
+
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(q.text)}</h4>
+            ${q.svg ? `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex justify-center svg-box max-w-xs">${q.svg()}</div>` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+                <div class="text-[11px] font-bold text-rose-600">내 답안</div>
+                <div class="font-bold text-slate-800 mt-0.5 whitespace-pre-line">${escapeHtml(note.userAnswer)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-100">
+                <div class="text-[11px] font-bold text-teal-700">${q.type === 'desc' ? '모범 답안' : '정답'}</div>
+                <div class="font-bold text-slate-800 mt-0.5 whitespace-pre-line">${escapeHtml(correctStr)}</div>
+              </div>
+            </div>
+
+            ${q.type !== 'desc' ? `<div class="text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-200 whitespace-pre-line"><strong>풀이:</strong> ${escapeHtml(q.solution)}</div>` : ''}
+            ${wrongReasonsHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function toggleResolved(qId) {
+      if (!state.wrongNotes[qId]) return;
+      state.wrongNotes[qId].resolved = !state.wrongNotes[qId].resolved;
+      saveState();
+      updateHeaderStats();
+      renderWrongNotes();
+    }
+
+    function deleteWrongNote(qId) {
+      delete state.wrongNotes[qId];
+      saveState();
+      updateHeaderStats();
+      renderWrongNotes();
+    }
+
+    function retryFromWrong(qId) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      if (!q) return;
+      state.reviewMode = false;
+      state.roundFilter = 'all';
+      state.typeFilter = 'all';
+      syncFilterButtons();
+      delete state.answers[qId];
+      saveState();
+      state.currentIdx = QUESTIONS.findIndex(item => item.id === qId);
+      updateHeaderStats();
+      switchTab('quiz');
+    }
+
+    function startWrongReviewMode() {
+      const openList = Object.values(state.wrongNotes).filter(n => !n.resolved);
+      if (openList.length === 0) {
+        showToast('복습이 필요한 오답 문제가 없어요!');
+        return;
+      }
+      state.reviewMode = true;
+      state.roundFilter = 'all';
+      state.typeFilter = 'all';
+      syncFilterButtons();
+      openList.forEach(n => { delete state.answers[n.qId]; });
+      state.currentIdx = 0;
+      saveState();
+      updateHeaderStats();
+      switchTab('quiz');
+    }
+
+    function generateMarkdown() {
+      const entries = Object.values(state.wrongNotes).sort((a, b) => a.timestamp - b.timestamp);
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const lines = [
+        `# 초등 5학년 2학기 수학 「5. 직육면체」 오답노트`,
+        `- 저장일: ${dateStr}`,
+        `- 총 오답 수: ${entries.length}개 (복습 필요: ${entries.filter(e => !e.resolved).length}개 / 해결 완료: ${entries.filter(e => e.resolved).length}개)`,
+        ``
+      ];
+      if (entries.length === 0) {
+        lines.push('저장된 오답 문제가 없습니다.');
+        return lines.join('\n');
+      }
+      entries.forEach((note, idx) => {
+        const q = QUESTIONS.find(item => item.id === note.qId);
+        if (!q) return;
+        const correctStr = q.type === 'mcq'
+          ? `${['①','②','③','④'][q.answerIndex]} ${q.options[q.answerIndex]}`
+          : (q.type === 'desc' ? q.modelAnswer : (Array.isArray(q.answer) ? q.answer[0] : q.answer));
+        lines.push(`## ${idx + 1}. [${q.round}회차 · ${TYPE_LABELS[q.type]}] ${note.resolved ? '✅ 해결 완료' : '🔁 복습 필요'}`);
+        lines.push(`**문제:** ${q.text}`);
+        lines.push(`- **내 답안:** ${note.userAnswer}`);
+        lines.push(`- **${q.type === 'desc' ? '모범 답안' : '정답'}:** ${correctStr}`);
+        if (q.type !== 'desc') {
+          lines.push(`- **풀이:** ${q.solution.replace(/\n/g, ' ')}`);
+        }
+        if (q.type === 'mcq' && q.wrongReasons) {
+          const nums = ['①', '②', '③', '④'];
+          lines.push(`- **오답인 이유 살펴보기:**`);
+          Object.keys(q.wrongReasons).forEach(k => {
+            lines.push(`  - ${nums[Number(k)]} ${q.wrongReasons[k]}`);
+          });
+        }
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function downloadMarkdown() {
+      const md = generateMarkdown();
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '직육면체_오답노트.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('직육면체_오답노트.md 파일을 저장했어요!');
+    }
+
+    function copyMarkdown() {
+      const md = generateMarkdown();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md).then(() => {
+          showToast('오답노트 내용을 클립보드에 복사했어요!');
+        }).catch(() => fallbackCopy(md));
+      } else {
+        fallbackCopy(md);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('오답노트 내용을 클립보드에 복사했어요!');
+      } catch (e) {
+        showToast('복사에 실패했어요. .md 저장 버튼을 이용해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openClearModal() {
+      document.getElementById('clearModal').classList.remove('hidden');
+    }
+    function closeClearModal() {
+      document.getElementById('clearModal').classList.add('hidden');
+    }
+    function clearAllWrong() {
+      state.wrongNotes = {};
+      saveState();
+      updateHeaderStats();
+      closeClearModal();
+      renderWrongNotes();
+      showToast('오답노트를 모두 비웠어요.');
+    }
+
+    /* =====================================================================
+       7.5 VIDEO BOARD (Featured Player + 8 Verified Videos + Channels + Custom)
+    ===================================================================== */
+    const BOARD_VIDEOS = [
+      {
+        id: 'bv1', category: 'short', kind: 'video',
+        tag: '겨냥도', tagCls: 'bg-blue-100 text-blue-800', barCls: 'from-blue-500 to-indigo-500',
+        title: '[키출판사] 그림으로 개념 잡는 초등 키 수학 5-2 5. 직육면체 - 5-2. 직육면체의 겨냥도 [개념 펼치기]',
+        channel: '키출판사 (@Keypub10)',
+        length: '개념 영상',
+        url: 'https://www.youtube.com/watch?v=JY4E0XXZv6U',
+        embedUrl: 'https://www.youtube.com/embed/JY4E0XXZv6U',
+        note: '보이는 모서리(실선)와 보이지 않는 모서리(점선) 그리는 법을 그림으로 익혀요.',
+        extraLink: { label: '키출판사 채널 더 보기 ↗', url: 'https://youtube.com/@keypub10' }
+      },
+      {
+        id: 'bv2', category: 'short', kind: 'video',
+        tag: '전개도', tagCls: 'bg-purple-100 text-purple-800', barCls: 'from-purple-500 to-indigo-500',
+        title: '[키출판사] 그림으로 개념 잡는 초등 키 수학 5-2 5. 직육면체 - 5-5. 정육면체의 전개도 [개념 쏙쏙]',
+        channel: '키출판사 (@Keypub10)',
+        length: '개념 영상',
+        url: 'https://www.youtube.com/watch?v=vyy9QCB2fDE',
+        embedUrl: 'https://www.youtube.com/embed/vyy9QCB2fDE',
+        note: '정육면체 전개도의 원리와 접었을 때 만나는 면·모서리를 확인해요.',
+        extraLink: { label: '키출판사 채널 더 보기 ↗', url: 'https://youtube.com/@keypub10' }
+      },
+      {
+        id: 'bv3', category: 'short', kind: 'video',
+        tag: '핵심 개념', tagCls: 'bg-teal-100 text-teal-800', barCls: 'from-teal-500 to-emerald-500',
+        title: '직육면체｜초등수학사전｜#ebsmath #정육면체',
+        channel: 'EBSMath',
+        length: '짧은 개념',
+        url: 'https://www.youtube.com/watch?v=iFzPbYtwXD0',
+        embedUrl: 'https://www.youtube.com/embed/iFzPbYtwXD0',
+        note: '직육면체와 정육면체의 뜻을 재미있는 애니메이션으로 정리해요.'
+      },
+      {
+        id: 'bv4', category: 'short', kind: 'video',
+        tag: '5분 총정리', tagCls: 'bg-indigo-100 text-indigo-800', barCls: 'from-indigo-500 to-blue-600',
+        title: '[5분정리] 5학년 2학기 수학 5단원. 직육면체 - [진격의홍쌤] / 2020년',
+        channel: '진격의홍쌤',
+        length: '4분 17초',
+        url: 'https://www.youtube.com/watch?v=CKXvPqknr-g',
+        embedUrl: 'https://www.youtube.com/embed/CKXvPqknr-g',
+        note: '시험 전 빠르게 훑어보는 5단원 핵심 요약이에요.',
+        chapters: ['00:14 직육면체·정육면체', '01:14 성질', '02:14 겨냥도·전개도', '03:58 노트정리']
+      },
+      {
+        id: 'bv5', category: 'short', kind: 'video',
+        tag: '구성 요소', tagCls: 'bg-sky-100 text-sky-800', barCls: 'from-sky-500 to-blue-500',
+        title: '[비상교육] 초등 수학_5-2_직육면체의 구성 요소',
+        channel: '비상교육 비바샘',
+        length: '3분 39초',
+        url: 'https://www.youtube.com/watch?v=tKaQ-OxAaFs',
+        embedUrl: 'https://www.youtube.com/embed/tKaQ-OxAaFs',
+        note: '정육면체 모양 물건 관찰 및 면·모서리·꼭짓점 비교.'
+      },
+      {
+        id: 'bv6', category: 'short', kind: 'video',
+        tag: '기초 개념', tagCls: 'bg-orange-100 text-orange-800', barCls: 'from-orange-400 to-amber-500',
+        title: '초등수학 5학년 2학기 5단원_직육면체_① 직육면체를 알아보기',
+        channel: '수학공장 Math Factory',
+        length: '6분 11초',
+        url: 'https://www.youtube.com/watch?v=kIxS3m54gH8',
+        embedUrl: 'https://www.youtube.com/embed/kIxS3m54gH8',
+        note: '캐릭터로 쉽게 배우는 직육면체 기초 개념.'
+      },
+      {
+        id: 'bv7', category: 'long', kind: 'video',
+        tag: '단원 총정리', tagCls: 'bg-emerald-100 text-emerald-800', barCls: 'from-emerald-500 to-teal-600',
+        title: '📖5학년 2학기 수학 ✨5단원 직육면체',
+        channel: '고슴쌤의 교실',
+        length: '10분 23초',
+        url: 'https://www.youtube.com/watch?v=A8zxSf5Gr2I',
+        embedUrl: 'https://www.youtube.com/embed/A8zxSf5Gr2I',
+        note: '5-2 5단원 직육면체·정육면체·겨냥도·전개도 총정리 (천재교과서 그림 자료 참고).'
+      },
+      {
+        id: 'bv8', category: 'long', kind: 'video',
+        tag: '전체 정주행', tagCls: 'bg-fuchsia-100 text-fuchsia-800', barCls: 'from-fuchsia-500 to-purple-600',
+        title: '[5-2, 5단원] 직육면체, 정육면체는 이 영상만 보면 Flex~ yo~(구성요소,성질,겨냥도,전개도)',
+        channel: '돼지쌤 수학정주행',
+        length: '32분 05초',
+        url: 'https://www.youtube.com/watch?v=LoCEiW1lhvg',
+        embedUrl: 'https://www.youtube.com/embed/LoCEiW1lhvg',
+        note: '구성요소·성질·겨냥도·정육면체/직육면체 전개도 전체 총정리.'
+      },
+      {
+        id: 'ch-keypub', category: 'channel', kind: 'channel',
+        tag: '공식 채널', tagCls: 'bg-blue-100 text-blue-800', barCls: 'from-blue-600 to-cyan-500',
+        title: '키출판사 (@Keypub10) 유튜브 채널',
+        channel: '키출판사',
+        url: 'https://youtube.com/@keypub10',
+        note: '그림으로 개념 잡는 초등 키 수학의 다른 차시 영상도 바로 찾아볼 수 있어요.',
+        btnText: '키출판사 채널 더 보기 ↗'
+      },
+      {
+        id: 'ch-smallbro', category: 'channel', kind: 'channel',
+        tag: '검색 바로가기', tagCls: 'bg-amber-100 text-amber-800', barCls: 'from-amber-400 to-orange-500',
+        title: '작은형의공부발전소 · 5-2 직육면체 검색',
+        channel: '5-2 직육면체 업로드 확인용',
+        url: 'https://www.youtube.com/results?search_query=%EC%9E%91%EC%9D%80%ED%98%95%EC%9D%98%EA%B3%B5%EB%B6%80%EB%B0%9C%EC%A0%84%EC%86%8C+5%ED%95%99%EB%85%84+2%ED%95%99%EA%B8%B0+%EC%A7%81%EC%9C%A1%EB%A9%B4%EC%B2%B4',
+        note: '현재 확인된 직육면체 영상은 6학년 1학기(겉넓이·부피) 내용이라 혼동을 막기 위해 직접 삽입하지 않았어요.',
+        btnText: '유튜브 검색 바로가기 ↗'
+      }
+    ];
+
+    function parseYouTubeEmbed(url) {
+      try {
+        const u = new URL(url.trim());
+        let id = '';
+        if (u.hostname.includes('youtu.be')) {
+          id = u.pathname.replace('/', '').split('/')[0];
+        } else if (u.pathname.includes('/embed/')) {
+          id = u.pathname.split('/embed/')[1].split('/')[0];
+        } else if (u.pathname.includes('/shorts/')) {
+          id = u.pathname.split('/shorts/')[1].split('/')[0];
+        } else {
+          id = u.searchParams.get('v') || '';
+        }
+        return id ? `https://www.youtube.com/embed/${id}` : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getAllBoardItems() {
+      return [...BOARD_VIDEOS, ...state.customVideos];
+    }
+
+    function renderVideoBoard() {
+      const items = getAllBoardItems().filter(item => {
+        if (state.boardFilter === 'all') return true;
+        return item.category === state.boardFilter;
+      });
+
+      const grid = document.getElementById('boardGrid');
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full soft-card p-10 text-center text-sm text-slate-500">이 분류에 해당하는 영상이 없어요.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const isActive = state.activeBoardVideoId === item.id;
+        if (item.kind === 'channel') {
+          return `
+            <div class="soft-card overflow-hidden flex flex-col justify-between border-dashed border-2 border-slate-200 hover:border-amber-300 transition">
+              <div class="h-2 bg-gradient-to-r ${item.barCls}"></div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${item.tagCls}">${escapeHtml(item.tag)}</span>
+                    <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(item.channel)}</span>
+                  </div>
+                  <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.note)}</p>
+                </div>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="w-full text-center px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+                  ${escapeHtml(item.btnText || '채널 열기 ↗')}
+                </a>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="soft-card overflow-hidden flex flex-col justify-between transition ${isActive ? 'ring-2 ring-blue-500 border-blue-400' : 'hover:shadow-lg'}">
+            <button type="button" onclick="playBoardVideo('${item.id}')" class="group relative h-24 bg-gradient-to-br ${item.barCls} flex items-center justify-center text-white overflow-hidden">
+              <div class="w-12 h-12 rounded-full bg-white/25 group-hover:bg-white/35 backdrop-blur-xs flex items-center justify-center text-xl shadow transition transform group-hover:scale-105">
+                ▶
+              </div>
+              <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-xs text-white">${escapeHtml(item.tag)}</span>
+              ${item.length ? `<span class="absolute bottom-2 right-2.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-black/45 text-white">${escapeHtml(item.length)}</span>` : ''}
+            </button>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(item.channel)}</span>
+                  ${item.isCustom ? `<button type="button" onclick="deleteCustomVideo('${item.id}')" class="text-[11px] font-bold text-rose-500 hover:underline shrink-0">삭제</button>` : ''}
+                </div>
+                <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h4>
+                ${item.note ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+                ${item.chapters ? `<div class="flex flex-wrap gap-1 pt-0.5">${item.chapters.map(c => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" onclick="playBoardVideo('${item.id}')" class="flex-1 px-3 py-2 rounded-xl ${isActive ? 'bg-blue-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'} text-xs font-bold transition whitespace-nowrap">
+                  ${isActive ? '▶ 재생 중' : '▶ 바로 보기'}
+                </button>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition whitespace-nowrap">
+                  유튜브 ↗
+                </a>
+                ${item.extraLink ? `<a href="${escapeHtml(item.extraLink.url)}" target="_blank" rel="noopener noreferrer" class="w-full text-center px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition">${escapeHtml(item.extraLink.label)}</a>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function playBoardVideo(videoId) {
+      const item = getAllBoardItems().find(v => v.id === videoId);
+      if (!item || !item.embedUrl) return;
+      state.activeBoardVideoId = videoId;
+
+      const stage = document.getElementById('boardPlayerStage');
+      document.getElementById('boardPlayerFrameWrap').innerHTML =
+        `<iframe src="${item.embedUrl}?autoplay=1" title="${escapeHtml(item.title)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      document.getElementById('bpBadge').textContent = item.length ? `재생 중 · ${item.length}` : '재생 중';
+      document.getElementById('bpChannel').textContent = item.channel;
+      document.getElementById('bpTitle').textContent = item.title;
+      document.getElementById('bpNote').textContent = item.note || '';
+      document.getElementById('bpChapters').innerHTML = (item.chapters || [])
+        .map(c => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-white/10 text-slate-200">${escapeHtml(c)}</span>`)
+        .join('');
+      document.getElementById('bpLink').href = item.url;
+
+      stage.classList.remove('hidden');
+      renderVideoBoard();
+      stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeBoardPlayer() {
+      state.activeBoardVideoId = null;
+      document.getElementById('boardPlayerFrameWrap').innerHTML = '';
+      document.getElementById('boardPlayerStage').classList.add('hidden');
+      renderVideoBoard();
+    }
+
+    function openAddVideoModal() {
+      document.getElementById('addVideoModal').classList.remove('hidden');
+    }
+    function closeAddVideoModal() {
+      document.getElementById('addVideoModal').classList.add('hidden');
+    }
+    function saveCustomVideo() {
+      const url = (document.getElementById('newVidUrl').value || '').trim();
+      const title = (document.getElementById('newVidTitle').value || '').trim();
+      const channel = (document.getElementById('newVidChannel').value || '').trim() || '내 추가 영상';
+      const category = document.getElementById('newVidCat').value || 'short';
+      const note = (document.getElementById('newVidNote').value || '').trim();
+      const embedUrl = parseYouTubeEmbed(url);
+
+      if (!embedUrl || !title) {
+        showToast('올바른 유튜브 링크와 제목을 입력해 주세요!');
+        return;
+      }
+
+      const newItem = {
+        id: 'cv-' + Date.now(),
+        category,
+        kind: 'video',
+        isCustom: true,
+        tag: '내 추가',
+        tagCls: 'bg-pink-100 text-pink-800',
+        barCls: 'from-pink-500 to-rose-500',
+        title,
+        channel,
+        url,
+        embedUrl,
+        note
+      };
+      state.customVideos.push(newItem);
+      saveState();
+
+      document.getElementById('newVidUrl').value = '';
+      document.getElementById('newVidTitle').value = '';
+      document.getElementById('newVidChannel').value = '';
+      document.getElementById('newVidNote').value = '';
+      closeAddVideoModal();
+      showToast('영상 보드에 새 링크를 추가했어요!');
+      renderVideoBoard();
+    }
+
+    function deleteCustomVideo(videoId) {
+      state.customVideos = state.customVideos.filter(v => v.id !== videoId);
+      if (state.activeBoardVideoId === videoId) closeBoardPlayer();
+      saveState();
+      renderVideoBoard();
+      showToast('추가한 영상을 삭제했어요.');
+    }
+
+    /* =====================================================================
+       8. EVENT BINDINGS & INIT
+    ===================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initConceptVisuals();
+
+      // Top nav tabs
+      document.querySelectorAll('nav button[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Quiz round filters
+      document.querySelectorAll('.round-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.roundFilter = btn.dataset.round;
+          state.currentIdx = 0;
+          syncFilterButtons();
+          renderQuiz();
+        });
+      });
+
+      // Quiz type filters
+      document.querySelectorAll('.qtype-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.typeFilter = btn.dataset.qtype;
+          state.currentIdx = 0;
+          syncFilterButtons();
+          renderQuiz();
+        });
+      });
+
+      // Wrong note filters
+      document.querySelectorAll('.wfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wfilter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.wrongFilter = btn.dataset.wfilter;
+          renderWrongNotes();
+        });
+      });
+
+      // Video board filters
+      document.querySelectorAll('.bfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.bfilter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.boardFilter = btn.dataset.bfilter;
+          renderVideoBoard();
+        });
+      });
+
+      updateHeaderStats();
+    });
+  </script>
+</body>
+</html>
