@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초5 사회 2단원 완전정복 | 달라지는 시대, 변화하는 생활 모습</title>
+  <style>
+    :root {
+      --bg: #FAF7F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F3ECE7;
+      --text: #1F2933;
+      --text-muted: #52606D;
+      --border: #E5DCD4;
+      --primary: #5E3A87;
+      --primary-hover: #4A2D6C;
+      --primary-soft: #F2ECF9;
+      --accent: #D65A7B;
+      --accent-soft: #FDF0F3;
+      --success: #2F855A;
+      --success-soft: #E9F7EF;
+      --warning: #B7791F;
+      --warning-soft: #FEF7E0;
+      --danger: #C53030;
+      --danger-soft: #FDECEC;
+      --shadow-sm: 0 2px 8px rgba(31, 41, 51, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 41, 51, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 9999;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #5E3A87 0%, #8A4F8E 55%, #C95B7A 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute; right: -45px; top: -45px;
+      width: 190px; height: 190px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3.2vw, 1.92rem);
+      font-weight: 800; letter-spacing: -0.025em; line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.94rem;
+    }
+
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-top: 18px;
+      position: relative; z-index: 1;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px; padding: 10px 12px; text-align: center;
+    }
+
+    .stat-pill .num { display: block; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+    .stat-pill .lbl { display: block; font-size: 0.76rem; opacity: 0.92; }
+
+    /* Navigation Tabs */
+    .tab-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 6px; background: var(--surface); padding: 6px;
+      border-radius: 18px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm); margin-bottom: 22px;
+      position: sticky; top: 10px; z-index: 50;
+    }
+
+    .tab-btn {
+      appearance: none; border: none; background: transparent;
+      color: var(--text-muted); font-family: inherit;
+      font-size: 0.91rem; font-weight: 700;
+      padding: 12px 6px; border-radius: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 46px; transition: all 0.18s ease; white-space: nowrap;
+    }
+
+    .tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary); color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(94, 58, 135, 0.24);
+    }
+
+    .tab-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px;
+      border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      background: var(--accent); color: #FFFFFF;
+    }
+
+    .tab-btn.active .tab-badge { background: #FFFFFF; color: var(--primary); }
+
+    .view-panel { display: none; animation: fadeIn 0.22s ease; }
+    .view-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Common Card & Filter */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; margin-bottom: 14px;
+    }
+
+    .section-title { margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
+    .section-desc { margin: 4px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted);
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer;
+      min-height: 40px; transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 12px;
+      font-family: inherit; font-size: 0.92rem; font-weight: 700;
+      padding: 10px 16px; min-height: 44px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #FFFFFF; }
+    .btn-accent:hover:not(:disabled) { filter: brightness(0.94); }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+    .btn-soft:hover:not(:disabled) { background: #E9DFD8; }
+    .btn-success { background: var(--success-soft); color: var(--success); border-color: #B7E1C8; }
+    .btn-success.active, .btn-success:hover:not(:disabled) { background: var(--success); color: #FFFFFF; border-color: var(--success); }
+    .btn-warning { background: var(--warning-soft); color: var(--warning); border-color: #F4DC9A; }
+    .btn-warning.active, .btn-warning:hover:not(:disabled) { background: var(--warning); color: #FFFFFF; border-color: var(--warning); }
+    .btn-danger-outline { background: var(--surface); color: var(--danger); border-color: #F2C4C4; }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--danger-soft); }
+
+    /* Textbook TOC Banner */
+    .toc-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .toc-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px; margin-top: 12px;
+    }
+
+    .toc-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+
+    .toc-item strong { display: block; font-size: 0.9rem; color: var(--primary); margin-bottom: 3px; }
+    .toc-item span { font-size: 0.82rem; color: var(--text-muted); }
+
+    .wrapup-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-top: 18px;
+    }
+
+    .wrapup-box {
+      background: var(--primary-soft); border: 1px solid #DFD2EE;
+      border-radius: 14px; padding: 13px 14px;
+    }
+
+    .wrapup-box strong { display: block; font-size: 0.84rem; color: var(--primary); margin-bottom: 4px; }
+    .wrapup-box p { margin: 0; font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+
+    /* Timeline */
+    .timeline {
+      position: relative; padding-left: 26px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .timeline::before {
+      content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px;
+      width: 3px; background: linear-gradient(180deg, #9C79C4, #D989A1); border-radius: 99px;
+    }
+
+    .tl-item {
+      position: relative; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+
+    .tl-item::before {
+      content: ""; position: absolute; left: -24px; top: 22px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--primary); border: 3px solid var(--bg);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .tl-item.era-late::before { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+    .tl-header {
+      width: 100%; appearance: none; border: none; background: transparent;
+      text-align: left; padding: 16px 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; font-family: inherit; color: var(--text);
+    }
+    .tl-header:hover { background: #FCFAF8; }
+
+    .tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 5px; }
+    .year-badge {
+      display: inline-block; font-size: 0.77rem; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .era-tag {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-soft); color: var(--text-muted);
+    }
+    .tl-title { font-size: 1.02rem; font-weight: 800; margin: 0; }
+    .tl-summary { font-size: 0.89rem; color: var(--text-muted); margin: 3px 0 0; }
+    .tl-arrow {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface-soft); display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; color: var(--text-muted); transition: transform 0.2s ease;
+    }
+    .tl-item.open .tl-arrow { transform: rotate(180deg); background: var(--primary-soft); color: var(--primary); }
+    .tl-body { display: none; padding: 0 18px 18px; border-top: 1px dashed var(--border); background: #FFFEFC; }
+    .tl-item.open .tl-body { display: block; }
+    .tl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .tl-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .tl-box strong { display: block; font-size: 0.8rem; color: var(--primary); margin-bottom: 4px; }
+    .tl-box p { margin: 0; font-size: 0.86rem; line-height: 1.55; }
+
+    /* Flashcards */
+    .flash-progress-wrap { margin-bottom: 16px; }
+    .progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.84rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 10px; background: var(--surface-soft); border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px; transition: width 0.28s ease;
+    }
+
+    .flash-stage { perspective: 1200px; margin: 14px auto 18px; max-width: 620px; }
+    .flash-card {
+      position: relative; width: 100%; min-height: 285px;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flash-card.flipped { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 22px; border: 2px solid var(--border);
+      background: var(--surface); box-shadow: var(--shadow-md);
+      padding: 26px 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .flash-back { transform: rotateY(180deg); background: #F8F4FC; border-color: #D7C6EB; }
+    .flash-term { font-size: clamp(1.6rem, 4.5vw, 2.2rem); font-weight: 800; color: var(--primary); margin: 10px 0 8px; }
+    .flash-hint { color: var(--text-muted); font-size: 0.95rem; max-width: 440px; }
+    .flash-tap { position: absolute; bottom: 14px; font-size: 0.78rem; color: #8B7D9B; font-weight: 600; }
+    .flash-def { font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 8px 0 12px; max-width: 500px; line-height: 1.6; }
+    .flash-example { background: #FFFFFF; border: 1px solid #E1D4EE; border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; color: var(--text-muted); max-width: 500px; }
+    .flash-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 12px; }
+    .flash-counter { text-align: center; font-size: 0.88rem; color: var(--text-muted); font-weight: 700; margin-bottom: 10px; }
+
+    /* Quiz Round Grid */
+    .round-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .round-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 18px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow-sm); transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .round-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+    .round-card.completed { border-color: #9AD3B3; background: #FBFFFC; }
+    .round-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .round-num { font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+    .round-score-badge { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--surface-soft); color: var(--text-muted); }
+    .round-score-badge.done { background: var(--success-soft); color: var(--success); }
+    .round-title { margin: 8px 0 4px; font-size: 1.04rem; font-weight: 800; }
+    .round-desc { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+    .round-mix { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-top: 8px; }
+    .retry-banner {
+      background: var(--accent-soft); border: 1px solid #F2CAD6;
+      border-radius: 16px; padding: 16px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    /* Active Quiz */
+    .quiz-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .quiz-meta-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .q-badge { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+    .q-badge.type-ox { background: #E9F3FB; color: #2B5B84; }
+    .q-badge.type-sa { background: var(--accent-soft); color: #A63455; }
+    .q-badge.round { background: var(--surface-soft); color: var(--text); }
+    .question-text { font-size: clamp(1.06rem, 2.5vw, 1.24rem); font-weight: 800; margin: 14px 0 18px; line-height: 1.5; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      appearance: none; width: 100%; text-align: left;
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; font-family: inherit;
+      font-size: 0.95rem; font-weight: 600; color: var(--text);
+      cursor: pointer; min-height: 52px; display: flex; align-items: center; gap: 12px;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn .opt-num {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 800; color: var(--text-muted);
+    }
+    .opt-btn.correct { background: var(--success-soft); border-color: var(--success); color: #1F5B3D; }
+    .opt-btn.correct .opt-num { background: var(--success); border-color: var(--success); color: #FFFFFF; }
+    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: #8E2020; }
+    .opt-btn.wrong .opt-num { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
+
+    .ox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ox-btn {
+      appearance: none; border: 2px solid var(--border); background: var(--bg);
+      border-radius: 18px; padding: 24px 16px; cursor: pointer; font-family: inherit;
+      font-size: 2rem; font-weight: 900; color: var(--text);
+      display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.14s ease;
+    }
+    .ox-btn span { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+    .ox-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .ox-btn.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .ox-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .sa-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .sa-input-row { display: flex; gap: 10px; }
+    .sa-input {
+      flex: 1; border: 2px solid var(--border); border-radius: 12px;
+      padding: 13px 16px; font-family: inherit; font-size: 1rem; font-weight: 600;
+      background: var(--surface); color: var(--text); min-height: 48px;
+    }
+    .sa-input:focus { outline: none; border-color: var(--primary); }
+    .hint-box {
+      background: var(--warning-soft); border: 1px solid #F2D998;
+      border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; color: #7A4F0B; display: none;
+    }
+    .hint-box.show { display: block; }
+
+    .feedback-box {
+      margin-top: 18px; border-radius: 14px; padding: 15px 16px;
+      display: none; border: 1px solid transparent;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--success-soft); border-color: #B4DFC5; color: #1D5539; }
+    .feedback-box.no { background: var(--accent-soft); border-color: #F2CAD6; color: #7B223C; }
+    .feedback-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
+    .feedback-body { font-size: 0.92rem; line-height: 1.6; }
+
+    .wrong-exps-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(31, 41, 51, 0.1);
+    }
+    .wrong-exps-title { font-size: 0.85rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .wrong-exps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .wrong-exps-list li { font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); padding: 6px 9px; border-radius: 8px; background: var(--bg); }
+    .wrong-exps-list li.is-mine { background: #FDECEC; border: 1px solid #F3C4C4; color: #7D1F1F; }
+    .wrong-exps-list .opt-tag { font-weight: 800; color: var(--text); margin-right: 4px; }
+    .mine-mini-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; background: var(--danger); color: #FFFFFF; margin-left: 4px;
+    }
+
+    .quiz-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
+    .result-box { text-align: center; padding: 28px 20px; }
+    .result-emoji { font-size: 3rem; margin-bottom: 6px; }
+    .result-score { font-size: 2.3rem; font-weight: 900; color: var(--primary); margin: 4px 0; }
+    .result-sub { color: var(--text-muted); font-size: 1rem; margin-bottom: 22px; }
+
+    /* Wrong Notes */
+    .export-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .md-preview {
+      display: none; background: #1F2933; color: #F5F7FA; border-radius: 14px;
+      padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem; line-height: 1.55; overflow-x: auto; white-space: pre-wrap;
+      margin-bottom: 16px; max-height: 300px; overflow-y: auto;
+    }
+    .md-preview.show { display: block; }
+    .note-list { display: flex; flex-direction: column; gap: 12px; }
+    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .note-card.resolved { opacity: 0.72; background: #F9FBF9; border-color: #C7E3D2; }
+    .note-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .note-q { font-size: 1rem; font-weight: 800; margin: 0 0 10px; }
+    .note-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .ans-pill { padding: 9px 12px; border-radius: 10px; font-size: 0.88rem; }
+    .ans-pill.mine { background: var(--danger-soft); color: #8E2020; }
+    .ans-pill.right { background: var(--success-soft); color: #1F5B3D; }
+    .note-exp { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; }
+    .note-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Video Board */
+    .vb-stage {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 18px;
+    }
+    .video-aspect {
+      position: relative; width: 100%; padding-bottom: 56.25%;
+      border-radius: 14px; overflow: hidden; background: #1F152B; border: 1px solid var(--border);
+    }
+    .video-aspect iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .vb-placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(135deg, #4B2C6B 0%, #8E4A7D 100%);
+      color: #FFFFFF; text-align: center; padding: 20px; cursor: pointer;
+    }
+    .vb-play-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22); border: 2px solid rgba(255, 255, 255, 0.72);
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; padding-left: 4px;
+    }
+    .vb-stage-info { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 14px; }
+    .vb-stage-title { margin: 6px 0 4px; font-size: 1.12rem; font-weight: 800; color: var(--text); }
+    .vb-stage-summary { margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; max-width: 680px; }
+    .video-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+    .vb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .vb-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .vb-card.playing { border-color: var(--accent); background: #FFF9FB; }
+    .vb-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .video-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: #A63455; }
+    .vb-len-badge { font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--text-muted); }
+    .vb-tag-badge { font-size: 0.73rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+    .vb-tag-badge.warn { background: var(--warning-soft); color: var(--warning); }
+    .vb-tag-badge.user { background: var(--success-soft); color: var(--success); }
+    .vb-card-title { margin: 0 0 6px; font-size: 0.96rem; font-weight: 800; line-height: 1.4; }
+    .vb-card-desc { margin: 0; font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; }
+    .vb-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .vb-card-actions .btn { min-height: 38px; padding: 7px 12px; font-size: 0.84rem; }
+    .form-field { text-align: left; margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .form-field input, .form-field textarea {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.92rem;
+      background: var(--bg); color: var(--text);
+    }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+    .empty-state .big-ico { font-size: 2.5rem; margin-bottom: 8px; }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1F2933; color: #FFFFFF; padding: 11px 20px; border-radius: 999px;
+      font-size: 0.9rem; font-weight: 700; box-shadow: var(--shadow-md);
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 10000; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(31, 41, 51, 0.48);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9500;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: var(--surface); border-radius: 20px; padding: 24px;
+      max-width: 420px; width: 100%; box-shadow: var(--shadow-md); text-align: center;
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 1.14rem; }
+    .modal-card p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.91rem; }
+    .modal-btns { display: flex; gap: 10px; justify-content: center; }
+
+    @media (max-width: 720px) {
+      .app-shell { padding: 12px 12px 56px; }
+      .hero { padding: 18px; }
+      .tab-nav { gap: 4px; padding: 5px; }
+      .tab-btn { font-size: 0.78rem; padding: 9px 2px; flex-direction: column; gap: 2px; min-height: 52px; }
+      .toc-grid, .wrapup-strip, .tl-grid, .note-answers { grid-template-columns: 1fr; }
+      .sa-input-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-badge">아이스크림 미디어 사회 5-2 (2022 개정) · 2단원</div>
+      <h1>달라지는 시대, 변화하는 생활 모습</h1>
+      <p>교과서 목차(76~114쪽)에 담긴 <strong>조선 전기 유교 문화</strong>와 <strong>조선 후기 사회 변화·서민 문화</strong>만 쏙쏙 골라 담았어요.</p>
+      <div class="stats-strip">
+        <div class="stat-pill">
+          <span class="num" id="stat-vocab">0 / 20</span>
+          <span class="lbl">알았어요 어휘</span>
+        </div>
+        <div class="stat-pill">
+          <span class="num" id="stat-rounds">0 / 4</span>
+          <span class="lbl">완료한 퀴즈 회차</span>
+        </div>
+        <div class="stat-pill">
+          <span class="num" id="stat-wrong">0</span>
+          <span class="lbl">미해결 오답</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tab-nav" aria-label="학습 메뉴">
+      <button class="tab-btn active" data-tab="summary"><span>요약노트</span></button>
+      <button class="tab-btn" data-tab="vocab"><span>어휘카드</span></button>
+      <button class="tab-btn" data-tab="quiz"><span>혼합 퀴즈</span></button>
+      <button class="tab-btn" data-tab="wrong"><span>오답노트 <span class="tab-badge" id="wrong-badge">0</span></span></button>
+      <button class="tab-btn" data-tab="videos"><span>영상 보드</span></button>
+    </nav>
+
+    <!-- 1. 요약노트 -->
+    <section id="panel-summary" class="view-panel active">
+      <div class="toc-banner">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <span class="year-badge">교과서 단원 목차 한눈에</span>
+            <h2 class="section-title" style="margin-top:6px;">2. 달라지는 시대, 변화하는 생활 모습</h2>
+          </div>
+          <button class="btn btn-soft" id="btn-jump-video-board" type="button" style="min-height:40px; padding:6px 12px; font-size:0.84rem;">영상 보드 바로 가기 →</button>
+        </div>
+        <div class="toc-grid">
+          <div class="toc-item">
+            <strong>1. 유교 문화의 영향으로 달라진 조선 사회</strong>
+            <span>교과서 76쪽 · 할 수 있어요 (과정·기능 학습) 86쪽</span>
+          </div>
+          <div class="toc-item">
+            <strong>2. 조선 후기 사회 변화와 달라진 생활 모습</strong>
+            <span>교과서 94쪽 · 할 수 있어요 (과정·기능 학습) 103쪽</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">시대 흐름별 핵심 요약노트 (12개)</h2>
+          <p class="section-desc">카드를 눌러 <strong>배경·원인 · 핵심 내용 · 달라진 생활 모습</strong>을 펼쳐 보세요.</p>
+        </div>
+      </div>
+      <div class="chip-row" id="summary-filters"></div>
+      <div class="timeline" id="timeline-list"></div>
+
+      <div class="wrapup-strip">
+        <div class="wrapup-box">
+          <strong>생각을 펼쳐요 (110쪽 · 창의+융합)</strong>
+          <p>유교 문화·실학·서민 문화가 오늘날 우리의 예절, 생활 도구, 전통 예술에 어떻게 이어졌는지 연결해 보세요.</p>
+        </div>
+        <div class="wrapup-box">
+          <strong>생각 그물을 완성해요 (112쪽)</strong>
+          <p>중심어 ‘조선’에서 ① 유교·신분·세종 과학 → ② 전란·영조·정조 → ③ 실학·신분 변화·서민 문화로 가지를 뻗어 정리해요.</p>
+        </div>
+        <div class="wrapup-box">
+          <strong>교실 놀이를 함께해요 (114쪽)</strong>
+          <p>어휘카드 20개와 혼합 퀴즈 80문제로 짝꿍·가족과 설명 맞히기 놀이를 해 보며 핵심 용어를 완벽히 익혀요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 어휘카드 -->
+    <section id="panel-vocab" class="view-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">교과서 핵심 어휘카드 (20개)</h2>
+            <p class="section-desc">카드를 클릭하거나 스페이스바를 누르면 쉬운 뜻풀이와 교과서 예시가 뒤집혀요.</p>
+          </div>
+          <button class="btn btn-soft" id="btn-shuffle-vocab" type="button">순서 섞기</button>
+        </div>
+
+        <div class="chip-row" id="vocab-filters"></div>
+
+        <div class="flash-progress-wrap">
+          <div class="progress-label">
+            <span>어휘 마스터 진도</span>
+            <span id="vocab-progress-text">0 / 20 완료 (0%)</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="vocab-progress-fill"></div></div>
+        </div>
+
+        <div id="vocab-stage-container">
+          <div class="flash-counter" id="flash-counter">1 / 20</div>
+          <div class="flash-stage">
+            <div class="flash-card" id="flash-card" tabindex="0" role="button" aria-label="어휘카드 뒤집기">
+              <div class="flash-face flash-front">
+                <span class="era-tag" id="fc-era">1. 유교 문화·조선 전기</span>
+                <div class="flash-term" id="fc-term">유교</div>
+                <div class="flash-hint" id="fc-hint">힌트</div>
+                <div class="flash-tap">눌러서 뜻 확인하기</div>
+              </div>
+              <div class="flash-face flash-back">
+                <span class="year-badge" id="fc-era-back">핵심 뜻풀이</span>
+                <div class="flash-def" id="fc-def">뜻풀이</div>
+                <div class="flash-example" id="fc-example">예문</div>
+                <div class="flash-tap">다시 눌러 앞면 보기</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-controls">
+            <button class="btn btn-soft" id="btn-vocab-prev" type="button">← 이전</button>
+            <button class="btn btn-success" id="btn-vocab-known" type="button">알았어요</button>
+            <button class="btn btn-warning" id="btn-vocab-confused" type="button">헷갈려요</button>
+            <button class="btn btn-soft" id="btn-vocab-next" type="button">다음 →</button>
+          </div>
+        </div>
+
+        <div id="vocab-empty" class="empty-state" style="display:none;">
+          <div class="big-ico">✨</div>
+          <p><strong>헷갈리는 카드가 없어요!</strong><br />다른 필터를 선택해 계속 복습해 보세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 혼합 퀴즈 (20문제 × 4회차 = 80문제) -->
+    <section id="panel-quiz" class="view-panel">
+      <div id="quiz-lobby">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">회차별 혼합 퀴즈 (20문제 × 4회차 = 총 80문제)</h2>
+            <p class="section-desc">아이스크림 『사회 5-2』 2단원 내용만 담았어요. 객관식은 보기마다 <strong>‘오답인 이유 살펴보기’</strong>가 제공돼요.</p>
+          </div>
+        </div>
+
+        <div class="round-grid" id="round-grid"></div>
+
+        <div class="retry-banner">
+          <div>
+            <strong id="retry-banner-title">오답만 다시 풀기</strong>
+            <div style="font-size:0.86rem; color:var(--text-muted);" id="retry-banner-desc">오답노트에 모인 미해결 문제만 골라서 다시 복습할 수 있어요.</div>
+          </div>
+          <button class="btn btn-accent" id="btn-start-retry" type="button">오답만 다시 풀기</button>
+        </div>
+      </div>
+
+      <div id="quiz-runner" class="card" style="display:none;">
+        <div class="quiz-topbar">
+          <div class="quiz-meta-badges">
+            <span class="q-badge round" id="q-round-badge">1회차</span>
+            <span class="q-badge" id="q-type-badge">객관식</span>
+            <span class="era-tag" id="q-era-badge">1. 조선 전기</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.88rem; font-weight:800; color:var(--primary);" id="q-score-live">점수: 0</span>
+            <button class="btn btn-soft" id="btn-quiz-exit" type="button" style="padding:6px 12px; min-height:36px; font-size:0.82rem;">목록으로</button>
+          </div>
+        </div>
+
+        <div class="progress-label">
+          <span id="q-progress-text">1 / 20문제</span>
+          <span id="q-progress-pct">5%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="q-progress-fill"></div></div>
+
+        <div class="question-text" id="q-text">문제 내용</div>
+        <div id="q-answer-area"></div>
+
+        <div class="feedback-box" id="q-feedback">
+          <div class="feedback-title" id="q-fb-title">정답이에요!</div>
+          <div class="feedback-body" id="q-fb-body">해설 내용</div>
+        </div>
+
+        <div class="quiz-actions">
+          <button class="btn btn-primary" id="btn-q-next" type="button" style="display:none;">다음 문제 →</button>
+        </div>
+      </div>
+
+      <div id="quiz-result" class="card result-box" style="display:none;">
+        <div class="result-emoji" id="res-emoji">🎉</div>
+        <div id="res-round-label" class="year-badge" style="margin-bottom:6px;">1회차 완료</div>
+        <div class="result-score" id="res-score">18 / 20</div>
+        <div class="result-sub" id="res-msg">정말 멋져요!</div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          <button class="btn btn-soft" id="btn-res-lobby" type="button">회차 목록 보기</button>
+          <button class="btn btn-primary" id="btn-res-replay" type="button">이 회차 다시 풀기</button>
+          <button class="btn btn-accent" id="btn-res-wrong" type="button">오답노트 확인하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 오답노트 & .md 저장 -->
+    <section id="panel-wrong" class="view-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">오답노트 &amp; 마크다운(.md) 저장</h2>
+            <p class="section-desc">틀린 문제는 회차 번호(`1회차`~`4회차`)와 객관식 보기별 오답 이유까지 자동 저장돼요.</p>
+          </div>
+        </div>
+
+        <div class="export-toolbar">
+          <button class="btn btn-primary" id="btn-export-md" type="button">오답노트 .md 파일 저장</button>
+          <button class="btn btn-soft" id="btn-copy-md" type="button">복사하기</button>
+          <button class="btn btn-soft" id="btn-preview-md" type="button">마크다운 미리보기</button>
+          <button class="btn btn-danger-outline" id="btn-clear-wrong" type="button">전체 초기화</button>
+        </div>
+
+        <pre class="md-preview" id="md-preview"></pre>
+        <div class="chip-row" id="wrong-filters"></div>
+        <div class="note-list" id="wrong-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. 영상 보드 -->
+    <section id="panel-videos" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">유튜브 영상 보드 (추천 12편 · 2단원 범위 맞춤)</h2>
+          <p class="section-desc">2022 개정 아이스크림 『사회 5-2』 2단원(조선 건국~조선 후기·실학·서민 문화)에 맞는 영상만 남겼어요. 필요한 영상 링크도 직접 추가할 수 있어요.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-open-add-video" type="button">+ 영상 링크 추가</button>
+      </div>
+
+      <div class="vb-stage" id="vb-stage">
+        <div class="video-aspect" id="vb-player-host"></div>
+        <div class="vb-stage-info">
+          <div>
+            <div class="tl-meta">
+              <span class="video-badge" id="vb-stage-channel">지학사 티솔루션</span>
+              <span class="vb-len-badge" id="vb-stage-len">1분 14초</span>
+            </div>
+            <h3 class="vb-stage-title" id="vb-stage-title">[티솔루션] 초등 사회 5-2 ⭐ 실학자들의 주장</h3>
+            <p class="vb-stage-summary" id="vb-stage-summary"></p>
+          </div>
+          <a class="btn btn-accent" id="vb-stage-ext" href="https://www.youtube.com/watch?v=ivP1rnhA5q0" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">유튜브에서 보기 ↗</a>
+        </div>
+        <p class="video-note">미리보기 창에서 재생이 제한될 때는 오른쪽 ‘유튜브에서 보기 ↗’ 버튼으로 새 창에서 바로 시청하세요. (이전 2015 개정 개항·근현대사 전용 영상은 단원 범위 밖이라 제외했습니다.)</p>
+      </div>
+
+      <div class="chip-row" id="vb-filters"></div>
+      <div class="vb-grid" id="vb-grid"></div>
+    </section>
+  </div>
+
+  <!-- 영상 링크 추가 모달 -->
+  <div class="modal-backdrop" id="add-video-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:460px;">
+      <h3>유튜브 영상 링크 추가</h3>
+      <p>조선 전기·후기 복습에 도움이 되는 유튜브 주소(URL)를 추가하면 보드에 저장돼요.</p>
+      <div class="form-field">
+        <label for="av-url">유튜브 주소 (필수)</label>
+        <input id="av-url" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+      <div class="form-field">
+        <label for="av-title">영상 제목 (필수)</label>
+        <input id="av-title" type="text" placeholder="예: 세종 대왕과 훈민정음 정리" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label for="av-channel">채널명 (선택)</label>
+          <input id="av-channel" type="text" placeholder="예: 내 추천 채널" />
+        </div>
+        <div class="form-field">
+          <label for="av-length">길이 (선택)</label>
+          <input id="av-length" type="text" placeholder="예: 4분 20초" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="av-summary">메모 / 핵심 주제 (선택)</label>
+        <textarea id="av-summary" rows="2" placeholder="기억하고 싶은 내용을 짧게 적어 두세요."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-soft" id="av-cancel" type="button">취소</button>
+        <button class="btn btn-primary" id="av-save" type="button">보드에 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">저장되었어요!</div>
+
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="modal-title">오답노트를 비울까요?</h3>
+      <p id="modal-desc">저장된 모든 오답 기록이 삭제되며 되돌릴 수 없어요.</p>
+      <div class="modal-btns">
+        <button class="btn btn-soft" id="modal-cancel" type="button">취소</button>
+        <button class="btn btn-danger-outline" id="modal-ok" type="button" style="background:var(--danger); color:#fff; border-color:var(--danger);">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. 요약노트 타임라인 (2022 개정 아이스크림 『사회 5-2』 2단원, 12개 카드)
+       ===================================================================== */
+    const TIMELINE_DATA = [
+      {
+        id: 't1', year: '1392년', eraKey: 'early', era: '1. 유교 문화·조선 전기 (76~86쪽)',
+        title: '조선 건국과 유교를 바탕으로 한 나라 세우기',
+        summary: '이성계가 조선을 세우고 한양을 도읍으로 삼으며 유교를 나라의 기본 가르침으로 정했어요.',
+        cause: '고려 말 사회가 혼란해지자 새로운 질서로 백성을 다스릴 나라가 필요했어요.',
+        detail: '1392년 조선을 건국하고 1394년 한양으로 도읍을 옮겨 경복궁과 종묘, 사직 등을 지었어요. 유교를 중심으로 정치와 생활 질서를 세웠어요.',
+        result: '유교가 조선의 정치·교육·가정생활에 깊이 뿌리내리는 출발점이 되었어요.'
+      },
+      {
+        id: 't2', year: '조선 전기', eraKey: 'early', era: '1. 유교 문화·조선 전기 (76~86쪽)',
+        title: '유교(충·효·예)의 생활화와 『삼강행실도』',
+        summary: '임금에 대한 충성, 부모님께 하는 효도, 웃어른을 공경하는 예의를 생활 속에서 실천했어요.',
+        cause: '글을 잘 모르는 백성도 유교의 가르침을 쉽게 따라 할 수 있도록 알릴 필요가 있었어요.',
+        detail: '충(나라와 임금), 효(부모님), 예(질서와 예절)를 강조했고, 그림과 글로 모범 이야기를 담은 『삼강행실도』를 펴내 널리 보급했어요.',
+        result: '가족과 이웃 사이의 예의범절이 강조되고 오늘날의 명절·인사 문화에도 영향을 주었어요.'
+      },
+      {
+        id: 't3', year: '조선 전기', eraKey: 'early', era: '1. 유교 문화·조선 전기 (76~86쪽)',
+        title: '조선의 신분 질서 (양반·중인·상민·천민)',
+        summary: '유교적 질서에 따라 태어날 때부터 신분이 정해지고 맡는 일과 생활 모습이 달랐어요.',
+        cause: '유교의 엄격한 위아래 질서가 사회 전체에 적용되면서 신분 구분이 뚜렷해졌어요.',
+        detail: '양반은 관직에 나가 나라를 다스렸고, 중인은 기술·실무를 맡았어요. 상민은 농사·상업·수공업으로 세금을 냈고, 천민(노비 등)은 가장 낮은 신분이었어요.',
+        result: '신분에 따라 입는 옷, 사는 집, 교육 기회가 크게 다른 사회 모습이 이어졌어요.'
+      },
+      {
+        id: 't4', year: '15세기 (세종)', eraKey: 'early', era: '1. 유교 문화·조선 전기 (76~86쪽)',
+        title: '세종 때의 과학·문화 발달과 훈민정음',
+        summary: '백성을 사랑하는 마음으로 훈민정음을 창제하고 생활에 유용한 과학 기구를 만들었어요.',
+        cause: '한자가 어려워 글을 읽지 못하는 백성이 많았고, 농사에 정확한 시간과 날씨 정보가 필요했어요.',
+        detail: '누구나 쉽게 배우는 훈민정음(한글)을 창제하고, 비의 양을 재는 측우기, 해시계(앙부일구), 물시계(자격루) 등을 발명했어요.',
+        result: '우리 고유의 문자와 뛰어난 과학 문화가 발달해 백성의 삶이 한결 편리해졌어요.'
+      },
+      {
+        id: 't5', year: '조선 전기', eraKey: 'early', era: '1. 유교 문화·조선 전기 (76~86쪽)',
+        title: '유교 문화가 바꾼 가족·의례·주거 모습',
+        summary: '조상 제사와 장남 중심 상속이 자리 잡고, 집 안도 안채와 사랑채로 나뉘어 지어졌어요.',
+        cause: '유교의 ‘효’와 남녀 구분 예절이 가정과 일상생활의 중요한 기준으로 자리 잡았어요.',
+        detail: '집에 조상을 모시는 사당을 두고 제사를 중시했으며, 양반 집은 남자가 손님을 맞는 사랑채와 여자가 생활하는 안채로 공간을 나누었어요.',
+        result: '전통 혼례·제례·명절 차례 같은 가족 의례와 한옥 구조에 유교 문화가 진하게 남았어요.'
+      },
+      {
+        id: 't6', year: '조선 전기 (86쪽)', eraKey: 'early', era: '1. 유교 문화·조선 전기 (76~86쪽)',
+        title: '조선 전기 여성과 일반 백성의 일상 모습',
+        summary: '사료를 살펴보며 당시 사람들의 옷차림, 교육, 하루 생활과 유교 예절을 탐구해요.',
+        cause: '유교 문화가 퍼지면서 남녀의 역할과 양반·상민의 일상 경험에 차이가 생겼어요.',
+        detail: '양반 남성은 서당·향교에서 학문을 공부하고, 여성은 집안 살림과 자녀 교육, 바느질·길쌈을 맡았어요. 상민은 농사와 생업으로 바쁜 하루를 보냈어요.',
+        result: '오늘날과 비교해 보면 평등과 인권이 얼마나 소중한지 깊이 생각할 수 있어요.'
+      },
+      {
+        id: 't7', year: '16~17세기', eraKey: 'late', era: '2. 조선 후기 사회 변화 (94~103쪽)',
+        title: '임진왜란·병자호란 이후의 사회 변화',
+        summary: '두 차례 큰 전쟁 뒤 국토가 황폐해지고 백성의 삶이 어려워지며 새로운 변화가 시작됐어요.',
+        cause: '오랜 전쟁으로 논밭이 망가지고 많은 사람이 피해를 입어 기존 방식으로는 살기 힘들어졌어요.',
+        detail: '나라와 백성은 농토를 복구하고 생활을 안정시키려 애썼으며, 현실 문제를 직접 해결하려는 실학 같은 새 움직임이 싹텄어요.',
+        result: '조선 후기의 경제 발전과 사회 개혁 노력으로 이어졌어요.'
+      },
+      {
+        id: 't8', year: '18세기 (영조·정조)', eraKey: 'late', era: '2. 조선 후기 사회 변화 (94~103쪽)',
+        title: '영조와 정조의 개혁 — 탕평책·규장각·수원 화성',
+        summary: '영조(탕평책·탕평비·세금 감면)와 정조(규장각·경제 활성화·수원 화성·거중기·녹로)가 나라를 안정시켰어요.',
+        cause: '오랜 붕당 다툼으로 정치가 혼란하고 백성의 세금 부담이 커졌어요.',
+        detail: '영조는 탕평책을 펴고 탕평비를 세우며 백성 세금을 줄였고, 정조는 규장각에서 젊은 학자를 기르고 자유로운 상업을 돕고 거중기·녹로를 활용해 수원 화성을 쌓았어요.',
+        result: '정치가 안정되고 조선 후기 문화와 경제가 크게 꽃피웠어요.'
+      },
+      {
+        id: 't9', year: '조선 후기', eraKey: 'late', era: '2. 조선 후기 사회 변화 (94~103쪽)',
+        title: '농업과 상공업의 발달 (모내기법·장시·상평통보)',
+        summary: '새로운 농사 기술로 수확량이 늘고, 전국에 시장과 화폐 거래가 활발해졌어요.',
+        cause: '전쟁 뒤 살림을 일으키려는 백성들의 노력과 더 나은 농사 기술이 만나 생산력이 커졌어요.',
+        detail: '모내기법(이앙법)이 퍼져 쌀 생산량이 늘고 벼·보리 이모작과 상품 작물 재배가 늘었어요. 장시가 활발해지고 상평통보 같은 화폐 사용이 널리 퍼졌어요.',
+        result: '경제적으로 여유가 생긴 서민들이 늘어나며 신분 변화와 서민 문화 발달의 바탕이 되었어요.'
+      },
+      {
+        id: 't10', year: '조선 후기', eraKey: 'late', era: '2. 조선 후기 사회 변화 (94~103쪽)',
+        title: '실학의 등장과 3갈래 주장 (정약용 『목민심서』)',
+        summary: '실생활에 도움이 되는 실학이 ① 농업 개혁 ② 상공업·청 문물 수용 ③ 우리 것 연구로 발달했어요.',
+        cause: '전쟁 뒤 백성의 삶을 기존 성리학만으로는 해결하기 어려워 실질적인 방법이 필요했어요.',
+        detail: '농촌 문제를 풀려 한 학자들은 토지 개혁·새 농사 기술을, 상공업 학자들은 청의 문물·기술 수용을, 또 다른 학자들은 우리 역사·지리·언어 연구를 펼쳤어요. 정약용은 『목민심서』를 썼어요.',
+        result: '백성이 잘 사는 나라를 꿈꾸고 우리 고유의 문화를 소중히 여기는 정신이 자랐어요.'
+      },
+      {
+        id: 't11', year: '조선 후기', eraKey: 'late', era: '2. 조선 후기 사회 변화 (94~103쪽)',
+        title: '신분 질서의 변화 (공명첩·양반 수 증가)',
+        summary: '경제력을 갖춘 상민·천민이 신분을 높이려 노력하면서 엄격하던 신분 질서가 크게 흔들렸어요.',
+        cause: '전쟁 뒤 나라의 재정이 부족해졌고, 농사·상업으로 재산을 모은 서민이 늘어났어요.',
+        detail: '나라가 곡식을 내면 이름 없는 관직 문서인 공명첩을 내주어 양반으로 신분을 사는 사람이 늘었고, 족보를 사거나 위조하는 일도 나타났어요.',
+        result: '양반 수는 크게 늘고 상민·천민 수는 줄어들며 신분 제도가 점차 무너지기 시작했어요.'
+      },
+      {
+        id: 't12', year: '조선 후기 (103쪽)', eraKey: 'late', era: '2. 조선 후기 사회 변화 (94~103쪽)',
+        title: '서민 문화의 발달 (판소리·탈춤·풍속화·한글 소설)',
+        summary: '양반뿐 아니라 일반 백성도 주인공이 되어 즐기는 밝고 생생한 문화가 활짝 피어났어요.',
+        cause: '농업·상공업 발달로 서민들의 생활 여유가 생기고 한글을 읽을 수 있는 사람이 늘었어요.',
+        detail: '김홍도·신윤복의 풍속화, 『홍길동전』·『춘향전』·『심청전』 같은 한글 소설, 백성의 감정을 솔직하게 담은 탈춤과 신명 나는 판소리가 사랑받았어요.',
+        result: '서민들의 웃음과 삶이 담긴 전통 문화가 오늘날까지 소중하게 이어지고 있어요.'
+      }
+    ];
+
+    /* =====================================================================
+       2. 어휘카드 (20개 핵심 교과서 용어 — 100% 2022 개정 범위)
+       ===================================================================== */
+    const VOCAB_DATA = [
+      { id: 'v1', term: '유교', eraKey: 'early', era: '1. 조선 전기', hint: '조선의 정치·생활의 바탕이 된 가르침', def: '사람 사이의 도리와 예절(충·효·예)을 중시하며 조선 건국 이후 나라의 기본 사상으로 삼은 가르침이에요.', example: '조선은 유교를 바탕으로 정치와 가정생활의 질서를 세웠어요.' },
+      { id: 'v2', term: '충·효·예', eraKey: 'early', era: '1. 조선 전기', hint: '유교에서 가장 중시한 3가지 덕목', def: '임금과 나라에 다하는 마음(충), 부모님께 잘하는 마음(효), 사람 사이의 질서와 예절(예)이에요.', example: '조선 사람들은 어릴 때부터 충·효·예를 생활 속에서 실천했어요.' },
+      { id: 'v3', term: '삼강행실도', eraKey: 'early', era: '1. 조선 전기', hint: '그림과 글로 유교 예절을 알린 책', def: '세종 때 백성들이 유교의 충·효·예를 쉽게 보고 따라 할 수 있도록 모범 이야기를 그림과 글로 엮은 책이에요.', example: '글을 모르는 백성도 『삼강행실도』의 그림을 보며 예절을 익혔어요.' },
+      { id: 'v4', term: '신분 질서', eraKey: 'early', era: '1. 조선 전기', hint: '양반·중인·상민·천민 구분', def: '태어날 때부터 사람의 등급이 나뉘어 직업, 옷차림, 교육, 세금 등이 다르게 정해진 사회 질서예요.', example: '조선 전기에는 엄격한 신분 질서에 따라 생활 모습이 달랐어요.' },
+      { id: 'v5', term: '양반', eraKey: 'early', era: '1. 조선 전기', hint: '조선에서 가장 높은 지배 신분', def: '유교를 공부해 과거 시험을 거쳐 관리가 되어 나라를 다스리던 조선의 지배 계층이에요.', example: '양반은 세금을 거의 내지 않고 넓은 땅과 많은 특권을 누렸어요.' },
+      { id: 'v6', term: '훈민정음', eraKey: 'early', era: '1. 조선 전기', hint: '세종이 창제한 백성을 가르치는 바른 소리', def: '한자를 몰라 불편을 겪는 백성들을 위해 세종이 누구나 쉽게 배우도록 창제한 우리 문자(한글)예요.', example: '훈민정음 덕분에 백성도 자신의 생각을 글로 쓰고 읽을 수 있게 되었어요.' },
+      { id: 'v7', term: '측우기', eraKey: 'early', era: '1. 조선 전기', hint: '비의 양을 정확히 재는 기구', def: '세종 때 농사에 꼭 필요한 강수량(비의 양)을 정확하게 측정하기 위해 만든 과학 기구예요.', example: '조선은 측우기로 전국의 비의 양을 기록해 농사에 활용했어요.' },
+      { id: 'v8', term: '앙부일구', eraKey: 'early', era: '1. 조선 전기', hint: '솥 모양의 조선 시대 해시계', def: '해의 그림자 위치로 시간을 알려 주어 글 모르는 백성도 그림을 보고 시간을 알 수 있게 만든 해시계예요.', example: '백성들이 자주 다니는 거리에 앙부일구를 설치해 편리하게 이용했어요.' },
+      { id: 'v9', term: '안채와 사랑채', eraKey: 'early', era: '1. 조선 전기', hint: '유교 예절이 담긴 한옥 공간 구분', def: '조선 양반 집에서 여성이 주로 지내는 안쪽 공간(안채)과 남성이 손님을 맞고 공부하는 공간(사랑채)이에요.', example: '집 구조에도 남녀의 공간을 구분하던 유교 예절이 잘 드러나요.' },
+      { id: 'v10', term: '임진왜란·병자호란', eraKey: 'late', era: '2. 조선 후기', hint: '조선 후기 사회 변화의 출발점이 된 두 전쟁', def: '16세기 말 일본과의 임진왜란, 17세기 청과의 병자호란으로 큰 피해를 겪은 뒤 사회가 크게 달라졌어요.', example: '임진왜란과 병자호란 이후 백성의 삶을 살리기 위한 다양한 변화가 나타났어요.' },
+      { id: 'v11', term: '탕평책', eraKey: 'late', era: '2. 조선 후기', hint: '영조·정조가 붕당 다툼을 줄이려 편 정책', def: '어느 한쪽에 치우치지 않고 인재를 고루 등용하여 왕권을 안정시키려 한 개혁 정책이에요.', example: '영조와 정조의 탕평책으로 조선 후기 정치가 한층 안정되었어요.' },
+      { id: 'v12', term: '탕평비', eraKey: 'late', era: '2. 조선 후기', hint: '영조가 탕평책의 뜻을 새겨 세운 비석', def: '영조가 공평하게 인재를 쓰겠다는 탕평책의 의지를 널리 알리기 위해 성균관 앞에 세운 돌비석이에요.', example: '탕평비에는 어느 편에도 치우치지 말고 고루 등용하라는 뜻이 담겨 있어요.' },
+      { id: 'v13', term: '규장각', eraKey: 'late', era: '2. 조선 후기', hint: '정조가 세운 학문 연구 기관', def: '정조가 설치해 젊은 학자들이 모여 나랏일과 여러 학문을 연구하게 한 왕립 도서관 겸 연구 기관이에요.', example: '정조는 규장각을 중심으로 조선 후기 개혁 정책을 이끌었어요.' },
+      { id: 'v14', term: '수원 화성·거중기', eraKey: 'late', era: '2. 조선 후기', hint: '정조가 도르래 원리로 쌓은 성곽과 기구', def: '정조가 쌓은 과학적인 성곽(수원 화성)과, 정약용이 무거운 돌을 쉽게 들려고 만든 기구(거중기·녹로)예요.', example: '거중기와 녹로 덕분에 공사 기간과 백성의 수고를 크게 줄였어요.' },
+      { id: 'v15', term: '모내기법', eraKey: 'late', era: '2. 조선 후기', hint: '쌀 수확량을 크게 늘린 새 농사 기술', def: '모판에서 키운 벼 모를 논에 옮겨 심는 방법으로, 일손을 줄이고 수확량을 늘려 주었어요.', example: '조선 후기 모내기법(이앙법)이 퍼지며 쌀과 보리 이모작이 활발해졌어요.' },
+      { id: 'v16', term: '장시와 상평통보', eraKey: 'late', era: '2. 조선 후기', hint: '조선 후기 활발해진 시장과 화폐', def: '전국 각지에 열린 정기 시장(장시)과 물건을 사고팔 때 널리 쓰인 엽전 화폐(상평통보)예요.', example: '상평통보가 퍼지면서 장시에서 물건을 주고받기가 훨씬 편리해졌어요.' },
+      { id: 'v17', term: '실학', eraKey: 'late', era: '2. 조선 후기', hint: '실생활에 도움이 되는 학문', def: '농업 개혁, 상공업 발전·청 문물 수용, 우리 고유 역사·지리·언어 연구로 현실 문제를 풀려 한 학문이에요.', example: '실학자들은 백성들의 삶이 실제로 풍요로워지는 방법을 고민했어요.' },
+      { id: 'v18', term: '목민심서', eraKey: 'late', era: '2. 조선 후기', hint: '정약용이 지방 관리의 도리를 적은 책', def: '실학자 정약용이 지방 관리가 백성을 위해 지켜야 할 마음가짐과 일을 정리해 쓴 책이에요.', example: '정약용은 『목민심서』에서 바른 정치를 실천하는 관리의 모습을 강조했어요.' },
+      { id: 'v19', term: '공명첩', eraKey: 'late', era: '2. 조선 후기', hint: '이름 칸이 비어 있는 관직 임명장', def: '전쟁 뒤 나라가 재정을 마련하려고 이름 칸을 비워 둔 채 팔았던 관직 문서로, 신분 변화에 영향을 주었어요.', example: '재산을 모은 상민이 공명첩을 사면서 양반 수가 크게 늘어났어요.' },
+      { id: 'v20', term: '서민 문화', eraKey: 'late', era: '2. 조선 후기', hint: '판소리·탈춤·풍속화·한글 소설', def: '조선 후기 일반 백성들이 직접 만들고 즐긴 생생하고 신명 나는 문화예요.', example: '김홍도의 풍속화, 판소리, 탈춤, 한글 소설은 대표적인 서민 문화예요.' }
+    ];
+
+    /* =====================================================================
+       3. 4회차 × 20문제 = 총 80개 고유 문제 (100% 2022 개정 아이스크림 범위)
+       모든 객관식(MC) 문항에 보기별 wrongExps 완비
+       ===================================================================== */
+    const ROUNDS_META = [
+      { round: 1, title: '1회차 · 유교 문화와 조선 전기 사회', desc: '조선 건국, 충·효·예, 신분 질서, 세종 과학·훈민정음, 가족·주거 변화를 다져요.' },
+      { round: 2, title: '2회차 · 전란 이후와 영조·정조의 개혁', desc: '임진왜란·병자호란 이후 변화, 탕평책·탕평비·규장각·수원 화성·거중기를 연결해요.' },
+      { round: 3, title: '3회차 · 농업·상공업·실학·서민 문화', desc: '모내기법·장시·상평통보, 실학 3갈래, 공명첩·신분 변화, 판소리·탈춤·풍속화를 익혀요.' },
+      { round: 4, title: '4회차 · 단원 마무리 & 단답 강화', desc: '110~114쪽 생각 그물 정리와 서술형 대비 단답형 문항으로 완벽히 마무리해요.' }
+    ];
+
+    const QUIZ_BANK = [
+      /* ==================== 1회차: 유교 문화와 조선 전기 사회 (20문제: 객10, OX5, 단5) ==================== */
+      { id: 'r1_01', round: 1, type: 'mc', era: '1. 조선 전기', q: '조선이 나라의 기본 가르침으로 삼아 정치와 일상생활의 기준으로 여긴 사상은 무엇인가요?', options: ['불교', '유교', '도교', '천주교'], answer: 1, exp: '조선은 건국 이후 유교(충·효·예)를 나라의 기본 사상으로 삼아 제도와 생활 모습을 바꾸었어요.', wrongExps: { 0: '불교는 고려 시대에 나라의 중심으로 크게 발달한 종교예요.', 2: '도교는 자연과 장수를 중시한 사상으로, 조선의 중심 통치 사상은 아니에요.', 3: '천주교는 조선 후기에 서양을 통해 전해진 종교예요.' } },
+      { id: 'r1_02', round: 1, type: 'mc', era: '1. 조선 전기', q: '유교에서 가장 중시한 세 가지 덕목인 ‘충·효·예’ 중 부모님께 잘하는 마음은 무엇인가요?', options: ['충', '효', '예', '법'], answer: 1, exp: '충은 임금과 나라에 대한 마음, 효는 부모님께 잘하는 마음, 예는 사람 사이의 질서와 예절이에요.', wrongExps: { 0: '충은 나라와 임금에게 다하는 마음이에요.', 2: '예는 웃어른을 공경하고 질서를 지키는 예절이에요.', 3: '법은 나라의 규칙으로, 충·효·예의 세 덕목에는 들어가지 않아요.' } },
+      { id: 'r1_03', round: 1, type: 'mc', era: '1. 조선 전기', q: '글을 잘 모르는 백성도 그림을 보고 유교 예절(충·효·예)을 쉽게 따라 할 수 있도록 만든 책은?', options: ['삼강행실도', '목민심서', '홍길동전', '대동여지도'], answer: 0, exp: '세종 때 펴낸 『삼강행실도』는 그림과 글로 모범적인 충신·효자·열녀 이야기를 담아 널리 알렸어요.', wrongExps: { 1: '『목민심서』는 조선 후기 실학자 정약용이 지방 관리의 도리를 적은 책이에요.', 2: '『홍길동전』은 조선 후기에 사랑받은 한글 소설이에요.', 3: '『대동여지도』는 조선 후기 김정호가 만든 전국 지도예요.' } },
+      { id: 'r1_04', round: 1, type: 'mc', era: '1. 조선 전기', q: '조선 전기 신분 질서를 높은 순서대로 바르게 나열한 것은?', options: ['양반 → 중인 → 상민 → 천민', '양반 → 상민 → 중인 → 천민', '중인 → 양반 → 상민 → 천민', '상민 → 양반 → 천민 → 중인'], answer: 0, exp: '조선의 신분은 양반(지배층) → 중인(기술·실무) → 상민(농·상·공) → 천민(노비 등) 순서예요.', wrongExps: { 1: '중인은 양반 바로 아래, 상민보다 위 신분이에요.', 2: '양반이 가장 높은 신분이에요.', 3: '상민은 양반·중인 아래의 신분이에요.' } },
+      { id: 'r1_05', round: 1, type: 'mc', era: '1. 조선 전기', q: '조선 시대 양반의 생활 모습으로 가장 알맞은 것은?', options: ['주로 농사나 수공업으로 세금을 냈다.', '유교를 공부해 과거를 거쳐 관직에 나갔다.', '주인에게 속해 가장 낮은 대우를 받았다.', '외국과의 무역만 전담했다.'], answer: 1, exp: '양반은 유교 경전을 공부하고 과거 시험을 통해 나라를 다스리는 관리가 되었어요.', wrongExps: { 0: '농사나 수공업을 하며 세금을 낸 신분은 상민이에요.', 2: '주인에게 속해 가장 낮은 대우를 받은 신분은 천민(노비)이에요.', 3: '양반의 주된 역할은 학문과 정치였지 무역 전담이 아니에요.' } },
+      { id: 'r1_06', round: 1, type: 'mc', era: '1. 조선 전기', q: '세종이 한자를 몰라 불편을 겪는 백성들을 위해 창제한 우리 고유의 문자는?', options: ['이두', '훈민정음', '갑골문', '로마자'], answer: 1, exp: '‘백성을 가르치는 바른 소리’라는 뜻의 훈민정음은 누구나 쉽게 배우고 쓸 수 있는 뛰어난 문자예요.', wrongExps: { 0: '이두는 한자의 음과 뜻을 빌려 우리말을 적은 옛 표기법이에요.', 2: '갑골문은 옛날 중국에서 거북 등껍질 등에 새긴 문자예요.', 3: '로마자는 영어 등에서 쓰는 알파벳 문자예요.' } },
+      { id: 'r1_07', round: 1, type: 'mc', era: '1. 조선 전기', q: '세종 때 만들어진 과학 기구와 쓰임이 잘못 짝지어진 것은?', options: ['측우기 — 비의 양 측정', '앙부일구 — 해의 그림자로 시간 확인', '자격루 — 자동으로 시간을 알리는 물시계', '거중기 — 비의 양을 재는 시계'], answer: 3, exp: '거중기는 조선 후기 정조 때 정약용이 수원 화성을 쌓으려 무거운 돌을 들어 올리는 데 쓴 기구예요.', wrongExps: { 0: '측우기는 강수량을 정확하게 재던 기구라 바르게 연결되었어요.', 1: '앙부일구는 솥 모양 해시계로 그림자 위치로 시간을 알려 줘요.', 2: '자격루는 해가 없는 밤이나 흐린 날에도 시간을 알 수 있는 물시계예요.' } },
+      { id: 'r1_08', round: 1, type: 'mc', era: '1. 조선 전기', q: '유교 예절이 조선 양반 집 구조에 반영된 모습으로 가장 알맞은 것은?', options: ['안채와 사랑채로 공간을 나누어 지었다.', '집 안에 조상 제사 공간을 두지 않았다.', '모든 가족이 한 방에서만 모여 지냈다.', '손님과 여성의 공간을 완전히 합쳤다.'], answer: 0, exp: '남녀의 구분을 중시한 유교 예절 덕분에 여성이 생활하는 안채와 남성이 손님을 맞는 사랑채로 나뉘었어요.', wrongExps: { 1: '유교에서는 효와 조상 제사를 중시해 사당(가묘)을 두었어요.', 2: '남녀와 웃어른·아랫사람 공간을 구분하는 편이었어요.', 3: '손님을 맞는 사랑채는 안채와 떨어뜨려 두는 경우가 많았어요.' } },
+      { id: 'r1_09', round: 1, type: 'mc', era: '1. 조선 전기', q: '조선 시대 솥 모양 해시계로, 글 모르는 백성도 그림을 보고 시간을 알 수 있게 한 기구는?', options: ['앙부일구', '측우기', '상평통보', '탕평비'], answer: 0, exp: '앙부일구 안에는 12지신 동물 그림이 그려져 있어 한자를 몰라도 시간을 쉽게 알 수 있었어요.', wrongExps: { 1: '측우기는 비의 양을 재는 기구예요.', 2: '상평통보는 조선 후기에 널리 쓰인 화폐예요.', 3: '탕평비는 조선 후기 영조가 세운 비석이에요.' } },
+      { id: 'r1_10', round: 1, type: 'mc', era: '1. 조선 전기', q: '조선 전기 ‘할 수 있어요(86쪽)’처럼 당시 사람들의 일상 모습을 탐구할 때 가장 알맞은 태도는?', options: ['유교 문화와 신분이 생활에 미친 영향을 자료로 살펴본다.', '오늘날의 기준으로만 무조건 나쁘다고 단정한다.', '역사 자료를 보지 않고 상상으로만 적는다.', '왕의 이름만 외우고 백성의 삶은 무시한다.'], answer: 0, exp: '옛 그림·책·건축물 같은 자료를 바탕으로 당시 사람들이 왜 그렇게 생활했는지 이해하는 것이 중요해요.', wrongExps: { 1: '그 시대의 배경과 가치관을 함께 살펴보아야 공정하게 이해할 수 있어요.', 2: '역사 탐구는 믿을 수 있는 자료를 근거로 해야 해요.', 3: '왕뿐 아니라 일반 백성과 여성의 일상 모습도 소중한 역사예요.' } },
+
+      { id: 'r1_11', round: 1, type: 'ox', era: '1. 조선 전기', q: '조선은 1392년 건국된 뒤 한양으로 도읍을 옮겨 유교를 중심으로 나라를 다스렸다.', answer: 'O', exp: '맞아요! 1392년 조선 건국 후 1394년 한양을 도읍으로 삼고 유교 질서를 세웠어요.' },
+      { id: 'r1_12', round: 1, type: 'ox', era: '1. 조선 전기', q: '조선 전기에는 양반과 상민, 천민 모두 자유롭게 직업을 바꾸고 똑같이 과거 시험을 보았다.', answer: 'X', exp: '조선 전기에는 태어날 때부터 정해진 신분 질서가 엄격해 신분마다 역할과 교육 기회가 크게 달랐어요.' },
+      { id: 'r1_13', round: 1, type: 'ox', era: '1. 조선 전기', q: '세종이 훈민정음을 만든 까닭은 한자를 잘 쓰는 양반들만의 비밀 문자를 가지기 위해서였다.', answer: 'X', exp: '반대예요! 한자가 어려워 글을 읽지 못하는 백성들이 쉽게 쓰고 읽도록 하기 위해 창제했어요.' },
+      { id: 'r1_14', round: 1, type: 'ox', era: '1. 조선 전기', q: '조선 시대에는 유교의 ‘효’를 중시해 조상 제사와 전통 명절 차례를 중요하게 여겼다.', answer: 'O', exp: '맞아요! 유교의 효 문화는 오늘날까지 설날·추석 차례와 가족 예절로 이어지고 있어요.' },
+      { id: 'r1_15', round: 1, type: 'ox', era: '1. 조선 전기', q: '측우기와 자격루는 모두 세종 때 백성의 농사와 생활을 돕기 위해 만든 과학 기구이다.', answer: 'O', exp: '맞아요! 측우기로 비의 양을 재고 자격루로 시간을 알려 주어 농사와 일상에 큰 도움이 되었어요.' },
+
+      { id: 'r1_16', round: 1, type: 'sa', era: '1. 조선 전기', q: '조선의 정치·교육·가족생활의 바탕이 된 가르침(사상)을 두 글자로 쓰세요.', answers: ['유교'], display: '유교', hint: '초성: ㅇㄱ (2글자)', exp: '조선은 충·효·예를 강조하는 유교를 기본 사상으로 삼았어요.' },
+      { id: 'r1_17', round: 1, type: 'sa', era: '1. 조선 전기', q: '세종이 백성을 위해 창제한 ‘백성을 가르치는 바른 소리’라는 뜻의 문자는?', answers: ['훈민정음'], display: '훈민정음', hint: '초성: ㅎㅁㅈㅇ (4글자)', exp: '훈민정음은 오늘날 우리가 쓰는 한글의 창제 당시 이름이에요.' },
+      { id: 'r1_18', round: 1, type: 'sa', era: '1. 조선 전기', q: '세종 때 그림과 글로 유교의 충·효·예 모범 이야기를 담아 널리 알린 책은?', answers: ['삼강행실도'], display: '삼강행실도', hint: '초성: ㅅㄱㅎㅅㄷ (5글자)', exp: '『삼강행실도』는 글 모르는 백성도 그림으로 유교 예절을 쉽게 배우게 했어요.' },
+      { id: 'r1_19', round: 1, type: 'sa', era: '1. 조선 전기', q: '조선에서 비의 양(강수량)을 재기 위해 세종 때 만든 과학 기구의 이름은?', answers: ['측우기'], display: '측우기', hint: '초성: ㅊㅇㄱ (3글자)', exp: '측우기로 전국의 강수량을 정확히 기록해 농사에 활용했어요.' },
+      { id: 'r1_20', round: 1, type: 'sa', era: '1. 조선 전기', q: '양반 집에서 여성이 생활하던 공간(안채)과 달리, 남성이 손님을 맞고 공부하던 공간은?', answers: ['사랑채'], display: '사랑채', hint: '초성: ㅅㄹㅊ (3글자)', exp: '남녀 공간을 구분하던 유교 예절이 안채와 사랑채 구조로 나타났어요.' },
+
+      /* ==================== 2회차: 전란 이후와 영조·정조의 개혁 (20문제: 객9, OX6, 단5) ==================== */
+      { id: 'r2_01', round: 2, type: 'mc', era: '2. 조선 후기', q: '조선 후기 사회가 크게 변화하기 시작한 배경이 된 두 차례의 큰 전쟁은?', options: ['임진왜란과 병자호란', '살수 대첩과 귀주 대첩', '삼별초 항쟁과 홍건적 침입', '황산벌 전투와 기벌포 전투'], answer: 0, exp: '16세기 말 임진왜란과 17세기 병자호란을 겪으며 국토와 백성의 삶에 큰 변화가 일어났어요.', wrongExps: { 1: '살수 대첩은 고구려, 귀주 대첩은 고려 시대의 전투예요.', 2: '삼별초와 홍건적은 고려 시대의 역사적 사건이에요.', 3: '황산벌·기벌포 전투는 삼국 통일 무렵의 전투예요.' } },
+      { id: 'r2_02', round: 2, type: 'mc', era: '2. 조선 후기', q: '영조와 정조가 붕당 간의 다툼을 줄이고 인재를 고루 등용하려 펼친 공통 정책은?', options: ['탕평책', '신분제 강화', '농사 금지', '훈민정음 폐지'], answer: 0, exp: '영조와 정조는 어느 편에도 치우치지 않고 인재를 고루 쓰는 탕평책으로 정치를 안정시켰어요.', wrongExps: { 1: '영조·정조는 신분제를 강화하는 대신 백성의 부담을 줄이려 노력했어요.', 2: '두 왕 모두 농업을 장려하고 백성의 삶을 안정시키려 했어요.', 3: '훈민정음을 폐지하지 않았으며 여러 한글·한문 책을 펴냈어요.' } },
+      { id: 'r2_03', round: 2, type: 'mc', era: '2. 조선 후기', q: '영조가 펼친 정책으로 바르게 묶인 것은?', options: ['탕평비 건립, 백성 세금 감면, 책 편찬', '수원 화성 건설, 거중기 활용', '훈민정음 창제, 측우기 발명', '조선 건국, 한양 도읍 결정'], answer: 0, exp: '영조는 탕평책을 펴고 탕평비를 세웠으며 균역법 등으로 세금 부담을 줄이고 여러 책을 편찬했어요.', wrongExps: { 1: '수원 화성과 거중기 활용은 영조의 뒤를 이은 정조의 업적이에요.', 2: '훈민정음 창제와 측우기 발명은 조선 전기 세종 때의 업적이에요.', 3: '조선 건국과 한양 도읍은 태조 이성계 시기의 일이에요.' } },
+      { id: 'r2_04', round: 2, type: 'mc', era: '2. 조선 후기', q: '정조가 젊은 학자들을 모아 나랏일과 여러 학문을 연구하게 하려고 세운 기관은?', options: ['규장각', '집현전', '성균관', '서당'], answer: 0, exp: '정조는 규장각을 설치해 개혁 정책을 연구하고 뛰어난 인재를 길렀어요.', wrongExps: { 1: '집현전은 조선 전기 세종 때 훈민정음 등을 연구하던 기관이에요.', 2: '성균관은 유교를 가르치는 조선 최고 교육 기관으로, 영조가 그 앞에 탕평비를 세웠어요.', 3: '서당은 마을 아이들이 기초 한자를 배우던 작은 교육 시설이에요.' } },
+      { id: 'r2_05', round: 2, type: 'mc', era: '2. 조선 후기', q: '정조가 수원 화성을 쌓을 때 무거운 돌을 쉽게 들어 올리려고 활용한 기구 두 가지는?', options: ['거중기와 녹로', '측우기와 앙부일구', '자격루와 혼천의', '상평통보와 공명첩'], answer: 0, exp: '정조는 정약용이 도르래 원리로 만든 거중기와 녹로를 활용해 공사 기간과 백성의 수고를 크게 줄였어요.', wrongExps: { 1: '측우기와 앙부일구는 세종 때 만든 기상·시간 관측 기구예요.', 2: '자격루와 혼천의는 시간을 재거나 천체를 관측하던 기구예요.', 3: '상평통보는 화폐, 공명첩은 이름 칸이 빈 관직 임명장 문서예요.' } },
+      { id: 'r2_06', round: 2, type: 'mc', era: '2. 조선 후기', q: '영조와 정조 시기에 백성들의 삶이 나아진 까닭으로 가장 알맞은 것은?', options: ['정치가 안정되고 세금 부담 감소 및 자유로운 경제 활동이 장려되었다.', '전쟁을 매년 크게 벌였다.', '장시를 모두 없앴다.', '모든 백성을 천민으로 만들었다.'], answer: 0, exp: '탕평책으로 정치가 안정되고 세금이 줄어들며 상업 활동도 한결 자유로워졌어요.', wrongExps: { 1: '영조·정조 시기는 큰 전쟁 없이 비교적 평화롭고 안정된 시기였어요.', 2: '정조는 오히려 백성이 더 자유롭게 경제 활동을 하도록 제도를 고쳤어요.', 3: '오히려 노비·서얼 등 차별받던 이들의 처지를 조금씩 살피려 했어요.' } },
+      { id: 'r2_07', round: 2, type: 'mc', era: '2. 조선 후기', q: '‘수원 화성’이 오늘날에도 뛰어난 문화유산으로 높이 평가받는 가장 큰 이유는?', options: ['거중기·녹로 같은 과학적 기구와 튼튼하고 아름다운 성곽 설계 덕분이다.', '한 달 만에 아무 설계 없이 쌓았기 때문이다.', '모두 나무로만 지어 불에 잘 타기 때문이다.', '사람이 살 수 없는 사막 한가운데 지었기 때문이다.'], answer: 0, exp: '수원 화성은 조선과 청의 좋은 기술을 조화시키고 과학 기구를 써서 튼튼하고 아름답게 지어졌어요.', wrongExps: { 1: '『화성성역의궤』에 모든 설계와 공사 과정이 꼼꼼히 기록되어 있어요.', 2: '돌과 벽돌을 함께 활용해 매우 튼튼하게 쌓았어요.', 3: '수원 화성은 사람이 살고 상업도 활발한 계획도시로 지어졌어요.' } },
+      { id: 'r2_08', round: 2, type: 'mc', era: '2. 조선 후기', q: '조선 후기 정조 때 백성들의 경제 활동과 관련해 펼친 정책은?', options: ['정해진 큰 상점 외의 상인들도 비교적 자유롭게 장사할 수 있게 도왔다.', '장터에서 상평통보 사용을 전면 금지했다.', '모든 시장 문을 닫아걸었다.', '지방 상인은 한양 근처에 오지 못하게 막았다.'], answer: 0, exp: '정조는 금난전권 등을 완화해 소상인과 백성이 더 자유롭게 경제 활동을 하도록 도왔어요.', wrongExps: { 1: '조선 후기에는 오히려 상평통보 사용이 크게 늘어났어요.', 2: '시장은 더 활발해지고 장시 수도 크게 늘었어요.', 3: '전국을 오가는 보부상과 상인들의 활동이 활발해졌어요.' } },
+      { id: 'r2_09', round: 2, type: 'mc', era: '2. 조선 후기', q: '조선 전기 ‘세종’과 조선 후기 ‘정조’의 공통점으로 가장 알맞은 것은?', options: ['학문 연구 기관(집현전·규장각)을 두고 인재를 길러 문화와 백성의 삶을 발전시켰다.', '전쟁만 일으켜 백성을 괴롭혔다.', '외국 글자만 쓰게 하고 한글을 없앴다.', '과학 기구 만드는 일을 모두 막았다.'], answer: 0, exp: '세종은 집현전을, 정조는 규장각을 중심으로 뛰어난 학자들과 백성을 위한 개혁·문화를 꽃피웠어요.', wrongExps: { 1: '두 왕 모두 백성을 아끼고 나라의 문화를 발전시키는 데 힘썼어요.', 2: '세종은 훈민정음을 창제했고, 정조 시기에도 한글 문화가 활발했어요.', 3: '두 왕 모두 측우기·앙부일구(세종), 거중기·녹로(정조) 같은 과학 기구를 적극 활용했어요.' } },
+
+      { id: 'r2_10', round: 2, type: 'ox', era: '2. 조선 후기', q: '임진왜란과 병자호란을 겪은 뒤 백성들의 생활은 이전보다 오히려 더 풍요로워졌다.', answer: 'X', exp: '전쟁 직후에는 논밭이 황폐해지고 많은 백성이 굶주려 생활이 매우 어려워졌어요.' },
+      { id: 'r2_11', round: 2, type: 'ox', era: '2. 조선 후기', q: '영조는 어느 한 편에 치우치지 않고 인재를 고루 쓰겠다는 뜻으로 탕평비를 세웠다.', answer: 'O', exp: '맞아요! 영조는 성균관 입구에 탕평비를 세워 탕평책의 의지를 널리 알렸어요.' },
+      { id: 'r2_12', round: 2, type: 'ox', era: '2. 조선 후기', q: '거중기는 도르래의 원리를 이용해 무거운 돌을 적은 힘으로 들어 올리는 기구이다.', answer: 'O', exp: '맞아요! 정약용이 만든 거중기 덕분에 수원 화성을 훨씬 효율적으로 쌓을 수 있었어요.' },
+      { id: 'r2_13', round: 2, type: 'ox', era: '2. 조선 후기', q: '규장각은 영조가 아닌 정조가 설치한 학문 연구 기관이다.', answer: 'O', exp: '맞아요! 탕평비는 영조, 규장각은 정조로 구별해 두면 절대 헷갈리지 않아요.' },
+      { id: 'r2_14', round: 2, type: 'ox', era: '2. 조선 후기', q: '수원 화성은 조선 전기 세종 대왕이 훈민정음과 같은 해에 완성한 성곽이다.', answer: 'X', exp: '수원 화성은 조선 후기 정조 때(18세기 말) 완성한 성곽이에요.' },
+      { id: 'r2_15', round: 2, type: 'ox', era: '2. 조선 후기', q: '영조와 정조의 탕평책은 붕당 간의 다툼을 더 크게 키우려는 정책이었다.', answer: 'X', exp: '반대예요! 붕당 다툼을 줄이고 왕이 중심이 되어 정치를 안정시키려는 정책이었어요.' },
+
+      { id: 'r2_16', round: 2, type: 'sa', era: '2. 조선 후기', q: '영조와 정조가 붕당 다툼을 줄이고 인재를 고루 등용하려 펼친 정책은?', answers: ['탕평책'], display: '탕평책', hint: '초성: ㅌㅍㅊ (3글자)', exp: '탕평책으로 두 왕 모두 왕권을 세우고 정치를 안정시켰어요.' },
+      { id: 'r2_17', round: 2, type: 'sa', era: '2. 조선 후기', q: '영조가 탕평책의 뜻을 새겨 성균관 앞에 세운 돌비석의 이름은?', answers: ['탕평비'], display: '탕평비', hint: '초성: ㅌㅍㅂ (3글자)', exp: '탕평비는 영조의 공평한 인재 등용 의지를 보여 줘요.' },
+      { id: 'r2_18', round: 2, type: 'sa', era: '2. 조선 후기', q: '정조가 젊은 학자들을 모아 여러 학문을 연구하게 한 기관의 이름은?', answers: ['규장각'], display: '규장각', hint: '초성: ㄱㅈㄱ (3글자)', exp: '정조는 규장각을 중심으로 개혁 정책을 추진했어요.' },
+      { id: 'r2_19', round: 2, type: 'sa', era: '2. 조선 후기', q: '정조가 거중기와 녹로를 활용해 쌓은 과학적이고 아름다운 성곽의 이름은?', answers: ['수원화성', '수원 화성'], display: '수원 화성', hint: '초성: ㅅㅇ ㅎㅅ (4글자)', exp: '수원 화성은 조선 후기 정조의 대표적인 건축 문화유산이에요.' },
+      { id: 'r2_20', round: 2, type: 'sa', era: '2. 조선 후기', q: '정약용이 도르래 원리로 만들어 수원 화성 공사에 쓰인 기구의 이름은?', answers: ['거중기'], display: '거중기', hint: '초성: ㄱㅈㄱ (3글자)', exp: '거중기 덕분에 무거운 돌을 쉽게 들어 올려 백성의 수고를 줄였어요.' },
+
+      /* ==================== 3회차: 농업·상공업·실학·신분·서민 문화 (20문제: 객10, OX5, 단5) ==================== */
+      { id: 'r3_01', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기에 널리 퍼져 일손을 줄이고 쌀 수확량을 크게 늘린 농사 기술은?', options: ['모내기법', '사냥법', '채집법', '화전법'], answer: 0, exp: '모판에서 기른 모를 논에 옮겨 심는 모내기법(이앙법) 덕분에 수확량이 크게 늘었어요.', wrongExps: { 1: '사냥은 구석기 등 옛날부터 해 온 먹거리 구하기 방법이에요.', 2: '채집은 열매 등을 따서 먹는 방식으로 벼농사 기술이 아니에요.', 3: '화전법은 산에 불을 놓아 밭을 만드는 방식으로 모내기법과 달라요.' } },
+      { id: 'r3_02', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기 전국 각지에 열린 정기 시장과 널리 쓰인 엽전 화폐가 바르게 짝지어진 것은?', options: ['장시 — 상평통보', '규장각 — 공명첩', '서원 — 탕평비', '사당 — 삼강행실도'], answer: 0, exp: '장시가 전국에서 활발해지고 상평통보 화폐 거래가 늘며 상공업이 크게 발달했어요.', wrongExps: { 1: '규장각은 연구 기관, 공명첩은 이름 칸이 빈 관직 임명장이에요.', 2: '서원은 지방 교육 기관, 탕평비는 영조가 세운 비석이에요.', 3: '사당은 조상 제사 공간, 『삼강행실도』는 세종 때 만든 유교 책이에요.' } },
+      { id: 'r3_03', round: 3, type: 'mc', era: '2. 조선 후기', q: '임진왜란과 병자호란 뒤 백성의 삶을 실제로 해결하려는 학문인 ‘실학’의 3갈래로 바른 것은?', options: ['농업 개혁 / 상공업·청 문물 수용 / 우리 고유 역사·지리·언어 연구', '전쟁 준비 / 신분 차별 강화 / 외국어만 사용', '사당 없애기 / 장시 폐지 / 화폐 금지', '서민 문화 금지 / 훈민정음 폐지 / 과거 축소'], answer: 0, exp: '실학은 ① 농촌 문제(토지 개혁·농사 기술) ② 상공업(청 문물·기술 수용) ③ 우리 것(역사·지리·언어) 연구의 3갈래로 발달했어요.', wrongExps: { 1: '실학자들은 백성이 잘 사는 현실적 방법을 연구했어요.', 2: '오히려 장시·상공업 발달을 긍정적으로 보고 백성 생활을 살리려 했어요.', 3: '실학자들은 우리 고유의 언어·역사·문화를 소중히 여겼어요.' } },
+      { id: 'r3_04', round: 3, type: 'mc', era: '2. 조선 후기', q: '실학자 정약용이 지방 관리가 백성을 위해 지켜야 할 내용을 정리해 쓴 책은?', options: ['목민심서', '삼강행실도', '춘향전', '심청전'], answer: 0, exp: '『목민심서』에는 탐관오리의 횡포를 경계하고 백성을 아끼는 바른 관리의 도리가 담겨 있어요.', wrongExps: { 1: '『삼강행실도』는 조선 전기 세종 때 만든 유교 예절 책이에요.', 2: '『춘향전』은 조선 후기에 사랑받은 한글 소설이에요.', 3: '『심청전』은 효녀 심청 이야기를 담은 한글 소설이에요.' } },
+      { id: 'r3_05', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기 상공업에 관심을 둔 실학자들의 주장으로 가장 알맞은 것은?', options: ['청나라의 좋은 문물과 기술을 받아들여 백성의 삶을 풍요롭게 하자.', '외국의 좋은 기술은 절대 배우지 말자.', '농사만 짓고 장사는 모두 없애자.', '화폐를 모두 녹여 없애자.'], answer: 0, exp: '상공업 중심 실학자들은 청의 뛰어난 문물과 기술을 적극 받아들여 생활을 발전시키자고 했어요.', wrongExps: { 1: '청의 좋은 문물을 적극 수용하자는 것이 상공업 실학자들의 핵심 주장이에요.', 2: '상업과 공업의 발전을 함께 중요하게 여겼어요.', 3: '상공업이 발달할수록 상평통보 같은 화폐 거래가 더욱 활발해졌어요.' } },
+      { id: 'r3_06', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기 재산을 모은 상민이 신분을 높일 때 활용된, 이름 칸이 비어 있던 관직 문서는?', options: ['공명첩', '탕평비', '앙부일구', '자격루'], answer: 0, exp: '나라가 곡식을 받고 공명첩을 내주면서 돈을 모아 양반 신분을 얻는 사람이 크게 늘었어요.', wrongExps: { 1: '탕평비는 영조가 탕평책 뜻을 새겨 세운 비석이에요.', 2: '앙부일구는 세종 때 만든 해시계예요.', 3: '자격루는 자동으로 시간을 알리는 물시계예요.' } },
+      { id: 'r3_07', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기 신분 질서의 변화 모습으로 바른 것은?', options: ['양반 수는 늘고 상민·천민 수는 줄어들었다.', '양반 수는 사라지고 모두 천민이 되었다.', '조선 전기보다 신분 차별이 훨씬 엄격해졌다.', '상민은 절대 재산을 모을 수 없었다.'], answer: 0, exp: '공명첩·족보 매매 등으로 양반이 늘어나며 기존 신분 질서가 크게 흔들렸어요.', wrongExps: { 1: '오히려 양반으로 신분을 높이려는 사람이 많아져 양반 수가 크게 늘었어요.', 2: '엄격하던 신분 질서가 점차 느슨해지고 흔들렸어요.', 3: '모내기법·상업 발달로 재산을 모은 상민이 늘어났어요.' } },
+      { id: 'r3_08', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기에 ‘서민 문화’가 크게 발달하게 된 배경으로 가장 알맞은 것은?', options: ['농업·상공업 발달로 생활 여유가 생기고 한글이 널리 퍼졌다.', '양반만 한글을 읽을 수 있게 제한했다.', '모든 백성이 노래와 춤을 금지당했다.', '서민들의 생활이 전혀 나아지지 않았다.'], answer: 0, exp: '경제적 여유가 생긴 서민이 늘고 한글 보급이 확산되면서 풍속화·판소리·탈춤·한글 소설이 꽃피었어요.', wrongExps: { 1: '오히려 일반 백성 사이에 한글이 널리 보급되면서 한글 소설이 크게 유행했어요.', 2: '탈춤과 판소리 같은 신명 나는 공연 문화가 크게 사랑받았어요.', 3: '생산력 향상과 상공업 발달이 서민 문화의 중요한 바탕이 되었어요.' } },
+      { id: 'r3_09', round: 3, type: 'mc', era: '2. 조선 후기', q: '조선 후기 사람들의 일하는 모습과 생활 풍경을 풍속화로 생생하게 그린 두 화가는?', options: ['김홍도와 신윤복', '정약용과 세종', '영조와 정조', '이성계와 장영실'], answer: 0, exp: '김홍도와 신윤복은 조선 후기의 대표적인 풍속 화가로, 서당·씨름 등 생동감 있는 일상을 그렸어요.', wrongExps: { 1: '정약용은 실학자, 세종은 훈민정음을 창제한 왕이에요.', 2: '영조와 정조는 탕평책을 펼친 조선 후기의 두 왕이에요.', 3: '이성계는 조선을 세운 왕, 장영실은 세종 때 과학자예요.' } },
+      { id: 'r3_10', round: 3, type: 'mc', era: '2. 조선 후기', q: '다음 중 조선 후기 서민 문화에 해당하지 않는 것은?', options: ['판소리', '탈춤', '한글 소설', '측우기'], answer: 3, exp: '측우기는 조선 전기 세종 때 만든 과학 기구이지 서민 문화가 아니에요.', wrongExps: { 0: '판소리는 긴 이야기를 노래로 들려주며 관객이 호응하는 서민 문화예요.', 1: '탈춤은 백성의 생각과 감정을 솔직하고 재미있게 표현한 서민 문화예요.', 2: '『홍길동전』·『춘향전』 같은 한글 소설은 대표적인 서민 문화예요.' } },
+
+      { id: 'r3_11', round: 3, type: 'ox', era: '2. 조선 후기', q: '실학은 백성의 실생활에 도움이 되지 않는 어려운 글만 연구한 학문이다.', answer: 'X', exp: '반대예요! 실생활에 직접 도움이 되는 농업·상공업·우리 것 연구를 중시한 학문이에요.' },
+      { id: 'r3_12', round: 3, type: 'ox', era: '2. 조선 후기', q: '조선 후기 장시에서 물건을 사고팔 때 상평통보 같은 화폐가 널리 쓰였다.', answer: 'O', exp: '맞아요! 화폐 사용이 늘며 물건 거래가 활발해지고 상업이 크게 발달했어요.' },
+      { id: 'r3_13', round: 3, type: 'ox', era: '2. 조선 후기', q: '김홍도와 신윤복의 풍속화는 양반들만 등장하고 서민들의 모습은 전혀 없다.', answer: 'X', exp: '김홍도와 신윤복은 씨름·서당·빨래터 등 서민과 다양한 사람들의 일상을 생생하게 그렸어요.' },
+      { id: 'r3_14', round: 3, type: 'ox', era: '2. 조선 후기', q: '탈춤은 백성들이 양반의 잘못을 익살스럽게 비판하고 마음을 풀어 주던 공연이다.', answer: 'O', exp: '맞아요! 탈을 쓰고 춤추며 대사를 주고받으며 백성의 생각과 감정을 솔직하게 담았어요.' },
+      { id: 'r3_15', round: 3, type: 'ox', era: '2. 조선 후기', q: '판소리는 관객이 ‘얼씨구!’, ‘좋다!’ 하며 함께 참여할 수 있는 즐거운 공연 문화였다.', answer: 'O', exp: '맞아요! 소리꾼·고수·관객이 함께 어우러져 즐기는 대표적인 서민 문화예요.' },
+
+      { id: 'r3_16', round: 3, type: 'sa', era: '2. 조선 후기', q: '조선 후기 백성의 삶을 풍요롭게 하려 실생활에 도움 되는 것을 연구한 학문은?', answers: ['실학'], display: '실학', hint: '초성: ㅅㅎ (2글자)', exp: '실학은 농업·상공업·우리 것 연구의 3갈래로 발달했어요.' },
+      { id: 'r3_17', round: 3, type: 'sa', era: '2. 조선 후기', q: '정약용이 지방 관리가 지켜야 할 내용을 담아 쓴 책의 이름은?', answers: ['목민심서'], display: '목민심서', hint: '초성: ㅁㅁㅅㅅ (4글자)', exp: '『목민심서』는 바른 지방 관리의 자세를 담은 실학 책이에요.' },
+      { id: 'r3_18', round: 3, type: 'sa', era: '2. 조선 후기', q: '조선 후기 장시에서 널리 사용된 엽전 화폐의 이름은 무엇인가요?', answers: ['상평통보'], display: '상평통보', hint: '초성: ㅅㅍㅌㅂ (4글자)', exp: '상평통보는 조선 후기 상업 발달의 상징이에요.' },
+      { id: 'r3_19', round: 3, type: 'sa', era: '2. 조선 후기', q: '전쟁 뒤 나라가 재정을 마련하려고 이름 칸을 비워 둔 채 내준 관직 문서는?', answers: ['공명첩'], display: '공명첩', hint: '초성: ㄱㅁㅊ (3글자)', exp: '공명첩이 퍼지면서 상민이 양반으로 신분을 얻는 경우가 늘었어요.' },
+      { id: 'r3_20', round: 3, type: 'sa', era: '2. 조선 후기', q: '긴 이야기를 노래와 몸짓으로 들려주며 관객이 함께 호응하는 서민 문화 공연은?', answers: ['판소리'], display: '판소리', hint: '초성: ㅍㅅㄹ (3글자)', exp: '판소리는 서민뿐 아니라 나중에는 양반들도 즐기는 문화로 발전했어요.' },
+
+      /* ==================== 4회차: 단원 마무리·생각 그물 & 단답 강화 (20문제: 객6, OX4, 단10) ==================== */
+      { id: 'r4_01', round: 4, type: 'mc', era: '단원 마무리', q: '조선 전기와 조선 후기의 생활 모습을 비교한 설명으로 바른 것은?', options: ['조선 전기는 엄격한 신분 질서, 조선 후기는 신분 질서 변화와 서민 문화 발달이 두드러졌다.', '조선 전기에 판소리가 가장 유행했고, 조선 후기에 훈민정음이 처음 창제되었다.', '조선 전기에 공명첩이 가장 많이 팔렸다.', '조선 후기에는 장시와 화폐 사용이 모두 사라졌다.'], answer: 0, exp: '조선 전기에는 유교 질서·신분 구분이 뚜렷했고, 후기에는 경제 발달과 함께 신분 변화·서민 문화가 나타났어요.', wrongExps: { 1: '훈민정음 창제는 조선 전기 세종, 판소리 유행은 조선 후기예요.', 2: '공명첩은 전란 뒤 재정이 부족해진 조선 후기에 많이 쓰였어요.', 3: '조선 후기에는 오히려 장시와 상평통보 사용이 크게 늘었어요.' } },
+      { id: 'r4_02', round: 4, type: 'mc', era: '단원 마무리', q: '‘생각 그물(112쪽)’을 채울 때, 중심어 ‘조선 후기 실학’에 이어질 가지로 가장 알맞은 것은?', options: ['농업 개혁 · 상공업(청 문물) · 우리 역사·지리·언어 연구', '한양 도읍 · 경복궁 창건 · 측우기', '앙부일구 · 자격루 · 삼강행실도', '안채 · 사랑채 · 훈민정음'], answer: 0, exp: '조선 후기 실학의 핵심 3갈래를 생각 그물로 연결하면 한눈에 기억하기 쉬워요.', wrongExps: { 1: '한양 도읍·경복궁·측우기는 조선 전기의 핵심어예요.', 2: '앙부일구·자격루·『삼강행실도』는 세종 때의 핵심어예요.', 3: '안채·사랑채·훈민정음은 조선 전기 유교 문화·세종 관련 핵심어예요.' } },
+      { id: 'r4_03', round: 4, type: 'mc', era: '단원 마무리', q: '조선 전기 세종 때 만든 발명품으로만 바르게 묶인 것은?', options: ['훈민정음, 측우기, 앙부일구, 자격루', '거중기, 녹로, 수원 화성', '상평통보, 공명첩, 목민심서', '판소리, 탈춤, 풍속화'], answer: 0, exp: '훈민정음·측우기·앙부일구·자격루는 모두 백성을 위한 세종 때의 대표 업적이에요.', wrongExps: { 1: '거중기·녹로·수원 화성은 조선 후기 정조 때의 업적이에요.', 2: '상평통보·공명첩·『목민심서』는 조선 후기 사회·경제·실학과 관련 있어요.', 3: '판소리·탈춤·풍속화는 조선 후기 서민 문화예요.' } },
+      { id: 'r4_04', round: 4, type: 'mc', era: '단원 마무리', q: '다음 중 ‘영조’와 ‘정조’가 바르게 연결된 것은?', options: ['영조 — 탕평비, 정조 — 규장각과 수원 화성', '영조 — 수원 화성, 정조 — 훈민정음', '영조 — 규장각, 정조 — 삼강행실도', '영조 — 거중기, 정조 — 측우기'], answer: 0, exp: '영조는 탕평비·세금 감면, 정조는 규장각·수원 화성·거중기·녹로로 구분하면 확실해요!', wrongExps: { 1: '수원 화성은 정조, 훈민정음은 세종이에요.', 2: '규장각은 정조, 『삼강행실도』는 세종이에요.', 3: '거중기는 정조 때 활용되었고 측우기는 세종 때 만들어졌어요.' } },
+      { id: 'r4_05', round: 4, type: 'mc', era: '단원 마무리', q: '조선 후기 서민 문화를 통해 알 수 있는 당시 사람들의 생각으로 가장 알맞은 것은?', options: ['일상생활의 어려움을 웃음과 풍자로 풀고 자신의 감정을 솔직히 표현했다.', '일반 백성은 문화 활동에 전혀 관심이 없었다.', '모두 어려운 한자로만 소설을 썼다.', '그림을 그리는 것이 법으로 완전히 금지되었다.'], answer: 0, exp: '탈춤·판소리·풍속화·한글 소설에는 서민들의 생생한 삶과 솔직한 바람이 담겨 있어요.', wrongExps: { 1: '서민들이 직접 만들고 즐기며 활발하게 참여했어요.', 2: '누구나 쉽게 읽을 수 있도록 한글로 쓴 한글 소설이 크게 유행했어요.', 3: '김홍도·신윤복 등 뛰어난 풍속화가들이 활발히 활동했어요.' } },
+      { id: 'r4_06', round: 4, type: 'mc', era: '단원 마무리', q: '오늘날 우리 생활 속에서 조선 시대 ‘유교 문화’의 흔적을 가장 쉽게 볼 수 있는 것은?', options: ['설날·추석 명절에 조상께 차례를 지내고 어른께 세배하는 문화', '스마트폰으로 영상을 보는 문화', '기차를 타고 여행하는 문화', '온라인으로 쇼핑하는 문화'], answer: 0, exp: '효와 예의를 중시한 유교 문화는 오늘날의 명절·인사 예절과 가족 문화 속에 이어지고 있어요.', wrongExps: { 1: '스마트폰 영상 시청은 현대 디지털 기술로 생긴 문화예요.', 2: '기차 여행은 근대 이후 철도가 생기며 나타난 생활 모습이에요.', 3: '온라인 쇼핑은 인터넷 시대의 새로운 소비 문화예요.' } },
+
+      { id: 'r4_07', round: 4, type: 'ox', era: '단원 마무리', q: '조선 시대 유교 문화는 오늘날 우리의 예절과 명절 문화에는 전혀 남아 있지 않다.', answer: 'X', exp: '설날·추석 차례, 어른께 인사하고 공경하는 예절 등 오늘날까지 소중하게 이어지고 있어요.' },
+      { id: 'r4_08', round: 4, type: 'ox', era: '단원 마무리', q: '조선 후기 농업 생산력 향상과 상공업 발달은 신분 변화와 서민 문화 발달로 이어졌다.', answer: 'O', exp: '맞아요! 경제 여유가 생긴 서민이 늘며 신분 질서가 흔들리고 서민 문화가 활짝 피었어요.' },
+      { id: 'r4_09', round: 4, type: 'ox', era: '단원 마무리', q: '정약용은 거중기 설계와 『목민심서』 저술에 모두 참여한 조선 후기의 대표 실학자이다.', answer: 'O', exp: '맞아요! 정약용은 과학 기술과 바른 정치를 모두 고민한 뛰어난 실학자예요.' },
+      { id: 'r4_10', round: 4, type: 'ox', era: '단원 마무리', q: '『홍길동전』, 『춘향전』, 『심청전』은 모두 양반만 읽을 수 있는 어려운 한문 책이었다.', answer: 'X', exp: '한글로 쓰여 일반 백성들도 쉽게 읽고 들을 수 있던 대표적인 한글 소설이에요.' },
+
+      { id: 'r4_11', round: 4, type: 'sa', era: '단원 마무리', q: '유교에서 가장 중시하는 세 가지 덕목(임금·부모·예절)을 순서대로 쓰세요.', answers: ['충효예', '충·효·예', '충,효,예', '충 효 예'], display: '충·효·예', hint: '세 글자: ○·○·○', exp: '충(나라)·효(부모)·예(예절)는 조선 사람들의 기본 생활 기준이었어요.' },
+      { id: 'r4_12', round: 4, type: 'sa', era: '단원 마무리', q: '조선 전기 신분 4단계 중 가장 높은 신분과 가장 낮은 신분을 순서대로 쓰세요.', answers: ['양반천민', '양반·천민', '양반,천민', '양반 천민'], display: '양반·천민', hint: '양○ · 천○', exp: '조선의 신분은 양반 → 중인 → 상민 → 천민의 4단계였어요.' },
+      { id: 'r4_13', round: 4, type: 'sa', era: '단원 마무리', q: '세종 때 만든 솥 모양 해시계의 이름은 무엇인가요?', answers: ['앙부일구'], display: '앙부일구', hint: '초성: ㅇㅂㅇㄱ (4글자)', exp: '앙부일구는 해의 그림자 위치로 시간을 알려 주었어요.' },
+      { id: 'r4_14', round: 4, type: 'sa', era: '단원 마무리', q: '세종 때 만든 자동으로 시간을 알려 주는 물시계의 이름은?', answers: ['자격루'], display: '자격루', hint: '초성: ㅈㄱㄹ (3글자)', exp: '자격루는 밤이나 흐린 날에도 정확한 시간을 알 수 있게 했어요.' },
+      { id: 'r4_15', round: 4, type: 'sa', era: '단원 마무리', q: '조선 후기 사회 변화의 출발점이 된 두 큰 전쟁 중 16세기 말 일본이 침략한 전쟁은?', answers: ['임진왜란'], display: '임진왜란', hint: '초성: ㅇㅈㅇㄹ (4글자)', exp: '임진왜란과 병자호란 이후 사회가 크게 달라졌어요.' },
+      { id: 'r4_16', round: 4, type: 'sa', era: '단원 마무리', q: '모판에서 키운 모를 논에 옮겨 심어 쌀 수확량을 크게 늘린 농사 방법은?', answers: ['모내기법', '이앙법'], display: '모내기법', hint: '초성: ㅁㄴㄱㅂ (4글자)', exp: '모내기법(이앙법) 덕분에 조선 후기 농업 생산력이 크게 늘었어요.' },
+      { id: 'r4_17', round: 4, type: 'sa', era: '단원 마무리', q: '조선 후기 전국 각지에 정기적으로 열려 물건을 사고팔던 시장의 이름은?', answers: ['장시'], display: '장시', hint: '초성: ㅈㅅ (2글자)', exp: '장시가 발달하며 상평통보 사용과 상업 활동이 활발해졌어요.' },
+      { id: 'r4_18', round: 4, type: 'sa', era: '단원 마무리', q: '일상생활에서 사람들이 일하고 노는 모습을 그린 조선 후기 그림을 무엇이라 하나요?', answers: ['풍속화'], display: '풍속화', hint: '초성: ㅍㅅㅎ (3글자)', exp: '김홍도와 신윤복은 대표적인 풍속 화가예요.' },
+      { id: 'r4_19', round: 4, type: 'sa', era: '단원 마무리', q: '탈을 쓰고 춤추고 말하며 양반의 잘못을 익살스럽게 비판하던 서민 공연은?', answers: ['탈춤', '탈놀이'], display: '탈춤', hint: '초성: ㅌㅊ (2글자)', exp: '탈춤(탈놀이)은 서민들의 솔직한 생각과 감정을 담았어요.' },
+      { id: 'r4_20', round: 4, type: 'sa', era: '단원 마무리', q: '『홍길동전』, 『춘향전』, 『심청전』처럼 한글로 쓰여 백성이 즐겨 읽은 소설을 무엇이라 하나요?', answers: ['한글소설', '한글 소설'], display: '한글 소설', hint: '초성: ㅎㄱ ㅅㅅ (4글자)', exp: '한글이 널리 보급되면서 한글 소설이 큰 사랑을 받았어요.' }
+    ];
+
+    /* =====================================================================
+       4. 영상 보드 데이터 (2022 개정 아이스크림 2단원 범위 적합 영상만 유지)
+       ===================================================================== */
+    const BOARD_VIDEOS = [
+      {
+        id: 'bv1',
+        channel: '지학사 티솔루션',
+        title: '[티솔루션] 초등 사회 5-2 ⭐ 실학자들의 주장',
+        length: '1분 14초',
+        category: 'quiz',
+        tags: ['짧은 정리·퀴즈', '실학'],
+        watchUrl: 'https://www.youtube.com/watch?v=ivP1rnhA5q0',
+        embedUrl: 'https://www.youtube.com/embed/ivP1rnhA5q0',
+        summary: '임진왜란·병자호란 이후 성리학의 한계로 실학 등장 → ① 농촌 문제(토지 제도 개혁·새 농사 기술 보급) ② 상공업 발달(청 문물·기술 수용) ③ 우리 것 연구(역사·지리·언어).'
+      },
+      {
+        id: 'bv2',
+        channel: '꿀수박',
+        title: '5-2 사회 2단원 몰아보기 (0:00~15:16 해당)',
+        length: '15분 16초 구간 (원본 17분 09초)',
+        category: 'late',
+        tags: ['조선 후기·실학·서민 문화', '0:00~15:16 해당 · 15:17 이후 범위 외'],
+        warnTag: true,
+        watchUrl: 'https://www.youtube.com/watch?v=qh58ZExM_P8',
+        embedUrl: 'https://www.youtube.com/embed/qh58ZExM_P8?end=916',
+        summary: '0:00~15:16 구간만 재생되도록 잘랐어요(조선 건국·유교·세종·임진왜란·병자호란~모내기법·실학·서민 문화·판소리·탈놀이). 15:17 이후 강화도 조약·개항·독립신문은 아이스크림 2단원 범위 외라 제외했어요!'
+      },
+      {
+        id: 'bv3',
+        channel: '달세뇨필름',
+        title: '5학년 2학기 사회 2단원 (1-새로운 사회를 향한 움직임) 2차시 - 영조·정조·수원 화성',
+        length: '18분 29초',
+        category: 'late',
+        tags: ['조선 후기·실학·서민 문화', '영조·정조·수원 화성'],
+        watchUrl: 'https://www.youtube.com/watch?v=sEXz6s464oU',
+        embedUrl: 'https://www.youtube.com/embed/sEXz6s464oU',
+        summary: '영조(탕평책·탕평비·세금 감면), 사도세자와 정조(탕평책 계승·규장각·자유로운 경제 활동), 김만덕(만덕전), 수원 화성과 과학 기술(정약용·거중기·녹로·화성성역의궤·유네스코 세계유산).'
+      },
+      {
+        id: 'bv4',
+        channel: '달세뇨필름',
+        title: '5학년 2학기 사회 2단원 (1-새로운 사회를 향한 움직임) 3차시 - 실학·대동여지도·정약용',
+        length: '19분 19초',
+        category: 'late',
+        tags: ['조선 후기·실학·서민 문화', '실학·대동여지도'],
+        watchUrl: 'https://www.youtube.com/watch?v=zI8wG_QBGL4',
+        embedUrl: 'https://www.youtube.com/embed/zI8wG_QBGL4',
+        summary: '임진왜란·병자호란 이후 실학의 등장, 실학 3갈래(농업 개혁·상공업과 청 문물 수용·우리 것 연구), 박제가 『북학의』·박지원 『열하일기』, 김정호 『대동여지도』, 빙허각 이씨 『규합총서』, 정약용(다산초당 유배·거중기·『목민심서』·『경세유표』).'
+      },
+      {
+        id: 'bv5',
+        channel: '달세뇨필름',
+        title: '1단원 16~17차시 · 조선 건국·한양·유교 덕목',
+        length: '32분 10초',
+        category: 'early',
+        tags: ['유교·조선 전기'],
+        watchUrl: 'https://www.youtube.com/watch?v=ApmD7C3e_kA',
+        embedUrl: 'https://www.youtube.com/embed/ApmD7C3e_kA',
+        summary: '고려 말 혼란, 이성계·정도전의 조선 건국, 한양 천도, 경복궁 및 유교 덕목(인의예지신)을 담은 4대문 설계.'
+      },
+      {
+        id: 'bv6',
+        channel: '달세뇨필름',
+        title: '1단원 18~19차시 · 세종·과학 기술·훈민정음',
+        length: '17분 08초',
+        category: 'early',
+        tags: ['유교·조선 전기'],
+        watchUrl: 'https://www.youtube.com/watch?v=ww94kHuTLoM',
+        embedUrl: 'https://www.youtube.com/embed/ww94kHuTLoM',
+        summary: '세종대왕·집현전·장영실과 과학 기술(측우기·혼천의·앙부일구·자격루·칠정산), 농사직설, 훈민정음 창제, 4군 6진 개척.'
+      },
+      {
+        id: 'bv7',
+        channel: '달세뇨필름',
+        title: '1단원 20차시 · 유교 질서·신분·조선 전기 생활',
+        length: '12분 21초',
+        category: 'early',
+        tags: ['유교·조선 전기'],
+        watchUrl: 'https://www.youtube.com/watch?v=2iMA0qFJ9aw',
+        embedUrl: 'https://www.youtube.com/embed/2iMA0qFJ9aw',
+        summary: '유교 질서와 경국대전, 양반·중인·상민·천민 신분 질서, 조선 전기 가족·상속 및 여성(신사임당)의 생활 모습.'
+      },
+      {
+        id: 'bv8',
+        channel: '달세뇨필름',
+        title: '1단원 21~22차시 · 임진왜란·이순신·의병',
+        length: '20분 31초',
+        category: 'late',
+        tags: ['조선 후기·실학·서민 문화'],
+        watchUrl: 'https://www.youtube.com/watch?v=ZevILg5lC8s',
+        embedUrl: 'https://www.youtube.com/embed/ZevILg5lC8s',
+        summary: '임진왜란 발발과 전개, 이순신 수군(한산도·명량·노량 대첩), 의병·승병 활약 및 행주대첩.'
+      },
+      {
+        id: 'bv9',
+        channel: '달세뇨필름',
+        title: '1단원 23차시 · 광해군·병자호란·북벌론',
+        length: '16분 42초',
+        category: 'late',
+        tags: ['조선 후기·실학·서민 문화'],
+        watchUrl: 'https://www.youtube.com/watch?v=zZff0wxg3Xs',
+        embedUrl: 'https://www.youtube.com/embed/zZff0wxg3Xs',
+        summary: '광해군 중립 외교와 인조반정, 정묘·병자호란과 삼전도의 굴욕, 소현세자·봉림대군(효종)과 북벌론.'
+      },
+      {
+        id: 'bv10',
+        channel: '달세뇨필름',
+        title: '2단원 4차시 · 서민 문화·풍속화·판소리',
+        length: '16분 59초',
+        category: 'late',
+        tags: ['조선 후기·실학·서민 문화'],
+        watchUrl: 'https://www.youtube.com/watch?v=LsEBpwMH0Eo',
+        embedUrl: 'https://www.youtube.com/embed/LsEBpwMH0Eo',
+        summary: '모내기법·상공업 발달에 따른 서민 문화, 한글 소설(홍길동전·춘향전)·전기수, 김홍도·신윤복 풍속화, 탈놀이·판소리.'
+      },
+      {
+        id: 'bv11',
+        channel: '몽당분필',
+        title: '[몽당분필 퀴즈] 1단원 (3) 민족 문화를 지켜나간 조선',
+        length: '05분 53초',
+        category: 'quiz',
+        tags: ['짧은 정리·퀴즈'],
+        watchUrl: 'https://www.youtube.com/watch?v=rKiwTUSZqQw',
+        embedUrl: 'https://www.youtube.com/embed/rKiwTUSZqQw',
+        summary: '조선 건국(0:13) · 세종 대 발전(1:28) · 유교 질서(2:43) · 임진왜란(3:36) · 병자호란(4:53) 정리 퀴즈.'
+      },
+      {
+        id: 'bv12',
+        channel: '몽당분필',
+        title: '[몽당분필 퀴즈] 2단원 (1) 새로운 사회를 향한 움직임 (앞 2:19만 해당)',
+        length: '06분 30초',
+        category: 'quiz',
+        tags: ['짧은 정리·퀴즈', '2:20 이후 범위 외 주의'],
+        warnTag: true,
+        watchUrl: 'https://www.youtube.com/watch?v=PGegHC5WyZU',
+        embedUrl: 'https://www.youtube.com/embed/PGegHC5WyZU?end=139',
+        summary: '앞 0:00~2:19만 2단원 범위(영조·정조 0:10~1:09, 실학·김정호·정약용 1:10~2:19). 2:20 이후 흥선대원군~동학 내용은 범위 외이므로 건너뛰세요!'
+      }
+    ];
+
+    const VB_FILTERS = [
+      { key: 'all', label: '전체' },
+      { key: 'early', label: '유교·조선 전기' },
+      { key: 'late', label: '조선 후기·실학·서민 문화' },
+      { key: 'quiz', label: '짧은 정리·퀴즈' }
+    ];
+
+    /* =====================================================================
+       5. 상태 관리 (새 키로 분리하여 기존 2015 개정 기록과 섞이지 않음)
+       ===================================================================== */
+    const STORAGE_KEY = 'social5_2_unit2_icecream_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            vocabStatus: p.vocabStatus || {},
+            wrongNotes: Array.isArray(p.wrongNotes) ? p.wrongNotes : [],
+            roundScores: p.roundScores || {},
+            customVideos: Array.isArray(p.customVideos) ? p.customVideos : []
+          };
+        }
+      } catch (e) {}
+      return { vocabStatus: {}, wrongNotes: [], roundScores: {}, customVideos: [] };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHeaderStats();
+    }
+
+    const state = loadState();
+    let summaryFilter = 'all';
+    let vocabFilter = 'all';
+    let vocabDeck = [...VOCAB_DATA];
+    let vocabIdx = 0;
+    let currentQuiz = { mode: 'round', round: 1, questions: [], index: 0, score: 0, answered: false };
+    let wrongFilter = 'all';
+    let vbFilter = 'all';
+    let vbActiveId = 'bv1';
+    let vbPlayerLoaded = false;
+    let toastTimer = null;
+    let confirmCallback = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function openConfirm(title, desc, onOk) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.add('show');
+    }
+    function closeConfirm() {
+      document.getElementById('confirm-modal').classList.remove('show');
+      confirmCallback = null;
+    }
+    document.getElementById('modal-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('modal-ok').addEventListener('click', () => {
+      const fn = confirmCallback; closeConfirm(); if (fn) fn();
+    });
+    document.getElementById('confirm-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-modal') closeConfirm();
+    });
+
+    let confettiRaf = null;
+    function fireConfetti(count = 32) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#5E3A87', '#D65A7B', '#2F855A', '#F6C945', '#9C79C4'];
+      const particles = Array.from({ length: count }, () => ({
+        x: canvas.width * (0.25 + Math.random() * 0.5),
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 10, vy: -5 - Math.random() * 7,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 12, life: 1
+      }));
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vrot; p.life -= 0.016;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        }
+        if (alive) confettiRaf = requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      confettiRaf = requestAnimationFrame(tick);
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || '').toLowerCase()
+        .replace(/[\s·.,!?'"()『』\[\]-]/g, '')
+        .replace(/입니다|이에요|예요|이요|요$/g, '').trim();
+    }
+    function formatTodayDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function formatTimestamp() {
+      const d = new Date();
+      return `${formatTodayDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    function typeLabel(t) { return t === 'ox' ? 'O/X' : t === 'sa' ? '단답형' : '객관식'; }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateHeaderStats() {
+      const known = VOCAB_DATA.filter(v => state.vocabStatus[v.id] === 'known').length;
+      const done = ROUNDS_META.filter(r => state.roundScores[r.round]).length;
+      const unresolved = state.wrongNotes.filter(n => !n.resolved).length;
+      document.getElementById('stat-vocab').textContent = `${known} / ${VOCAB_DATA.length}`;
+      document.getElementById('stat-rounds').textContent = `${done} / ${ROUNDS_META.length}`;
+      document.getElementById('stat-wrong').textContent = `${unresolved}`;
+      document.getElementById('wrong-badge').textContent = `${unresolved}`;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+      if (tabName === 'vocab') renderVocab();
+      if (tabName === 'quiz' && document.getElementById('quiz-runner').style.display === 'none' && document.getElementById('quiz-result').style.display === 'none') renderQuizLobby();
+      if (tabName === 'wrong') renderWrongNotes();
+      if (tabName === 'videos') renderVideoBoard();
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('btn-jump-video-board').addEventListener('click', () => switchTab('videos'));
+
+    /* =====================================================================
+       6. 탭 1: 요약노트
+       ===================================================================== */
+    const SUMMARY_FILTERS = [
+      { key: 'all', label: '전체 보기 (12)' },
+      { key: 'early', label: '1. 유교 문화·조선 전기 (76쪽)' },
+      { key: 'late', label: '2. 조선 후기 사회 변화 (94쪽)' }
+    ];
+    function renderSummaryFilters() {
+      const wrap = document.getElementById('summary-filters');
+      wrap.innerHTML = SUMMARY_FILTERS.map(f =>
+        `<button class="chip ${summaryFilter === f.key ? 'active' : ''}" data-sf="${f.key}" type="button">${f.label}</button>`
+      ).join('');
+      wrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        summaryFilter = c.dataset.sf; renderSummaryFilters(); renderTimeline();
+      }));
+    }
+    function renderTimeline() {
+      const items = summaryFilter === 'all' ? TIMELINE_DATA : TIMELINE_DATA.filter(t => t.eraKey === summaryFilter);
+      const list = document.getElementById('timeline-list');
+      list.innerHTML = items.map((t, idx) => `
+        <article class="tl-item era-${t.eraKey} ${idx === 0 ? 'open' : ''}">
+          <button class="tl-header" type="button" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+            <div>
+              <div class="tl-meta">
+                <span class="year-badge">${escapeHtml(t.year)}</span>
+                <span class="era-tag">${escapeHtml(t.era)}</span>
+              </div>
+              <h3 class="tl-title">${escapeHtml(t.title)}</h3>
+              <p class="tl-summary">${escapeHtml(t.summary)}</p>
+            </div>
+            <div class="tl-arrow">▼</div>
+          </button>
+          <div class="tl-body">
+            <div class="tl-grid">
+              <div class="tl-box"><strong>배경·원인</strong><p>${escapeHtml(t.cause)}</p></div>
+              <div class="tl-box"><strong>핵심 내용</strong><p>${escapeHtml(t.detail)}</p></div>
+              <div class="tl-box"><strong>달라진 생활 모습</strong><p>${escapeHtml(t.result)}</p></div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      list.querySelectorAll('.tl-header').forEach(btn => btn.addEventListener('click', () => {
+        const item = btn.closest('.tl-item');
+        const open = !item.classList.contains('open');
+        item.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }));
+    }
+
+    /* =====================================================================
+       7. 탭 2: 어휘카드
+       ===================================================================== */
+    const VOCAB_FILTERS = [
+      { key: 'all', label: '전체 (20)' },
+      { key: 'early', label: '1. 조선 전기' },
+      { key: 'late', label: '2. 조선 후기' },
+      { key: 'confused', label: '헷갈리는 카드만' }
+    ];
+    function buildVocabDeck() {
+      if (vocabFilter === 'all') vocabDeck = [...VOCAB_DATA];
+      else if (vocabFilter === 'confused') vocabDeck = VOCAB_DATA.filter(v => state.vocabStatus[v.id] === 'confused');
+      else vocabDeck = VOCAB_DATA.filter(v => v.eraKey === vocabFilter);
+      if (vocabIdx >= vocabDeck.length) vocabIdx = 0;
+    }
+    function renderVocab() {
+      const wrap = document.getElementById('vocab-filters');
+      wrap.innerHTML = VOCAB_FILTERS.map(f => {
+        let lbl = f.label;
+        if (f.key === 'confused') lbl = `헷갈리는 카드만 (${VOCAB_DATA.filter(v => state.vocabStatus[v.id] === 'confused').length})`;
+        return `<button class="chip ${vocabFilter === f.key ? 'active' : ''}" data-vf="${f.key}" type="button">${lbl}</button>`;
+      }).join('');
+      wrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        vocabFilter = c.dataset.vf; vocabIdx = 0; renderVocab();
+      }));
+      buildVocabDeck();
+
+      const known = VOCAB_DATA.filter(v => state.vocabStatus[v.id] === 'known').length;
+      const pct = Math.round((known / VOCAB_DATA.length) * 100);
+      document.getElementById('vocab-progress-text').textContent = `${known} / ${VOCAB_DATA.length} 완료 (${pct}%)`;
+      document.getElementById('vocab-progress-fill').style.width = `${pct}%`;
+
+      const stage = document.getElementById('vocab-stage-container');
+      const empty = document.getElementById('vocab-empty');
+      if (!vocabDeck.length) { stage.style.display = 'none'; empty.style.display = 'block'; return; }
+      stage.style.display = 'block'; empty.style.display = 'none';
+
+      const card = vocabDeck[vocabIdx];
+      document.getElementById('flash-card').classList.remove('flipped');
+      document.getElementById('flash-counter').textContent = `${vocabIdx + 1} / ${vocabDeck.length}`;
+      document.getElementById('fc-era').textContent = card.era;
+      document.getElementById('fc-term').textContent = card.term;
+      document.getElementById('fc-hint').textContent = `힌트: ${card.hint}`;
+      document.getElementById('fc-era-back').textContent = `${card.term} · 핵심 뜻풀이`;
+      document.getElementById('fc-def').textContent = card.def;
+      document.getElementById('fc-example').textContent = `예문: ${card.example}`;
+
+      const st = state.vocabStatus[card.id];
+      document.getElementById('btn-vocab-known').classList.toggle('active', st === 'known');
+      document.getElementById('btn-vocab-confused').classList.toggle('active', st === 'confused');
+    }
+    document.getElementById('flash-card').addEventListener('click', () => document.getElementById('flash-card').classList.toggle('flipped'));
+    document.getElementById('flash-card').addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); document.getElementById('flash-card').classList.toggle('flipped'); } });
+    document.getElementById('btn-vocab-prev').addEventListener('click', () => { if (!vocabDeck.length) return; vocabIdx = (vocabIdx - 1 + vocabDeck.length) % vocabDeck.length; renderVocab(); });
+    document.getElementById('btn-vocab-next').addEventListener('click', () => { if (!vocabDeck.length) return; vocabIdx = (vocabIdx + 1) % vocabDeck.length; renderVocab(); });
+    document.getElementById('btn-shuffle-vocab').addEventListener('click', () => {
+      for (let i = vocabDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [vocabDeck[i], vocabDeck[j]] = [vocabDeck[j], vocabDeck[i]]; }
+      vocabIdx = 0; renderVocab(); showToast('카드 순서를 섞었어요!');
+    });
+    document.getElementById('btn-vocab-known').addEventListener('click', () => {
+      if (!vocabDeck.length) return; const c = vocabDeck[vocabIdx];
+      state.vocabStatus[c.id] = 'known'; saveState();
+      if (vocabIdx < vocabDeck.length - 1) vocabIdx++; renderVocab(); showToast(`‘${c.term}’ 알았어요 체크!`);
+    });
+    document.getElementById('btn-vocab-confused').addEventListener('click', () => {
+      if (!vocabDeck.length) return; const c = vocabDeck[vocabIdx];
+      state.vocabStatus[c.id] = 'confused'; saveState();
+      if (vocabIdx < vocabDeck.length - 1) vocabIdx++; renderVocab(); showToast(`‘${c.term}’ 헷갈려요에 저장했어요.`);
+    });
+
+    /* =====================================================================
+       8. 탭 3: 혼합 퀴즈 (20문제 × 4회차 = 80문제)
+       ===================================================================== */
+    function getQuestionById(id) { return QUIZ_BANK.find(q => q.id === id) || null; }
+
+    function buildWrongExpsHtml(q, chosenIdx) {
+      if (!q || q.type !== 'mc' || !q.wrongExps) return '';
+      const items = Object.keys(q.wrongExps).sort((a, b) => Number(a) - Number(b)).map(k => {
+        const idx = Number(k);
+        const optText = q.options && q.options[idx] ? q.options[idx] : `${idx + 1}번`;
+        const isMine = chosenIdx !== null && chosenIdx !== undefined && idx === chosenIdx;
+        const badge = isMine ? '<span class="mine-mini-badge">내가 고른 답</span>' : '';
+        return `<li class="${isMine ? 'is-mine' : ''}"><span class="opt-tag">${idx + 1}번 (${escapeHtml(optText)}):</span> ${escapeHtml(q.wrongExps[k])}${badge}</li>`;
+      }).join('');
+      return `<div class="wrong-exps-box"><div class="wrong-exps-title">오답인 이유 살펴보기</div><ul class="wrong-exps-list">${items}</ul></div>`;
+    }
+
+    function renderQuizLobby() {
+      document.getElementById('quiz-lobby').style.display = 'block';
+      document.getElementById('quiz-runner').style.display = 'none';
+      document.getElementById('quiz-result').style.display = 'none';
+
+      const grid = document.getElementById('round-grid');
+      grid.innerHTML = ROUNDS_META.map(meta => {
+        const qs = QUIZ_BANK.filter(q => q.round === meta.round);
+        const mc = qs.filter(q => q.type === 'mc').length;
+        const ox = qs.filter(q => q.type === 'ox').length;
+        const sa = qs.filter(q => q.type === 'sa').length;
+        const rec = state.roundScores[meta.round];
+        const done = !!rec;
+        return `
+          <div class="round-card ${done ? 'completed' : ''}">
+            <div>
+              <div class="round-top">
+                <span class="round-num">${meta.round}회차</span>
+                <span class="round-score-badge ${done ? 'done' : ''}">${done ? `완료 · ${rec.best}/${rec.total}점` : '미도전 · 20문제'}</span>
+              </div>
+              <h3 class="round-title">${escapeHtml(meta.title.replace(/^\d+회차\s*·\s*/, ''))}</h3>
+              <p class="round-desc">${escapeHtml(meta.desc)}</p>
+              <div class="round-mix">객관식 ${mc} · O/X ${ox} · 단답형 ${sa}</div>
+            </div>
+            <button class="btn ${done ? 'btn-soft' : 'btn-primary'}" data-start-round="${meta.round}" type="button">
+              ${done ? '다시 도전하기' : `${meta.round}회차 시작하기`}
+            </button>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('[data-start-round]').forEach(b => b.addEventListener('click', () => startRound(Number(b.dataset.startRound))));
+
+      const unresolved = state.wrongNotes.filter(n => !n.resolved);
+      const retryBtn = document.getElementById('btn-start-retry');
+      retryBtn.disabled = unresolved.length === 0;
+      document.getElementById('retry-banner-title').textContent = unresolved.length > 0
+        ? `오답만 다시 풀기 (${unresolved.length}문제 대기 중)` : '오답만 다시 풀기 (미해결 오답 없음)';
+    }
+
+    function startRound(r) {
+      currentQuiz = { mode: 'round', round: r, questions: QUIZ_BANK.filter(q => q.round === r), index: 0, score: 0, answered: false };
+      showQuizRunner();
+    }
+    function startRetryWrong() {
+      const ids = state.wrongNotes.filter(n => !n.resolved).map(n => n.id);
+      const qs = QUIZ_BANK.filter(q => ids.includes(q.id));
+      if (!qs.length) return showToast('다시 풀 오답 문제가 없어요!');
+      currentQuiz = { mode: 'retry', round: null, questions: qs, index: 0, score: 0, answered: false };
+      showQuizRunner();
+    }
+    document.getElementById('btn-start-retry').addEventListener('click', startRetryWrong);
+    document.getElementById('btn-quiz-exit').addEventListener('click', renderQuizLobby);
+
+    function showQuizRunner() {
+      document.getElementById('quiz-lobby').style.display = 'none';
+      document.getElementById('quiz-result').style.display = 'none';
+      document.getElementById('quiz-runner').style.display = 'block';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuiz.questions[currentQuiz.index];
+      const total = currentQuiz.questions.length;
+      const num = currentQuiz.index + 1;
+      const pct = Math.round((num / total) * 100);
+      currentQuiz.answered = false;
+
+      document.getElementById('q-round-badge').textContent = currentQuiz.mode === 'retry' ? `오답 복습 (${q.round}회차)` : `${q.round}회차`;
+      const tb = document.getElementById('q-type-badge');
+      tb.textContent = typeLabel(q.type);
+      tb.className = 'q-badge' + (q.type === 'ox' ? ' type-ox' : q.type === 'sa' ? ' type-sa' : '');
+      document.getElementById('q-era-badge').textContent = q.era;
+      document.getElementById('q-score-live').textContent = `점수: ${currentQuiz.score}`;
+      document.getElementById('q-progress-text').textContent = `${num} / ${total}문제`;
+      document.getElementById('q-progress-pct').textContent = `${pct}%`;
+      document.getElementById('q-progress-fill').style.width = `${pct}%`;
+      document.getElementById('q-text').textContent = q.q;
+      document.getElementById('q-feedback').className = 'feedback-box';
+      document.getElementById('btn-q-next').style.display = 'none';
+
+      const area = document.getElementById('q-answer-area');
+      if (q.type === 'mc') {
+        area.innerHTML = `<div class="options-list">${q.options.map((opt, idx) =>
+          `<button class="opt-btn" data-opt="${idx}" type="button"><span class="opt-num">${idx + 1}</span><span>${escapeHtml(opt)}</span></button>`
+        ).join('')}</div>`;
+        area.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => handleMC(q, Number(b.dataset.opt))));
+      } else if (q.type === 'ox') {
+        area.innerHTML = `<div class="ox-grid">
+          <button class="ox-btn" data-ox="O" type="button">O<span>맞아요</span></button>
+          <button class="ox-btn" data-ox="X" type="button">X<span>아니에요</span></button>
+        </div>`;
+        area.querySelectorAll('.ox-btn').forEach(b => b.addEventListener('click', () => handleOX(q, b.dataset.ox)));
+      } else {
+        area.innerHTML = `<div class="sa-wrap">
+          <div class="sa-input-row">
+            <input id="sa-input" class="sa-input" type="text" placeholder="정답을 입력하세요" autocomplete="off" />
+            <button class="btn btn-primary" id="btn-sa-submit" type="button">정답 확인</button>
+          </div>
+          <div><button class="btn btn-warning" id="btn-sa-hint" type="button" style="min-height:38px; padding:6px 14px; font-size:0.84rem;">힌트 보기</button></div>
+          <div class="hint-box" id="sa-hint-box">💡 ${escapeHtml(q.hint)}</div>
+        </div>`;
+        const inp = document.getElementById('sa-input');
+        document.getElementById('btn-sa-hint').addEventListener('click', () => document.getElementById('sa-hint-box').classList.add('show'));
+        document.getElementById('btn-sa-submit').addEventListener('click', () => handleSA(q, inp.value));
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !currentQuiz.answered) handleSA(q, inp.value); });
+        setTimeout(() => inp.focus(), 60);
+      }
+    }
+
+    function recordWrongAnswer(q, userAnswerStr, correctAnswerStr, chosenIdx = null) {
+      const idx = state.wrongNotes.findIndex(n => n.id === q.id);
+      const entry = {
+        id: q.id, round: q.round, type: q.type, era: q.era,
+        question: q.q, userAnswer: userAnswerStr, correctAnswer: correctAnswerStr,
+        explanation: q.exp, wrongExps: q.wrongExps || null, chosenIdx,
+        timestamp: formatTimestamp(), resolved: false
+      };
+      if (idx >= 0) state.wrongNotes[idx] = entry;
+      else state.wrongNotes.unshift(entry);
+      saveState();
+    }
+
+    function showFeedback(isCorrect, correctLabel, exp, qObj = null, chosenIdx = null) {
+      currentQuiz.answered = true;
+      const fb = document.getElementById('q-feedback');
+      fb.className = `feedback-box show ${isCorrect ? 'ok' : 'no'}`;
+      document.getElementById('q-fb-title').textContent = isCorrect ? '정답이에요! 아주 잘했어요!' : `아쉬워요! 정답은 ‘${correctLabel}’이에요.`;
+      const wrongHtml = (qObj && qObj.type === 'mc') ? buildWrongExpsHtml(qObj, isCorrect ? null : chosenIdx) : '';
+      document.getElementById('q-fb-body').innerHTML = `<div>${escapeHtml(exp)}</div>${wrongHtml}`;
+      if (isCorrect) {
+        currentQuiz.score++;
+        document.getElementById('q-score-live').textContent = `점수: ${currentQuiz.score}`;
+        fireConfetti(26);
+      }
+      const nextBtn = document.getElementById('btn-q-next');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = currentQuiz.index < currentQuiz.questions.length - 1 ? '다음 문제 →' : '결과 보기';
+    }
+
+    function handleMC(q, chosenIdx) {
+      if (currentQuiz.answered) return;
+      const btns = document.querySelectorAll('#q-answer-area .opt-btn');
+      btns.forEach(b => (b.disabled = true));
+      btns[q.answer].classList.add('correct');
+      const ok = chosenIdx === q.answer;
+      if (!ok) { btns[chosenIdx].classList.add('wrong'); recordWrongAnswer(q, q.options[chosenIdx], q.options[q.answer], chosenIdx); }
+      showFeedback(ok, q.options[q.answer], q.exp, q, chosenIdx);
+    }
+
+    function handleOX(q, chosen) {
+      if (currentQuiz.answered) return;
+      document.querySelectorAll('#q-answer-area .ox-btn').forEach(b => {
+        b.disabled = true; if (b.dataset.ox === q.answer) b.classList.add('correct');
+      });
+      const ok = chosen === q.answer;
+      if (!ok) {
+        const bad = document.querySelector(`#q-answer-area .ox-btn[data-ox="${chosen}"]`);
+        if (bad) bad.classList.add('wrong');
+        recordWrongAnswer(q, chosen, q.answer);
+      }
+      showFeedback(ok, q.answer, q.exp);
+    }
+
+    function handleSA(q, raw) {
+      if (currentQuiz.answered) return;
+      const trimmed = raw.trim();
+      if (!trimmed) return showToast('정답을 입력해 주세요!');
+      const norm = normalizeAnswer(trimmed);
+      const ok = q.answers.some(a => normalizeAnswer(a) === norm);
+      document.getElementById('sa-input').disabled = true;
+      document.getElementById('btn-sa-submit').disabled = true;
+      document.getElementById('btn-sa-hint').disabled = true;
+      if (!ok) recordWrongAnswer(q, trimmed, q.display);
+      showFeedback(ok, q.display, q.exp);
+    }
+
+    document.getElementById('btn-q-next').addEventListener('click', () => {
+      if (currentQuiz.index < currentQuiz.questions.length - 1) { currentQuiz.index++; renderQuestion(); }
+      else finishQuiz();
+    });
+
+    function finishQuiz() {
+      const total = currentQuiz.questions.length, score = currentQuiz.score, pct = Math.round((score / total) * 100);
+      if (currentQuiz.mode === 'round') {
+        const prev = state.roundScores[currentQuiz.round];
+        state.roundScores[currentQuiz.round] = { last: score, best: prev ? Math.max(prev.best, score) : score, total, date: formatTodayDate() };
+        saveState();
+      }
+      document.getElementById('quiz-runner').style.display = 'none';
+      document.getElementById('quiz-result').style.display = 'block';
+      document.getElementById('res-round-label').textContent = currentQuiz.mode === 'retry' ? '오답 복습 완료' : `${currentQuiz.round}회차 완료`;
+      document.getElementById('res-score').textContent = `${score} / ${total} (${pct}점)`;
+      let emoji = '🎉', msg = '정말 멋져요! 2단원 핵심을 완벽하게 이해하고 있어요.';
+      if (pct < 50) { emoji = '🌱'; msg = '괜찮아요! 오답노트를 천천히 읽고 다시 도전하면 쑥쑥 늘어요.'; }
+      else if (pct < 80) { emoji = '👏'; msg = '좋아요! 헷갈린 문제만 오답노트에서 다시 확인해 봐요.'; }
+      else fireConfetti(70);
+      document.getElementById('res-emoji').textContent = emoji;
+      document.getElementById('res-msg').textContent = msg;
+    }
+    document.getElementById('btn-res-lobby').addEventListener('click', renderQuizLobby);
+    document.getElementById('btn-res-replay').addEventListener('click', () => currentQuiz.mode === 'round' ? startRound(currentQuiz.round) : startRetryWrong());
+    document.getElementById('btn-res-wrong').addEventListener('click', () => switchTab('wrong'));
+
+    /* =====================================================================
+       9. 탭 4: 오답노트 & .md 저장
+       ===================================================================== */
+    function buildMarkdownReport() {
+      const today = formatTodayDate(), notes = state.wrongNotes;
+      const lines = [
+        `# 초등 5학년 2학기 사회 2단원 오답노트 (달라지는 시대, 변화하는 생활 모습)`,
+        ``,
+        `- 기준 교과서: 아이스크림 미디어 『사회 5-2』 (2022 개정 교육과정)`,
+        `- 저장 날짜: ${today}`,
+        `- 총 기록 수: ${notes.length}문제 (미해결 ${notes.filter(n => !n.resolved).length}문제 / 해결 완료 ${notes.filter(n => n.resolved).length}문제)`,
+        ``
+      ];
+      if (!notes.length) { lines.push('아직 저장된 오답이 없습니다.'); return lines.join('\n'); }
+      notes.forEach((n, idx) => {
+        lines.push(`## ${idx + 1}. [${n.round}회차 · ${typeLabel(n.type)} · ${n.era}] (${n.resolved ? '해결 완료' : '미해결'})`);
+        lines.push(`- **기록 시각:** ${n.timestamp}`);
+        lines.push(`- **문제:** ${n.question}`);
+        lines.push(`- **내가 쓴 답:** ${n.userAnswer}`);
+        lines.push(`- **정답:** ${n.correctAnswer}`);
+        lines.push(`- **해설:** ${n.explanation}`);
+        const qRef = getQuestionById(n.id);
+        const wExps = n.wrongExps || (qRef ? qRef.wrongExps : null);
+        if (n.type === 'mc' && wExps) {
+          lines.push(`- **오답인 이유:**`);
+          Object.keys(wExps).sort((a, b) => Number(a) - Number(b)).forEach(k => {
+            const i = Number(k);
+            const label = qRef && qRef.options && qRef.options[i] ? `${i + 1}번(${qRef.options[i]})` : `${i + 1}번`;
+            const mark = (n.chosenIdx !== null && n.chosenIdx !== undefined && i === n.chosenIdx) ? ' [내가 고른 답]' : '';
+            lines.push(`  - ${label}: ${wExps[k]}${mark}`);
+          });
+        }
+        lines.push(``);
+      });
+      return lines.join('\n');
+    }
+
+    function renderWrongNotes() {
+      const wrap = document.getElementById('wrong-filters');
+      const filters = [
+        { key: 'all', label: `전체 (${state.wrongNotes.length})` },
+        { key: 'open', label: `미해결 (${state.wrongNotes.filter(n => !n.resolved).length})` },
+        { key: 'resolved', label: `해결 완료 (${state.wrongNotes.filter(n => n.resolved).length})` }
+      ];
+      wrap.innerHTML = filters.map(f => `<button class="chip ${wrongFilter === f.key ? 'active' : ''}" data-wf="${f.key}" type="button">${f.label}</button>`).join('');
+      wrap.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { wrongFilter = c.dataset.wf; renderWrongNotes(); }));
+
+      const pre = document.getElementById('md-preview');
+      if (pre.classList.contains('show')) pre.textContent = buildMarkdownReport();
+
+      const items = state.wrongNotes.filter(n => wrongFilter === 'open' ? !n.resolved : wrongFilter === 'resolved' ? n.resolved : true);
+      const list = document.getElementById('wrong-list');
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state"><div class="big-ico">📝</div><p><strong>표시할 오답 기록이 없어요.</strong><br />혼합 퀴즈에서 틀린 문제가 생기면 자동으로 모입니다.</p></div>`;
+        return;
+      }
+      list.innerHTML = items.map(n => {
+        const qRef = getQuestionById(n.id);
+        const chosenIdx = (n.chosenIdx !== null && n.chosenIdx !== undefined) ? n.chosenIdx : (qRef && qRef.options ? qRef.options.indexOf(n.userAnswer) : -1);
+        const wHtml = (n.type === 'mc' && qRef) ? buildWrongExpsHtml(qRef, chosenIdx >= 0 ? chosenIdx : null) : '';
+        return `
+          <article class="note-card ${n.resolved ? 'resolved' : ''}">
+            <div class="note-header">
+              <div class="quiz-meta-badges">
+                <span class="q-badge round">${n.round}회차</span>
+                <span class="q-badge ${n.type === 'ox' ? 'type-ox' : n.type === 'sa' ? 'type-sa' : ''}">${typeLabel(n.type)}</span>
+                <span class="era-tag">${escapeHtml(n.era)}</span>
+                ${n.resolved ? '<span class="year-badge" style="background:var(--success-soft); color:var(--success);">해결 완료</span>' : ''}
+              </div>
+              <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(n.timestamp)}</span>
+            </div>
+            <p class="note-q">${escapeHtml(n.question)}</p>
+            <div class="note-answers">
+              <div class="ans-pill mine"><strong>내가 쓴 답:</strong> ${escapeHtml(n.userAnswer)}</div>
+              <div class="ans-pill right"><strong>정답:</strong> ${escapeHtml(n.correctAnswer)}</div>
+            </div>
+            <div class="note-exp"><div>💡 ${escapeHtml(n.explanation)}</div>${wHtml}</div>
+            <div class="note-footer">
+              <span></span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn ${n.resolved ? 'btn-soft' : 'btn-success'}" data-toggle-resolve="${n.id}" type="button" style="min-height:36px; padding:6px 12px; font-size:0.82rem;">${n.resolved ? '미해결로 돌리기' : '해결 완료'}</button>
+                <button class="btn btn-danger-outline" data-delete-note="${n.id}" type="button" style="min-height:36px; padding:6px 12px; font-size:0.82rem;">삭제</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      list.querySelectorAll('[data-toggle-resolve]').forEach(b => b.addEventListener('click', () => {
+        const it = state.wrongNotes.find(x => x.id === b.dataset.toggleResolve);
+        if (!it) return; it.resolved = !it.resolved; saveState(); renderWrongNotes(); showToast(it.resolved ? '해결 완료로 표시했어요!' : '미해결로 되돌렸어요.');
+      }));
+      list.querySelectorAll('[data-delete-note]').forEach(b => b.addEventListener('click', () => {
+        state.wrongNotes = state.wrongNotes.filter(x => x.id !== b.dataset.deleteNote);
+        saveState(); renderWrongNotes(); showToast('오답 기록을 삭제했어요.');
+      }));
+    }
+
+    document.getElementById('btn-export-md').addEventListener('click', () => {
+      if (!state.wrongNotes.length) return showToast('저장할 오답이 아직 없어요!');
+      const filename = `초5_2학기_사회2단원_달라지는시대_오답노트_${formatTodayDate()}.md`;
+      const blob = new Blob([buildMarkdownReport()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`${filename} 저장을 시작했어요!`);
+    });
+    document.getElementById('btn-copy-md').addEventListener('click', async () => {
+      const md = buildMarkdownReport();
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(md); return showToast('마크다운 오답노트를 복사했어요!'); } } catch (e) {}
+      const ta = document.createElement('textarea'); ta.value = md; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('마크다운 오답노트를 복사했어요!'); } catch (e) { showToast('복사에 실패했어요. 미리보기에서 복사해 주세요.'); }
+      document.body.removeChild(ta);
+    });
+    document.getElementById('btn-preview-md').addEventListener('click', () => {
+      const pre = document.getElementById('md-preview');
+      const show = !pre.classList.contains('show'); pre.classList.toggle('show', show);
+      if (show) pre.textContent = buildMarkdownReport();
+    });
+    document.getElementById('btn-clear-wrong').addEventListener('click', () => {
+      if (!state.wrongNotes.length) return showToast('삭제할 오답이 없어요.');
+      openConfirm('오답노트를 모두 비울까요?', '저장된 모든 오답 기록이 삭제되며 되돌릴 수 없어요.', () => {
+        state.wrongNotes = []; saveState(); renderWrongNotes(); showToast('오답노트를 초기화했어요.');
+      });
+    });
+
+    /* =====================================================================
+       10. 탭 5: 영상 보드
+       ===================================================================== */
+    function extractYoutubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+    function getAllBoardVideos() { return [...BOARD_VIDEOS, ...(state.customVideos || [])]; }
+    function renderVbStage(autoPlay) {
+      const all = getAllBoardVideos();
+      const v = all.find(x => x.id === vbActiveId) || all[0];
+      if (!v) return;
+      vbActiveId = v.id;
+      document.getElementById('vb-stage-channel').textContent = v.channel;
+      document.getElementById('vb-stage-len').textContent = v.length || '사용자 추가';
+      document.getElementById('vb-stage-title').textContent = v.title;
+      document.getElementById('vb-stage-summary').textContent = v.summary || '';
+      document.getElementById('vb-stage-ext').href = v.watchUrl;
+
+      const host = document.getElementById('vb-player-host');
+      if (autoPlay || vbPlayerLoaded) {
+        vbPlayerLoaded = true; host.innerHTML = '';
+        const iframe = document.createElement('iframe');
+        iframe.src = v.embedUrl; iframe.title = v.title;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        host.appendChild(iframe);
+      } else {
+        host.innerHTML = `<div class="vb-placeholder" id="vb-placeholder-play" role="button" tabindex="0">
+          <div class="vb-play-circle">▶</div>
+          <div style="font-weight:800; font-size:1.05rem;">눌러서 영상 바로 보기</div>
+          <div style="font-size:0.84rem; opacity:0.88;">${escapeHtml(v.channel)} · ${escapeHtml(v.length || '')}</div>
+        </div>`;
+        const ph = document.getElementById('vb-placeholder-play');
+        if (ph) {
+          ph.addEventListener('click', () => renderVbStage(true));
+          ph.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renderVbStage(true); } });
+        }
+      }
+    }
+    function renderVideoBoard() {
+      const all = getAllBoardVideos();
+      const fw = document.getElementById('vb-filters');
+      fw.innerHTML = VB_FILTERS.map(f => {
+        const cnt = f.key === 'all' ? all.length : all.filter(v => v.category === f.key).length;
+        return `<button class="chip ${vbFilter === f.key ? 'active' : ''}" data-vbf="${f.key}" type="button">${f.label} (${cnt})</button>`;
+      }).join('');
+      fw.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { vbFilter = b.dataset.vbf; renderVideoBoard(); }));
+
+      const items = all.filter(v => vbFilter === 'all' ? true : v.category === vbFilter);
+      const grid = document.getElementById('vb-grid');
+      grid.innerHTML = items.map(v => {
+        const playing = v.id === vbActiveId;
+        const tags = (v.tags || []).map(t => `<span class="vb-tag-badge ${v.isCustom ? 'user' : (v.warnTag && t.includes('범위 외') ? 'warn' : '')}">${escapeHtml(t)}</span>`).join('');
+        return `
+          <article class="vb-card ${playing ? 'playing' : ''}">
+            <div>
+              <div class="vb-card-meta">
+                <span class="era-tag">${escapeHtml(v.channel)}</span>
+                ${v.length ? `<span class="vb-len-badge">${escapeHtml(v.length)}</span>` : ''}
+                ${tags}
+              </div>
+              <h4 class="vb-card-title">${escapeHtml(v.title)}</h4>
+              <p class="vb-card-desc">${escapeHtml(v.summary || '')}</p>
+            </div>
+            <div class="vb-card-actions">
+              <button class="btn ${playing && vbPlayerLoaded ? 'btn-accent' : 'btn-primary'}" data-play-vid="${escapeHtml(v.id)}" type="button">${playing && vbPlayerLoaded ? '재생 중' : '바로 보기'}</button>
+              <a class="btn btn-soft" href="${escapeHtml(v.watchUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">유튜브 ↗</a>
+              ${v.isCustom ? `<button class="btn btn-danger-outline" data-del-vid="${escapeHtml(v.id)}" type="button" style="margin-left:auto;">삭제</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+      grid.querySelectorAll('[data-play-vid]').forEach(b => b.addEventListener('click', () => {
+        vbActiveId = b.dataset.playVid; renderVbStage(true); renderVideoBoard();
+        document.getElementById('vb-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      grid.querySelectorAll('[data-del-vid]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.delVid;
+        state.customVideos = (state.customVideos || []).filter(x => x.id !== id);
+        saveState(); if (vbActiveId === id) { vbActiveId = 'bv1'; vbPlayerLoaded = false; }
+        renderVideoBoard(); showToast('추가한 영상을 삭제했어요.');
+      }));
+      renderVbStage(false);
+    }
+
+    const addVidModal = document.getElementById('add-video-modal');
+    document.getElementById('btn-open-add-video').addEventListener('click', () => {
+      ['av-url', 'av-title', 'av-channel', 'av-length', 'av-summary'].forEach(id => document.getElementById(id).value = '');
+      addVidModal.classList.add('show'); setTimeout(() => document.getElementById('av-url').focus(), 50);
+    });
+    document.getElementById('av-cancel').addEventListener('click', () => addVidModal.classList.remove('show'));
+    addVidModal.addEventListener('click', (e) => { if (e.target.id === 'add-video-modal') addVidModal.classList.remove('show'); });
+    document.getElementById('av-save').addEventListener('click', () => {
+      const vid = extractYoutubeId(document.getElementById('av-url').value.trim());
+      const title = document.getElementById('av-title').value.trim();
+      if (!vid) return showToast('올바른 유튜브 주소를 입력해 주세요!');
+      if (!title) return showToast('영상 제목을 입력해 주세요!');
+      const item = {
+        id: 'cv_' + Date.now(),
+        channel: document.getElementById('av-channel').value.trim() || '내 추천 영상',
+        title,
+        length: document.getElementById('av-length').value.trim(),
+        category: 'quiz', tags: ['내 추가'],
+        watchUrl: `https://www.youtube.com/watch?v=${vid}`,
+        embedUrl: `https://www.youtube.com/embed/${vid}`,
+        summary: document.getElementById('av-summary').value.trim() || '직접 추가한 복습 영상이에요.',
+        isCustom: true
+      };
+      state.customVideos = [...(state.customVideos || []), item];
+      saveState(); addVidModal.classList.remove('show');
+      vbFilter = 'all'; vbActiveId = item.id; renderVideoBoard();
+      showToast('영상 보드에 새 링크를 추가했어요!');
+    });
+
+    /* 초기화 */
+    updateHeaderStats();
+    renderSummaryFilters();
+    renderTimeline();
+    renderVocab();
+    renderQuizLobby();
+    renderWrongNotes();
+    renderVideoBoard();
+  </script>
+</body>
+</html>
