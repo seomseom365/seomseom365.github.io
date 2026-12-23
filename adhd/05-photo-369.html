@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!--
+작성: @고요하게여수
+단계: 베타2
+인풋: 7080 레트로 시리즈 5탄 기획안(3·6·9분 랜덤 정리 게임) + 베타2 개편안(불투명 바텀시트·기본 36개·내 키워드·타이머 화면 키워드 상향·토스트 마감) + 스토어 안전 규칙
+핵심: 3/6/9분 모드, 기본 36개 + 내 키워드(최대 20개) 덱, 타이머 숫자 바로 아래 오늘의 키워드, 백그라운드 복귀 안전 타이머, 아까울 때? 보관 루트·5초 타이머, 커피타임·스탬프·4:5 PNG 카드
+-->
+<title>3! 6! 9! 사진을 지워라</title>
+<style>
+  /*
+    7080 레트로 시리즈 5탄 — 1~4탄과 같은 한마음사생대회 포스터 톤.
+    aged paper(#F4ECD8) + ink(#1E2B3A) + 3색 판화(vermilion·teal·mustard),
+    sunburst 머리말, 고무도장, 점선 카드, 4:5 결과 카드.
+  */
+  :root{
+    --bg:#E4D6B4;
+    --paper:#F4ECD8;
+    --paper-2:#EFE4C8;
+    --card:#FBF5E4;
+    --card-2:#F1E7CF;
+    --ink:#1E2B3A;
+    --muted:#4E5967;
+    --line:rgba(30,43,58,.32);
+    --verm:#D94B2B;
+    --verm-deep:#C23E1F;
+    --teal:#1B7A6E;
+    --teal-ink:#125E56;
+    --gold:#E2A42B;
+    --gold-deep:#8A5A00;
+    --cream:#FFF8E8;
+    --grain:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyMDAnIGhlaWdodD0nMjAwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44OCcgbnVtT2N0YXZlcz0nMicgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHR5cGU9J21hdHJpeCcgdmFsdWVzPScwIDAgMCAwIDAuMTUgMCAwIDAgMCAwLjExIDAgMCAwIDAgMC4wNiAwIDAgMCAwLjE3IDAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsdGVyPSd1cmwoI24pJy8+PC9zdmc+");
+    --font-display:'Do Hyeon', 'Pretendard', sans-serif;
+    --font-heavy:'Black Han Sans', 'Do Hyeon', sans-serif;
+    --font-serif:'Hahmlet', 'Nanum Myeongjo', 'Noto Serif KR', serif;
+    --font-body:'Pretendard', sans-serif;
+    --font-mono:'JetBrains Mono', 'DSEG7 Classic', monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1E1912;
+      --paper:#E6DABC;
+      --paper-2:#DFD2B1;
+      --card:#EFE5CC;
+      --card-2:#E6DABF;
+      --muted:#47515E;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; overflow-x:hidden; overflow-x:clip;}
+  html{background:var(--bg);}
+  body{
+    min-height:100vh;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 16% 6%, rgba(226,164,43,.22), transparent 42%),
+      radial-gradient(circle at 88% 94%, rgba(27,122,110,.16), transparent 46%);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    padding:8px 8px 0;
+    -webkit-text-size-adjust:100%;
+  }
+  [hidden]{display:none !important;}
+  button{font:inherit; color:inherit;}
+  button:focus-visible, input:focus-visible{outline:3px solid var(--teal-ink); outline-offset:2px;}
+
+  /* ===== Poster sheet ===== */
+  .poster{
+    position:relative;
+    max-width:1080px;
+    margin:4px auto 0;
+    background-color:var(--paper);
+    background-image:var(--grain), radial-gradient(ellipse at 50% 8%, rgba(255,252,240,.7), rgba(255,252,240,0) 60%);
+    border:3px solid var(--ink);
+    box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--ink), 0 18px 36px rgba(30,43,58,.24);
+    padding:14px 12px 0;
+  }
+  .poster::before{
+    content:""; position:absolute; inset:7px; border:1px solid rgba(30,43,58,.72); pointer-events:none;
+  }
+
+  /* ===== Header ===== */
+  .poster-head{position:relative; text-align:center; padding:2px 0 0;}
+  .tri-band{
+    height:9px; margin:6px 2px 12px; border:1.5px solid var(--ink);
+    background:linear-gradient(90deg, var(--verm) 0 33.33%, var(--gold) 33.33% 66.66%, var(--teal) 66.66% 100%);
+  }
+  .masthead{position:relative; overflow:hidden; padding:2px 2px 6px;}
+  .sunburst{
+    position:absolute; left:50%; top:46%; width:min(110vw, 620px); aspect-ratio:1/1;
+    transform:translate(-50%,-50%); pointer-events:none;
+    background:repeating-conic-gradient(from 0deg, rgba(226,164,43,.30) 0deg 6deg, rgba(226,164,43,0) 6deg 12deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0 24%, transparent 58%);
+    mask-image:radial-gradient(circle, #000 0 24%, transparent 58%);
+  }
+  .kicker{
+    position:relative; z-index:1; margin:0 0 3px;
+    font-family:var(--font-display); font-size:clamp(12px, 3.1vw, 15px);
+    letter-spacing:.12em; color:var(--ink); opacity:.86; word-break:keep-all;
+  }
+  .title-row{
+    position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+    gap:clamp(8px, 2.4vw, 16px);
+  }
+  .title{
+    margin:0; white-space:nowrap;
+    font-family:var(--font-heavy); font-weight:400;
+    font-size:clamp(38px, 11.6vw, 82px); line-height:1.02; letter-spacing:-.012em;
+    color:var(--ink); text-shadow:2px 2px 0 rgba(226,164,43,.62);
+  }
+  .title .t-verm{color:var(--verm-deep);}
+  .seal{
+    flex:0 0 auto; width:clamp(52px, 14.5vw, 92px); height:clamp(52px, 14.5vw, 92px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    border:2.5px double var(--verm); border-radius:50%;
+    color:var(--verm); transform:rotate(-9deg);
+    font-family:var(--font-display); line-height:1; pointer-events:none; opacity:.92;
+    box-shadow:inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--verm);
+  }
+  .seal span{font-size:clamp(13px, 3.9vw, 24px); letter-spacing:.02em; white-space:nowrap;}
+  .seal small{font-family:var(--font-body); font-weight:800; font-size:clamp(8px, 2vw, 11px); letter-spacing:.04em;}
+  .tagline{
+    position:relative; z-index:1; display:inline-block; margin:6px auto 0; padding:0 5px;
+    font-family:var(--font-display); font-size:clamp(20px, 5.8vw, 30px); line-height:1.4; letter-spacing:.03em;
+    color:var(--ink); word-break:keep-all;
+    background:linear-gradient(transparent 62%, rgba(226,164,43,.58) 62%, rgba(226,164,43,.58) 94%, transparent 94%);
+  }
+  .dateline{
+    margin:4px 0 12px; font-family:var(--font-serif); font-weight:700;
+    font-size:clamp(11px, 3.4vw, 13.5px); letter-spacing:.03em; color:var(--ink); opacity:.82; word-break:keep-all;
+  }
+  .dateline b{font-family:var(--font-mono); font-weight:700; font-size:.96em;}
+
+  /* ===== Tabs ===== */
+  .tabs{
+    position:sticky; top:0; z-index:60;
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px;
+    padding:5px; margin:0 -2px;
+    background-color:var(--paper); background-image:var(--grain);
+    border:2px solid var(--ink); border-radius:5px;
+    box-shadow:3px 3px 0 rgba(30,43,58,.86);
+  }
+  .tab{
+    position:relative; min-width:0; min-height:58px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    padding:6px 6px 7px; border:2px solid transparent; border-radius:4px;
+    background:transparent; color:var(--ink); cursor:pointer;
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(13.5px, 4.3vw, 18px); line-height:1.15; letter-spacing:.02em;
+    transition:background .12s ease, color .12s ease, transform .06s ease;
+  }
+  .tab-main{display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; max-width:100%;}
+  .tab-sub{
+    display:block; max-width:100%; font-family:var(--font-body); font-weight:800;
+    font-size:10.5px; letter-spacing:-.01em; color:var(--muted); line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tab[aria-selected="true"]{
+    background:var(--verm-deep); color:#FFF9EC; border-color:var(--ink);
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .tab[aria-selected="true"] .tab-sub{color:#FFE6BA;}
+  .tab[aria-selected="false"]:active{background:rgba(30,43,58,.08);}
+
+  /* ===== Flow layout ===== */
+  .pane{display:block; margin-top:12px; min-width:0;}
+  .pane[hidden]{display:none !important;}
+  .flow{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0;}
+  .flow[hidden]{display:none !important;}
+  .flow-center{max-width:660px; margin:0 auto; width:100%;}
+
+  /* ===== Panels ===== */
+  .panel{
+    position:relative; min-width:0;
+    background-color:var(--card);
+    background-image:var(--grain);
+    border:2px solid var(--ink);
+    border-radius:6px;
+    box-shadow:4px 4px 0 rgba(30,43,58,.86);
+    padding:12px 11px 13px;
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; flex-wrap:wrap;}
+  .panel-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:19px; letter-spacing:.02em; color:var(--ink); line-height:1.2;}
+  .panel-count{
+    display:inline-block; padding:2px 9px; border:1.5px solid var(--ink); border-radius:999px;
+    background:var(--paper-2); font-weight:800; font-size:11.5px; color:var(--ink); white-space:nowrap;
+  }
+  .panel-count b{font-family:var(--font-mono); font-weight:700; font-size:12.5px;}
+  .panel-sub{margin:-2px 0 10px; font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.5; word-break:keep-all;}
+
+  /* ===== Buttons & chips ===== */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:48px; padding:10px 14px;
+    border:2px solid var(--ink); border-radius:5px;
+    font-family:var(--font-display); font-weight:400; font-size:18px; line-height:1.15; letter-spacing:.015em;
+    color:var(--ink); background:var(--card); cursor:pointer; text-align:center; word-break:keep-all;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .06s ease, box-shadow .06s ease, filter .15s ease;
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; box-shadow:2px 2px 0 rgba(30,43,58,.4); transform:none;}
+  .btn-verm{background:var(--verm-deep); color:#FFF9EC;}
+  .btn-gold{background:var(--gold); color:var(--ink);}
+  .btn-teal{background:var(--teal); color:#FFF9EC;}
+  .ghost-btn{
+    min-height:44px; padding:6px 12px; border:1.5px solid rgba(30,43,58,.6); border-radius:5px;
+    background:transparent; color:var(--ink); font-family:var(--font-body); font-weight:800;
+    font-size:12.5px; letter-spacing:-.01em; cursor:pointer; white-space:nowrap;
+  }
+  .ghost-btn:active{transform:translateY(1px); background:rgba(30,43,58,.08);}
+
+  /* ===== Mode cards ===== */
+  .mode-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px;}
+  .mode-card{
+    min-width:0; min-height:96px; padding:8px 3px 9px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink);
+    box-shadow:3px 3px 0 rgba(30,43,58,.8); cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease, background .12s ease;
+  }
+  .mode-card:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+  .mode-card[aria-pressed="true"]{background:var(--verm-deep); color:#FFF9EC; box-shadow:3px 3px 0 var(--ink);}
+  .mode-card[aria-pressed="true"] .mc-sub{color:#FFE6BA;}
+  .mode-card[aria-pressed="true"] .mc-kw{color:#FFF1D6; border-color:rgba(255,241,214,.6);}
+  .mc-time{font-family:var(--font-heavy); font-weight:400; font-size:clamp(22px, 6.6vw, 32px); line-height:1.05; white-space:nowrap;}
+  .mc-sub{font-family:var(--font-display); font-size:clamp(11px, 3.3vw, 14px); line-height:1.2; color:var(--ink); word-break:keep-all; text-align:center; white-space:nowrap;}
+  .mc-kw{
+    margin-top:2px; display:inline-block; padding:1px 6px; border:1.5px solid rgba(30,43,58,.45); border-radius:999px;
+    font-family:var(--font-body); font-weight:800; font-size:clamp(9px, 2.8vw, 11px); line-height:1.3;
+    color:var(--muted); white-space:nowrap;
+  }
+
+  /* ===== Keyword cards ===== */
+  .kw-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:9px;}
+  .kw-card{
+    position:relative; min-width:0; display:flex; flex-direction:column; gap:4px;
+    padding:9px 10px 10px; border:2px solid var(--ink); border-radius:6px;
+    background-color:var(--card); background-image:var(--grain);
+    box-shadow:4px 4px 0 rgba(30,43,58,.86);
+    animation:cardFresh .34s cubic-bezier(.2,1.35,.4,1) both;
+  }
+  @keyframes cardFresh{0%{transform:translateY(-8px) rotate(-.8deg) scale(.97); opacity:.35;} 100%{transform:translateY(0) rotate(0) scale(1); opacity:1;}}
+  .kw-top{display:flex; align-items:center; gap:6px; min-width:0;}
+  .kw-tag{
+    display:inline-flex; align-items:center; min-height:26px; padding:1px 9px;
+    border:2px solid var(--ink); border-radius:3px; white-space:nowrap;
+    font-family:var(--font-display); font-size:12.5px; line-height:1.1; letter-spacing:.03em;
+  }
+  .kw-tag.tag-gal{background:rgba(226,164,43,.5); color:var(--ink);}
+  .kw-tag.tag-file{background:rgba(27,122,110,.2); color:var(--teal-ink); border-color:var(--teal-ink);}
+  .kw-tag.tag-filter{background:rgba(217,75,43,.14); color:var(--verm-deep); border-color:var(--verm-deep);}
+  .kw-tag.tag-mine{background:rgba(27,122,110,.34); color:var(--ink); border-color:var(--teal-ink);}
+  .kw-pass{
+    margin-left:auto; min-height:44px; padding:4px 9px;
+    border:1.5px dashed rgba(30,43,58,.6); border-radius:4px;
+    background:transparent; color:var(--ink); cursor:pointer;
+    font-family:var(--font-body); font-weight:800; font-size:11.5px; line-height:1.15; white-space:nowrap;
+  }
+  .kw-pass:active{background:rgba(30,43,58,.08);}
+  .kw-text{
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(20px, 5.6vw, 27px); line-height:1.24; letter-spacing:.01em;
+    color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .empty-board{
+    padding:20px 12px; border:2px dashed rgba(30,43,58,.5); border-radius:6px;
+    background:var(--paper-2); text-align:center; color:var(--muted);
+  }
+  .empty-board b{display:block; margin-bottom:4px; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink);}
+  .empty-board span{font-weight:700; font-size:12.5px; word-break:keep-all; line-height:1.5;}
+  .draw-btn{width:100%; min-height:54px; margin-top:10px; font-size:19px;}
+  .start-btn{
+    width:100%; min-height:64px; margin-top:8px;
+    font-size:clamp(21px, 6vw, 26px);
+    background:var(--verm-deep); color:#FFF9EC; box-shadow:4px 4px 0 var(--ink);
+  }
+  .start-btn.ready{animation:giantPulse 1.1s ease-in-out 2;}
+  .start-btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink); animation:none;}
+  @keyframes giantPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.025);}}
+  .setup-hint{margin:8px 0 0; text-align:center; font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.5; word-break:keep-all;}
+  .setup-hint b{color:var(--ink);}
+
+  /* ===== 내 키워드 관리 ===== */
+  .mykw{margin-top:11px; border:2px solid var(--ink); border-radius:6px; background:var(--paper-2); overflow:hidden;}
+  .mykw-sum{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    min-height:46px; padding:8px 10px; cursor:pointer; list-style:none;
+    font-family:var(--font-display); font-weight:400; font-size:15px; letter-spacing:.02em; color:var(--ink);
+  }
+  .mykw-sum::-webkit-details-marker{display:none;}
+  .mykw-sum:focus-visible{outline:3px solid var(--teal-ink); outline-offset:2px;}
+  .mykw-arrow{display:inline-block; margin-right:4px; transition:transform .12s ease;}
+  .mykw[open] .mykw-arrow{transform:rotate(90deg);}
+  .mykw-count{
+    display:inline-block; padding:2px 9px; border:1.5px solid var(--ink); border-radius:999px;
+    background:var(--card); font-family:var(--font-mono); font-weight:700; font-size:11.5px; color:var(--ink); white-space:nowrap;
+  }
+  .mykw-body{padding:9px 10px 11px; border-top:1.5px dashed rgba(30,43,58,.45); background:var(--card);}
+  .mykw-desc{margin:0 0 8px; font-weight:700; font-size:12px; line-height:1.5; color:var(--muted); word-break:keep-all;}
+  .mykw-form{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px;}
+  .mykw-form input{
+    display:block; width:100%; min-width:0; min-height:48px; padding:8px 10px;
+    border:2px solid var(--ink); border-radius:5px; background:#FFFBF0; color:var(--ink);
+    font-family:var(--font-body); font-weight:700; font-size:16px; line-height:1.4;
+    box-shadow:inset 2px 2px 0 rgba(30,43,58,.08);
+  }
+  .mykw-form input::placeholder{color:#7A808A; font-weight:600;}
+  .mykw-add{min-height:48px; padding:8px 14px; font-size:17px; box-shadow:3px 3px 0 var(--ink); background:var(--gold); color:var(--ink);}
+  .mykw-msg{margin:7px 0 0; padding:7px 9px; border-radius:4px; font-weight:800; font-size:12px; line-height:1.45; word-break:keep-all;}
+  .mykw-msg.err{border:2px solid var(--verm-deep); background:rgba(217,75,43,.08); color:var(--verm-deep);}
+  .mykw-msg.ok{border:1.5px solid var(--teal-ink); background:rgba(27,122,110,.12); color:var(--teal-ink);}
+  .mykw-list{list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:6px;}
+  .mykw-item{
+    display:flex; align-items:center; gap:6px; min-width:0; padding:5px 6px 5px 10px;
+    border:1.5px solid rgba(30,43,58,.55); border-radius:5px; background:var(--paper-2);
+  }
+  .mykw-item.off .mykw-text{opacity:.5; text-decoration:line-through;}
+  .mykw-text{flex:1 1 auto; min-width:0; font-weight:800; font-size:14px; color:var(--ink); overflow-wrap:anywhere; line-height:1.35;}
+  .mykw-toggle{
+    flex:0 0 auto; min-width:56px; min-height:44px; padding:4px 8px; border:2px solid var(--ink); border-radius:5px;
+    font-family:var(--font-mono); font-weight:700; font-size:12px; cursor:pointer; background:var(--teal); color:#FFF9EC;
+  }
+  .mykw-toggle[aria-pressed="false"]{background:var(--paper); color:var(--muted); border-style:dashed;}
+  .mykw-del{
+    flex:0 0 auto; width:44px; height:44px; padding:0; border:2px solid var(--ink); border-radius:5px;
+    background:var(--card); color:var(--verm-deep); font-weight:800; font-size:18px; line-height:1; cursor:pointer;
+  }
+  .mykw-toggle:active, .mykw-del:active{transform:translateY(1px);}
+  .mykw-empty{margin:8px 0 0; text-align:center; font-weight:700; font-size:12px; color:var(--muted); line-height:1.45; word-break:keep-all;}
+
+  /* ===== Timer ===== */
+  .timer-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;}
+  .timer-mode{
+    display:inline-block; padding:2px 10px; border:2px solid var(--ink); border-radius:999px;
+    background:var(--gold); font-family:var(--font-display); font-weight:400; font-size:13px;
+    color:var(--ink); white-space:nowrap;
+  }
+  .timer-state{margin-left:auto; font-weight:800; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .clock-wrap{
+    border:2px solid var(--ink); border-radius:6px; background:var(--paper-2);
+    box-shadow:inset 2px 2px 0 rgba(30,43,58,.08); padding:8px 8px 11px; text-align:center;
+  }
+  .clock{
+    font-family:var(--font-mono); font-weight:700;
+    font-size:clamp(56px, 19vw, 98px); line-height:1; letter-spacing:.01em;
+    color:var(--ink); white-space:nowrap;
+  }
+  .clock.paused{opacity:.5;}
+  .clock.urgent{color:var(--verm-deep);}
+  .timer-bar{height:16px; margin-top:10px; border:2px solid var(--ink); border-radius:4px; background:var(--paper); overflow:hidden;}
+  .timer-bar i{
+    display:block; height:100%; width:100%;
+    background:repeating-linear-gradient(135deg, var(--verm) 0 9px, var(--gold) 9px 18px);
+    transition:width .25s linear;
+  }
+  .bg-notice{
+    margin:10px 0 0; padding:8px 10px; border:1.5px dashed rgba(30,43,58,.5); border-radius:5px;
+    background:rgba(255,248,232,.65); font-weight:700; font-size:12px; line-height:1.5;
+    color:var(--ink); word-break:keep-all;
+  }
+  .timer-ctrl-panel .bg-notice{margin-top:0;}
+  .ctrl-row{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:9px;}
+  .ctrl-row .btn{min-height:52px; padding:8px 6px; font-size:17px;}
+  .sound-btn{
+    width:100%; min-height:48px; margin-top:8px; padding:6px 12px;
+    border:2px solid var(--ink); border-radius:5px; background:var(--card); color:var(--ink);
+    font-family:var(--font-body); font-weight:800; font-size:13px; cursor:pointer;
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .sound-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--ink);}
+  .sound-btn[aria-pressed="false"]{background:var(--paper-2); color:var(--muted); box-shadow:none; border-style:dashed;}
+  .timer-kw-hint{margin:10px 0 0; font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.5; word-break:keep-all;}
+  .timer-kw-hint b{color:var(--ink);}
+
+  /* ===== Completion input ===== */
+  .done-summary{
+    margin:0 0 10px; padding:8px 10px; border:1.5px dashed rgba(30,43,58,.5); border-radius:5px;
+    background:var(--paper-2); font-weight:700; font-size:12px; line-height:1.5; color:var(--ink); word-break:keep-all;
+  }
+  .done-summary b{font-family:var(--font-display); font-weight:400; font-size:14px; color:var(--verm-deep);}
+  .fld{display:block; margin:0 0 10px; min-width:0;}
+  .fld-label{
+    display:flex; align-items:center; gap:5px; margin-bottom:5px;
+    font-family:var(--font-display); font-weight:400; font-size:14.5px; letter-spacing:.03em; color:var(--ink);
+  }
+  .fld-label .opt{font-family:var(--font-body); font-weight:700; font-size:11px; color:var(--muted); letter-spacing:0;}
+  .fld input[type="text"]{
+    display:block; width:100%; min-height:48px; padding:9px 11px;
+    border:2px solid var(--ink); border-radius:5px; background:#FFFBF0; color:var(--ink);
+    font-family:var(--font-body); font-weight:700; font-size:16px; line-height:1.4;
+    box-shadow:inset 2px 2px 0 rgba(30,43,58,.08);
+  }
+  .fld input::placeholder{color:#7A808A; font-weight:600;}
+  .fld-row{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px;}
+  .fld-row .fld{margin-bottom:10px;}
+  .trash-toggle{
+    display:flex; align-items:flex-start; gap:8px; margin:2px 0 10px; padding:9px 10px;
+    border:2px solid var(--ink); border-radius:5px; background:var(--paper-2); cursor:pointer; min-height:48px;
+  }
+  .trash-toggle input{width:22px; height:22px; margin:1px 0 0; flex:0 0 auto; accent-color:var(--verm-deep);}
+  .trash-toggle span{font-weight:800; font-size:12.5px; line-height:1.45; color:var(--ink); word-break:keep-all;}
+  .trash-toggle small{display:block; margin-top:2px; font-weight:700; font-size:11px; color:var(--muted); line-height:1.4; word-break:keep-all;}
+  .done-err{
+    margin:0 0 10px; padding:8px 10px; border:2px solid var(--verm-deep); border-radius:5px;
+    background:rgba(217,75,43,.08); color:var(--verm-deep); font-weight:800; font-size:13px; line-height:1.5;
+    word-break:keep-all;
+  }
+  .done-submit{width:100%; min-height:58px; margin-top:2px; font-size:21px; background:var(--verm-deep); color:#FFF9EC; box-shadow:4px 4px 0 var(--ink);}
+  .done-cancel-row{display:flex; justify-content:center; margin-top:9px;}
+
+  /* ===== Reward ===== */
+  .reward-stamp-wrap{text-align:center; padding:4px 0 2px;}
+  .reward-stamp{
+    display:inline-block; padding:4px 16px 6px; border:5px double var(--verm); border-radius:8px;
+    color:var(--verm); background:rgba(255,248,232,.62);
+    font-family:var(--font-heavy); font-weight:400; font-size:clamp(28px, 8.4vw, 42px); line-height:1.1;
+    transform:rotate(-3deg); letter-spacing:.02em;
+    animation:stampSlam .34s cubic-bezier(.2,1.4,.35,1) both;
+  }
+  @keyframes stampSlam{0%{transform:rotate(-16deg) scale(2); opacity:0;} 60%{transform:rotate(-2deg) scale(.94); opacity:1;} 100%{transform:rotate(-3deg) scale(1); opacity:1;}}
+  .reward-kicker{
+    margin:9px 0 0; text-align:center; font-family:var(--font-display); font-weight:400;
+    font-size:clamp(15px, 4.4vw, 19px); letter-spacing:.03em; color:var(--verm-deep); word-break:keep-all;
+  }
+  .reward-praise{
+    margin:9px 0 0; text-align:center; font-weight:800; font-size:clamp(15px, 4.3vw, 18px);
+    line-height:1.5; color:var(--ink); word-break:keep-all;
+  }
+  .reward-stats{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin-top:12px;
+    border:2px solid var(--ink); border-radius:5px; overflow:hidden; background:var(--paper-2);
+  }
+  .reward-stats > div{padding:7px 4px 8px; text-align:center; min-width:0;}
+  .reward-stats > div + div{border-left:2px solid var(--ink);}
+  .reward-stats span{display:block; font-size:11px; font-weight:800; color:var(--muted); line-height:1.25;}
+  .reward-stats b{display:block; margin-top:1px; font-family:var(--font-display); font-weight:400; font-size:clamp(17px, 5vw, 22px); line-height:1.25; color:var(--ink); white-space:nowrap;}
+  .reward-trash{margin:8px 0 0; text-align:center; font-weight:800; font-size:12px; line-height:1.45; color:var(--verm-deep); word-break:keep-all;}
+
+  .coffee-card{
+    margin-top:12px; padding:10px 10px 12px; border:2px solid var(--ink); border-radius:6px;
+    background-color:var(--paper-2); background-image:var(--grain);
+    box-shadow:3px 3px 0 rgba(30,43,58,.7);
+  }
+  .coffee-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .coffee-tag{
+    display:inline-block; padding:2px 9px; border:2px solid var(--ink); border-radius:3px;
+    background:var(--gold); font-family:var(--font-display); font-weight:400; font-size:13px; color:var(--ink); white-space:nowrap;
+  }
+  .coffee-sub{margin-left:auto; font-weight:800; font-size:11px; color:var(--muted); white-space:nowrap;}
+  .coffee-clock{
+    margin:6px 0 0; text-align:center; font-family:var(--font-mono); font-weight:700;
+    font-size:clamp(44px, 13vw, 62px); line-height:1; color:var(--ink); white-space:nowrap;
+  }
+  .coffee-bar{height:10px; margin-top:7px; border:2px solid var(--ink); border-radius:999px; background:var(--paper); overflow:hidden;}
+  .coffee-bar i{display:block; height:100%; width:100%; background:repeating-linear-gradient(135deg, var(--teal) 0 8px, var(--gold) 8px 16px); transition:width .25s linear;}
+  .coffee-msg{margin:8px 0 0; text-align:center; font-weight:800; font-size:12.5px; line-height:1.45; color:var(--ink); word-break:keep-all;}
+  .coffee-actions{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:9px;}
+  .coffee-actions .btn{min-height:48px; padding:8px 6px; font-size:17px;}
+  .reward-actions{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:12px;}
+  .reward-actions .btn{min-height:54px;}
+  .reward-actions .btn-verm{font-size:19px;}
+
+  /* ===== Stats & stamps ===== */
+  .stat-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px;}
+  .stat-cell{padding:7px 8px 8px; border:2px solid var(--ink); border-radius:5px; background:var(--paper-2); min-width:0;}
+  .stat-cell span{display:block; font-weight:800; font-size:11px; color:var(--muted); line-height:1.3; word-break:keep-all;}
+  .stat-cell b{display:block; margin-top:1px; font-family:var(--font-heavy); font-weight:400; font-size:clamp(20px, 5.6vw, 27px); line-height:1.15; color:var(--ink); overflow-wrap:anywhere;}
+  .stat-cell b small{font-family:var(--font-body); font-weight:800; font-size:11px; color:var(--muted); margin-left:2px;}
+  .stamp-box{margin-top:12px; padding:10px 9px 11px; border:2px solid var(--ink); border-radius:6px; background:var(--card);}
+  .stamp-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;}
+  .stamp-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:17px; letter-spacing:.02em; color:var(--ink);}
+  .stamp-board{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px;}
+  .stamp-cell{
+    aspect-ratio:1 / 1; display:flex; align-items:center; justify-content:center; min-width:0;
+    border:2px dashed rgba(30,43,58,.45); border-radius:6px; background:var(--paper-2);
+    font-family:var(--font-mono); font-weight:700; font-size:11px; color:rgba(30,43,58,.4);
+  }
+  .stamp-cell.on{
+    border:2.5px double var(--verm); background:rgba(217,75,43,.08); color:var(--verm-deep);
+    font-family:var(--font-display); font-weight:400; font-size:clamp(13px, 3.8vw, 17px);
+    transform:rotate(-3deg); box-shadow:inset 0 0 0 2px var(--card);
+  }
+  .stamp-msg{
+    margin:8px 0 0; padding:6px 8px; border:2px solid var(--ink); border-radius:4px;
+    background:var(--gold); font-weight:800; font-size:12.5px; line-height:1.4; text-align:center; color:var(--ink); word-break:keep-all;
+  }
+  .stamp-next-label{margin:10px 0 6px; font-family:var(--font-display); font-weight:400; font-size:14px; color:var(--teal-ink); letter-spacing:.02em;}
+  .stamp-next .stamp-board{opacity:.92;}
+
+  /* ===== Records ===== */
+  .record-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:8px;}
+  .rec-row{padding:8px 9px 9px; border:1.5px dashed rgba(30,43,58,.55); border-radius:5px; background:rgba(255,251,240,.6); min-width:0;}
+  .rec-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;}
+  .rec-mode{
+    display:inline-block; padding:1px 8px 2px; border:2px double var(--verm-deep); border-radius:3px;
+    color:var(--verm-deep); font-family:var(--font-display); font-weight:400; font-size:13px;
+    line-height:1.15; transform:rotate(-1.5deg); white-space:nowrap; background:rgba(217,75,43,.06);
+  }
+  .rec-date{font-family:var(--font-mono); font-weight:700; font-size:10.5px; color:var(--muted); white-space:nowrap;}
+  .rec-nums{margin-left:auto; font-family:var(--font-display); font-weight:400; font-size:15px; color:var(--ink); white-space:nowrap;}
+  .rec-kw{margin-top:3px; font-weight:700; font-size:12px; line-height:1.45; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;}
+  .rec-foot{margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .rec-tag{display:inline-block; font-weight:800; font-size:10.5px; color:var(--teal-ink); white-space:nowrap;}
+  .rec-tag.no{color:var(--muted);}
+  .reset-box{margin-top:12px; padding-top:10px; border-top:1.5px dashed rgba(30,43,58,.4);}
+  .reset-row{display:flex; justify-content:center;}
+  .reset-confirm{
+    padding:10px; border:2px solid var(--verm-deep); border-radius:6px; background:rgba(217,75,43,.07);
+    box-shadow:3px 3px 0 rgba(30,43,58,.6);
+  }
+  .reset-confirm p{margin:0 0 8px; font-weight:800; font-size:12.5px; line-height:1.5; color:var(--ink); word-break:keep-all;}
+  .reset-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .reset-actions .btn{min-height:46px; font-size:16px;}
+
+  /* ===== Footer ===== */
+  .poster-foot{
+    margin-top:16px; padding:16px 0 calc(20px + env(safe-area-inset-bottom));
+    text-align:center; font-family:var(--font-serif); font-weight:700; font-size:15px;
+    letter-spacing:.06em; color:var(--ink);
+  }
+
+  /* ===== Overlays & sheets ===== */
+  .overlay{
+    position:fixed; inset:0; z-index:125; background:rgba(20,24,28,.68);
+    display:flex; align-items:flex-end; justify-content:center; padding:0;
+  }
+  .sheet{
+    width:min(100%, 520px); max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background-color:#F6EFE0; background-image:var(--grain);
+    border:3px solid var(--ink); border-radius:12px 12px 0 0;
+    box-shadow:0 -5px 0 rgba(30,43,58,.8);
+    padding:13px 12px calc(14px + env(safe-area-inset-bottom));
+    animation:sheetUp .22s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  @keyframes sheetUp{0%{transform:translateY(24px);} 100%{transform:translateY(0);}}
+  .sheet-head{display:flex; align-items:center; gap:8px; margin-bottom:8px; min-width:0;}
+  .sheet-title{margin:0; font-family:var(--font-heavy); font-weight:400; font-size:clamp(21px, 6vw, 26px); line-height:1.2; color:var(--ink); word-break:keep-all;}
+  .x-btn{
+    margin-left:auto; flex:0 0 auto; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); border-radius:5px; background:var(--paper); color:var(--ink);
+    box-shadow:2px 2px 0 rgba(30,43,58,.8); cursor:pointer; padding:0; font-weight:800; font-size:16px;
+  }
+  .x-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 rgba(30,43,58,0);}
+  .route-card{
+    display:flex; gap:9px; padding:9px 10px 10px; margin-bottom:8px; min-width:0;
+    border:2px solid var(--ink); border-radius:6px; background-color:#FFFDF5; background-image:var(--grain);
+    box-shadow:3px 3px 0 rgba(30,43,58,.72);
+  }
+  .route-no{
+    flex:0 0 auto; width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); border-radius:50%; background:var(--verm-deep); color:#FFF9EC;
+    font-family:var(--font-heavy); font-weight:400; font-size:17px; line-height:1;
+  }
+  .route-card.route-2 .route-no{background:var(--teal);}
+  .route-card.route-3 .route-no{background:var(--gold); color:var(--ink);}
+  .route-body{min-width:0;}
+  .route-title{margin:0 0 2px; font-family:var(--font-display); font-weight:400; font-size:18px; line-height:1.2; color:var(--ink);}
+  .route-desc{margin:0; font-weight:700; font-size:12.5px; line-height:1.5; color:var(--ink); word-break:keep-all;}
+  .route-desc b{color:var(--verm-deep); font-weight:800;}
+  .sheet-actions{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:10px;}
+  .sheet-actions .btn{min-height:52px; font-size:18px;}
+
+  .dec-card{
+    width:min(calc(100% - 28px), 420px); margin:auto;
+    background-color:#F6EFE0; background-image:var(--grain);
+    border:3px solid var(--ink); border-radius:8px; box-shadow:6px 6px 0 var(--ink);
+    padding:13px 12px calc(14px + env(safe-area-inset-bottom)); text-align:center;
+    animation:cardPop .22s cubic-bezier(.2,1.45,.4,1) both;
+  }
+  @keyframes cardPop{0%{transform:rotate(-2deg) scale(.8); opacity:0;} 100%{transform:rotate(0) scale(1); opacity:1;}}
+  .dec-title{margin:0; font-family:var(--font-heavy); font-weight:400; font-size:clamp(23px, 7vw, 30px); line-height:1.2; color:var(--ink);}
+  .dec-sub{margin:5px 0 0; font-weight:800; font-size:12px; line-height:1.45; color:var(--muted); word-break:keep-all;}
+  .dec-num{
+    margin:4px 0 2px; font-family:var(--font-mono); font-weight:700;
+    font-size:clamp(72px, 24vw, 108px); line-height:1; color:var(--verm-deep); white-space:nowrap;
+  }
+  .dec-num.zero{animation:zeroPop .36s cubic-bezier(.2,1.6,.4,1) both;}
+  @keyframes zeroPop{0%{transform:scale(1.35); opacity:.5;} 100%{transform:scale(1); opacity:1;}}
+  .dec-msg{min-height:20px; margin:0 0 9px; font-weight:800; font-size:13px; line-height:1.4; color:var(--ink); word-break:keep-all;}
+  .dec-actions{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px;}
+  .dec-actions .btn{min-height:54px; padding:6px 4px; font-size:18px;}
+  .btn-del{background:var(--verm-deep); color:#FFF9EC;}
+  .btn-keep{background:var(--teal); color:#FFF9EC;}
+  .btn-hold{background:var(--gold); color:var(--ink);}
+  .dec-foot{display:flex; justify-content:center; margin-top:9px;}
+
+  .png-card{
+    width:min(calc(100% - 24px), 460px); max-height:94vh; overflow-y:auto; margin:auto;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    background-color:#F6EFE0; background-image:var(--grain);
+    border:3px solid var(--ink); border-radius:8px; box-shadow:6px 6px 0 var(--ink); text-align:center;
+  }
+  .png-img{
+    display:block; width:100%; height:auto; max-height:60vh; object-fit:contain;
+    border:2px solid var(--ink); border-radius:4px; background:#F4ECD8;
+  }
+  .png-guide{margin:8px 0 0; font-weight:800; font-size:13.5px; line-height:1.45; color:var(--ink); word-break:keep-all;}
+  .png-note{margin:4px 0 0; font-weight:700; font-size:11.5px; line-height:1.45; color:var(--muted); word-break:keep-all;}
+  .png-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px;}
+  .png-actions .btn{min-height:48px; padding:8px 6px; font-size:16px;}
+
+  /* ===== Toast ===== */
+  .toast{
+    position:fixed; left:50%; top:calc(10px + env(safe-area-inset-top)); bottom:auto; transform:translate(-50%, -18px);
+    z-index:150; max-width:min(92vw, 430px); padding:8px 14px;
+    background:var(--ink); color:var(--cream); border:2px solid var(--cream); border-radius:5px;
+    box-shadow:3px 3px 0 rgba(0,0,0,.28);
+    font-weight:700; font-size:13px; line-height:1.4; text-align:center; word-break:keep-all;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .16s ease, transform .16s ease, visibility .16s;
+  }
+  .toast.show{opacity:1; visibility:visible; transform:translate(-50%, 0);}
+
+  /* ===== Wide screens ===== */
+  @media (min-width: 640px){
+    .overlay{align-items:center; padding:16px;}
+    .sheet{border-radius:8px; box-shadow:6px 6px 0 var(--ink); padding-bottom:16px;}
+    .dec-card{margin:0;}
+    .png-card{margin:0;}
+  }
+  @media (min-width: 880px){
+    body{padding:16px 16px 0;}
+    .poster{padding:20px 22px 0;}
+    .tabs{max-width:600px; margin:0 auto;}
+    .tab{min-height:62px; font-size:19px;}
+    .pane{margin-top:16px;}
+    .flow-setup, .flow-timer, .flow-stats{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px 14px; align-items:start;}
+    .flow-setup{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);}
+    .flow-timer{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr); grid-template-areas:"clock kw" "ctrl kw"; align-items:start;}
+    .timer-clock-panel{grid-area:clock;}
+    .timer-kw-panel{grid-area:kw;}
+    .timer-ctrl-panel{grid-area:ctrl;}
+    .title{text-shadow:3px 3px 0 rgba(226,164,43,.62);}
+    .start-btn{min-height:68px;}
+    .stat-grid{grid-template-columns:repeat(4, minmax(0,1fr));}
+    .stamp-board{grid-template-columns:repeat(10, minmax(0,1fr));}
+    .record-list{grid-template-columns:minmax(0,1fr);}
+  }
+  @media (max-width: 359px){
+    .kicker{letter-spacing:.06em;}
+    .panel{padding:10px 9px 11px;}
+    .mode-card{min-height:90px; padding:7px 2px 8px;}
+    .mc-kw{font-size:8.5px; padding:1px 4px;}
+    .kw-pass{font-size:11px; padding:4px 7px;}
+    .ctrl-row .btn{font-size:15.5px;}
+    .reward-stats b{font-size:16px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="poster" id="poster">
+
+  <header class="poster-head">
+    <div class="tri-band" aria-hidden="true"></div>
+    <div class="masthead">
+      <div class="sunburst" aria-hidden="true"></div>
+      <p class="kicker">7080 레트로 시리즈 5탄 · 폰 용량 다 찼어!</p>
+      <div class="title-row">
+        <h1 class="title">3<span class="t-verm">!</span> 6<span class="t-verm">!</span> 9<span class="t-verm">!</span></h1>
+        <div class="seal" aria-hidden="true"><span>3·6·9</span><small>비움</small></div>
+      </div>
+      <p class="tagline">사진을 지워라</p>
+    </div>
+    <p class="dateline">갤러리 권한 없이, 랜덤 키워드로 현실 정리</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== 2탭 바 (탭1 3·6·9 정리 · 탭2 기록·스탬프) ===== -->
+    <nav class="tabs" id="tabsBar" role="tablist" aria-label="화면 전환">
+      <button type="button" class="tab" id="tabBtnHome" role="tab" aria-selected="true" aria-controls="paneHome">
+        <span class="tab-main">📸 3·6·9 정리</span>
+        <span class="tab-sub" id="tabHomeSub">3분 모드 · 키워드 1개</span>
+      </button>
+      <button type="button" class="tab" id="tabBtnStats" role="tab" aria-selected="false" aria-controls="paneStats">
+        <span class="tab-main">🗂 기록·스탬프</span>
+        <span class="tab-sub" id="tabStatsSub">정리 0판 · 지움 0개</span>
+      </button>
+    </nav>
+
+    <!-- ===== 탭 1: 3·6·9 정리 (모드 선택 → 타이머 → 완료 입력 → 보상) ===== -->
+    <div class="pane" id="paneHome" role="tabpanel" aria-labelledby="tabBtnHome">
+
+      <!-- 1) 모드 · 키워드 설정 -->
+      <div class="flow flow-setup" id="flowSetup">
+        <section class="panel" aria-label="타이머 모드 선택">
+          <div class="panel-head">
+            <h2 class="panel-title">오늘은 몇 분?</h2>
+          </div>
+          <p class="panel-sub">시간만큼 키워드가 나와. 잘 고르면 갤러리를 다 뒤집는다!</p>
+          <div class="mode-grid" role="group" aria-label="타이머 모드">
+            <button type="button" class="mode-card" id="modeBtn3" data-mode="3" aria-pressed="true">
+              <span class="mc-time">3분</span>
+              <span class="mc-sub">가볍게 1판</span>
+              <span class="mc-kw">키워드 1개</span>
+            </button>
+            <button type="button" class="mode-card" id="modeBtn6" data-mode="6" aria-pressed="false">
+              <span class="mc-time">6분</span>
+              <span class="mc-sub">본격 2판</span>
+              <span class="mc-kw">키워드 2개 조합</span>
+            </button>
+            <button type="button" class="mode-card" id="modeBtn9" data-mode="9" aria-pressed="false">
+              <span class="mc-time">9분</span>
+              <span class="mc-sub">대청소 3판</span>
+              <span class="mc-kw">갤러리+내 파일</span>
+            </button>
+          </div>
+          <p class="setup-hint">엘리베이터에서 <b>3분</b> · 잠들기 전 <b>6분</b> · 용량 경고 떴을 때 <b>9분</b></p>
+        </section>
+
+        <section class="panel" aria-label="오늘의 키워드">
+          <div class="panel-head">
+            <h2 class="panel-title">오늘의 키워드</h2>
+            <span class="panel-count" id="kwCountPill">0 / 1</span>
+          </div>
+          <ul class="kw-list" id="keywordListSetup"></ul>
+          <button type="button" class="btn btn-gold draw-btn" id="drawBtn">🎲 오늘의 키워드 뽑기</button>
+          <button type="button" class="btn start-btn" id="startBtn">▶ 정리 시작!</button>
+          <p class="setup-hint">갤러리·내 파일 앱에서 그대로 검색할 수 있는 <b>기본 36개</b> 키워드가 나와.</p>
+
+          <details class="mykw" id="myKwBox">
+            <summary class="mykw-sum">
+              <span><span class="mykw-arrow" aria-hidden="true">▸</span>✎ 내 키워드 관리</span>
+              <span class="mykw-count" id="myKwCount">0 / 20</span>
+            </summary>
+            <div class="mykw-body">
+              <p class="mykw-desc">‘여수’, ‘반려동물’, ‘아이’처럼 내 갤러리에만 있는 단어를 넣으면 기본 36개와 섞여 랜덤으로 나와. 최대 20개까지.</p>
+              <div class="mykw-form">
+                <input id="myKwInput" type="text" maxlength="20" placeholder="예) 여수, 반려동물" autocomplete="off" enterkeyhint="done" aria-label="내 키워드 입력">
+                <button type="button" class="btn mykw-add" id="myKwAdd">추가</button>
+              </div>
+              <p class="mykw-msg" id="myKwMsg" role="status" hidden></p>
+              <ul class="mykw-list" id="myKwList" hidden></ul>
+              <p class="mykw-empty" id="myKwEmpty">아직 넣은 키워드가 없어. 위에 입력하고 ‘추가’를 눌러 봐!</p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <!-- 2) 타이머 -->
+      <div class="flow flow-timer" id="flowTimer" hidden>
+        <section class="panel timer-clock-panel" aria-label="정리 타이머">
+          <div class="timer-head">
+            <span class="timer-mode" id="timerModeBadge">3분 모드 · 1판</span>
+            <span class="timer-state" id="timerState">정리 중...</span>
+          </div>
+          <div class="clock-wrap">
+            <div class="clock" id="clock" role="timer" aria-live="off">03:00</div>
+            <div class="timer-bar" aria-hidden="true"><i id="timerBar"></i></div>
+          </div>
+        </section>
+
+        <section class="panel timer-kw-panel" aria-label="타이머 키워드">
+          <div class="panel-head">
+            <h2 class="panel-title">오늘의 키워드</h2>
+            <span class="panel-count" id="timerKwPill">키워드 0개</span>
+          </div>
+          <ul class="kw-list" id="keywordListTimer"></ul>
+          <p class="timer-kw-hint">키워드가 안 맞으면 <b>패스(다른 키워드)</b>로 바로 바꿔. 패널티 없음!</p>
+        </section>
+
+        <section class="panel timer-ctrl-panel" aria-label="타이머 조작">
+          <p class="bg-notice" id="bgNotice">다른 앱(갤러리)에 나가 있는 동안은 소리가 울리지 않고, 돌아오면 00:00 · 완료 화면으로 자동 전환돼!</p>
+          <div class="ctrl-row">
+            <button type="button" class="btn btn-verm" id="pauseBtn">⏸ 일시정지</button>
+            <button type="button" class="btn btn-gold" id="earlyBtn">✔ 조기 완료</button>
+          </div>
+          <div class="ctrl-row">
+            <button type="button" class="btn" id="helpBtn">😥 아까울 때?</button>
+            <button type="button" class="btn" id="decBtn">⏱ 5초 타이머</button>
+          </div>
+          <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true">🔔 차임벨 ON</button>
+        </section>
+      </div>
+
+      <!-- 3) 완료 입력 -->
+      <div class="flow flow-center" id="flowInput" hidden>
+        <section class="panel" aria-label="완료 입력">
+          <div class="panel-head">
+            <h2 class="panel-title">정리 끝! 얼마나 치웠어?</h2>
+          </div>
+          <p class="done-summary" id="doneSummary"></p>
+          <div class="fld-row">
+            <label class="fld" for="delCount">
+              <span class="fld-label">지운 개수</span>
+              <input id="delCount" type="text" inputmode="numeric" maxlength="4" value="0" autocomplete="off" enterkeyhint="next">
+            </label>
+            <label class="fld" for="keepCount">
+              <span class="fld-label">보관·분류한 개수</span>
+              <input id="keepCount" type="text" inputmode="numeric" maxlength="4" value="0" autocomplete="off" enterkeyhint="next">
+            </label>
+          </div>
+          <label class="fld" for="mbInput">
+            <span class="fld-label">비운 용량 (MB) <span class="opt">선택 · 비웠으면 적어 줘</span></span>
+            <input id="mbInput" type="text" inputmode="decimal" maxlength="7" value="" placeholder="예) 120" autocomplete="off" enterkeyhint="done">
+          </label>
+          <label class="trash-toggle" for="trashChk">
+            <input id="trashChk" type="checkbox">
+            <span>휴지통(최근 삭제된 항목)까지 비워야 실제 용량이 줄어들어
+              <small>갤러리 → 휴지통 → 비우기까지 눌렀으면 체크!</small>
+            </span>
+          </label>
+          <p class="done-err" id="doneErr" role="status" hidden></p>
+          <button type="button" class="btn done-submit" id="doneSubmit">정리 끝! 기록하기</button>
+          <div class="done-cancel-row">
+            <button type="button" class="ghost-btn" id="doneCancel">오늘은 여기서 그만두기</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4) 보상 -->
+      <div class="flow flow-center" id="flowReward" hidden>
+        <section class="panel" aria-label="정리 보상">
+          <div class="reward-stamp-wrap">
+            <div class="reward-stamp" id="rewardStamp">정리 성공!</div>
+            <p class="reward-kicker" id="rewardKicker"></p>
+          </div>
+          <p class="reward-praise" id="rewardPraise"></p>
+          <div class="reward-stats" id="rewardSummary"></div>
+          <p class="reward-trash" id="rewardTrashNote" hidden></p>
+
+          <div class="coffee-card">
+            <div class="coffee-head">
+              <span class="coffee-tag">☕ 커피타임 보상</span>
+              <span class="coffee-sub">5분 휴식 미니 타이머</span>
+            </div>
+            <div class="coffee-clock" id="coffeeClock">05:00</div>
+            <div class="coffee-bar" aria-hidden="true"><i id="coffeeBar"></i></div>
+            <p class="coffee-msg" id="coffeeMsg">한 판 끝! 커피 한 잔 내려 두고 5분만 쉬어 가자.</p>
+            <div class="coffee-actions">
+              <button type="button" class="btn btn-teal" id="coffeeStart">▶ 시작</button>
+              <button type="button" class="btn" id="coffeeReset">↺ 리셋</button>
+            </div>
+          </div>
+
+          <div class="reward-actions">
+            <button type="button" class="btn btn-verm" id="pngBtn">🖼 4:5 결과 카드 PNG 저장·공유</button>
+            <button type="button" class="btn" id="againBtn">📸 한 판 더!</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== 탭 2: 기록·스탬프 ===== -->
+    <div class="pane" id="paneStats" role="tabpanel" aria-labelledby="tabBtnStats" hidden>
+      <div class="flow flow-stats" id="flowStats">
+        <section class="panel" aria-label="누적 통계와 스탬프">
+          <div class="panel-head">
+            <h2 class="panel-title">누적 기록</h2>
+            <span class="panel-count" id="statPill">정리 0판</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-cell"><span>총 정리 횟수</span><b id="statSessions">0<small>판</small></b></div>
+            <div class="stat-cell"><span>누적 지움</span><b id="statDeleted">0<small>개</small></b></div>
+            <div class="stat-cell"><span>누적 보관</span><b id="statKept">0<small>개</small></b></div>
+            <div class="stat-cell"><span>누적 비운 용량</span><b id="statMb">0<small>MB</small></b></div>
+          </div>
+
+          <div class="stamp-box">
+            <div class="stamp-head">
+              <h3 class="stamp-title">10칸 스탬프 보드</h3>
+              <span class="panel-count" id="stampCount">0 / 10</span>
+            </div>
+            <div class="stamp-board" id="stampBoard"></div>
+            <p class="stamp-msg" id="stampMsg" hidden></p>
+            <div class="stamp-next" id="stampNextWrap" hidden>
+              <p class="stamp-next-label">다음 판 ↗</p>
+              <div class="stamp-board" id="stampNextBoard"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="최근 기록">
+          <div class="panel-head">
+            <h2 class="panel-title">최근 5회 기록</h2>
+            <span class="panel-count" id="recordCount">0건</span>
+          </div>
+          <ul class="record-list" id="recordList"></ul>
+          <div class="reset-box">
+            <div class="reset-row" id="resetRow">
+              <button type="button" class="ghost-btn" id="resetBtn">🧹 기록 초기화</button>
+            </div>
+            <div class="reset-confirm" id="resetStep2" hidden>
+              <p>정말 지울까? 누적 통계·스탬프·최근 기록이 모두 사라져. 한 번 지우면 되돌릴 수 없어.</p>
+              <div class="reset-actions">
+                <button type="button" class="btn" id="resetNo">취소</button>
+                <button type="button" class="btn btn-verm" id="resetYes">정말 초기화</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="poster-foot">@고요하게여수</footer>
+</div>
+
+<!-- ===== 아까울 때? 3갈래 보관 루트 바텀시트 ===== -->
+<div class="overlay" id="helpModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="helpTitle">😥 아까울 때?</h2>
+      <button type="button" class="x-btn" id="helpClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="route-card">
+      <span class="route-no" aria-hidden="true">1</span>
+      <div class="route-body">
+        <p class="route-title">바로 삭제</p>
+        <p class="route-desc">중복·흔들림·지난 캡처·만료 쿠폰은 망설이지 말고 <b>휴지통으로</b>. 다시 볼 일 거의 없어!</p>
+      </div>
+    </div>
+    <div class="route-card route-2">
+      <span class="route-no" aria-hidden="true">2</span>
+      <div class="route-body">
+        <p class="route-title">일단 보관</p>
+        <p class="route-desc"><b>보관함</b> 앨범 <b>하나에만</b> 몰아두기. 백업·PC 이동은 나중에 한 번에 처리하면 돼.</p>
+      </div>
+    </div>
+    <div class="route-card route-3">
+      <span class="route-no" aria-hidden="true">3</span>
+      <div class="route-body">
+        <p class="route-title">서류·영수증</p>
+        <p class="route-desc"><b>나와의 카톡·메모·드라이브</b>에 옮겨둔 뒤 갤러리 원본을 삭제해. 찾을 때는 검색 한 번이면 끝!</p>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-verm" id="helpDecBtn">⏱ 5초 타이머로 바로 정하기</button>
+      <button type="button" class="btn" id="helpClose2">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 살릴까? 지울까? 5초 타이머 (메인 타이머와 완전 독립) ===== -->
+<div class="overlay" id="decModal" hidden style="align-items:center; padding:14px;">
+  <div class="dec-card" role="dialog" aria-modal="true" aria-labelledby="decTitle">
+    <div class="sheet-head" style="margin-bottom:2px;">
+      <h2 class="dec-title" id="decTitle">살릴까? 지울까?</h2>
+      <button type="button" class="x-btn" id="decClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="dec-sub">5초 안에 정해! 고민은 짧게, 손은 빠르게.</p>
+    <div class="dec-num" id="decNum" aria-live="off">5</div>
+    <p class="dec-msg" id="decMsg">5초 시작! 버튼은 언제 눌러도 돼.</p>
+    <div class="dec-actions">
+      <button type="button" class="btn btn-del" id="decDel">삭제</button>
+      <button type="button" class="btn btn-keep" id="decKeep">보관</button>
+      <button type="button" class="btn btn-hold" id="decHold">유지</button>
+    </div>
+    <div class="dec-foot">
+      <button type="button" class="ghost-btn" id="decRestart">↻ 다시 5초</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4:5 결과 카드 미리보기 모달 ===== -->
+<div class="overlay" id="pngModal" hidden style="align-items:center; padding:12px;">
+  <div class="png-card" role="dialog" aria-modal="true" aria-labelledby="pngTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="pngTitle">4:5 결과 카드</h2>
+      <button type="button" class="x-btn" id="pngClose" aria-label="닫기">✕</button>
+    </div>
+    <img class="png-img" id="pngImg" alt="오늘의 3·6·9 정리 결과 카드">
+    <p class="png-guide">이미지를 길게 눌러 저장해 줘</p>
+    <p class="png-note" id="pngNote">공유·저장이 안 되는 앱 브라우저라면 위 미리보기 이미지를 길게 눌러 사진 앱에 저장하면 돼.</p>
+    <div class="png-actions">
+      <button type="button" class="btn btn-verm" id="pngAgain">공유·저장 다시 시도</button>
+      <button type="button" class="btn" id="pngClose2">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================================================================
+     저장 키 (모두 p369_v1_ 접두어 — 기록은 1건당 1키)
+     p369_v1_mode      : 마지막 선택 모드 '3' | '6' | '9'
+     p369_v1_setup     : 설정 화면 상태 JSON { mode, keywords:[{id,tag,text}] }
+     p369_v1_deck      : 최근 뽑힌 키워드 id 배열 (중복 출제 방지 큐)
+     p369_v1_custom_kw : 내 키워드 JSON [{ id, text, enabled }] (최대 20개, 기본 [])
+     p369_v1_timer     : 타이머 상태 JSON { status:'idle'|'running'|'paused'|'finished',
+                          mode, keywords:[{id,tag,text}], endTimestamp:null|number,
+                          remainingMs, soundEnabled }
+     p369_v1_sound     : '1' | '0'
+     p369_v1_totals    : 누적 JSON { sessions, deleted, kept, mb }
+     p369_v1_rec_ids   : 최근 5회 기록 id 배열
+     p369_v1_rec_<id>  : 기록 1건 JSON { id, ts, mode, keywords:[text], deleted, kept, mb, trash }
+     (sessionStorage) p369_v1_tab : 마지막 탭 'home' | 'stats'
+     ================================================================ */
+  var P = 'p369_v1_';
+
+  /* ======================= tiny helpers ======================= */
+  var $ = function(id){ return document.getElementById(id); };
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function ssSet(k, v){ try{ sessionStorage.setItem(k, String(v)); }catch(e){} }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function vibrate(p){ try{ if(navigator && typeof navigator.vibrate === 'function') navigator.vibrate(p); }catch(e){} }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function kDate(ts){ var d = new Date(ts || Date.now()); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function kShort(ts){ var d = new Date(ts || Date.now()); return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function kFile(ts){ var d = new Date(ts || Date.now()); return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function newId(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function fmtMb(n){ n = Math.round((Number(n) || 0) * 10) / 10; return (n % 1 === 0) ? String(n) : n.toFixed(1); }
+
+  /* ======================= data ======================= */
+  var MODES = {
+    '3': { label: '3분', sub: '가볍게 1판',  kw: 1, ms: 180000 },
+    '6': { label: '6분', sub: '본격 2판',    kw: 2, ms: 360000 },
+    '9': { label: '9분', sub: '대청소 3판',  kw: 3, ms: 540000 }
+  };
+
+  var DECK = [
+    /* 갤러리 · 기본 앨범 */
+    { id: 'g1',  tag: '갤러리',    text: '스크린샷·캡처' },
+    { id: 'g2',  tag: '갤러리',    text: '카카오톡으로 받은 사진' },
+    { id: 'g3',  tag: '갤러리',    text: '다운로드 폴더 이미지' },
+    { id: 'g4',  tag: '갤러리',    text: '화면 녹화 영상' },
+    { id: 'g5',  tag: '갤러리',    text: '연속샷·비슷한 사진' },
+    { id: 'g6',  tag: '갤러리',    text: '흔들린 사진' },
+    { id: 'g7',  tag: '갤러리',    text: '어둡거나 잘린 사진' },
+    { id: 'g8',  tag: '갤러리',    text: '오래된 배경화면·잠금화면' },
+    { id: 'g9',  tag: '갤러리',    text: '셀카 연사 사진' },
+    { id: 'g10', tag: '갤러리',    text: '카메라 롤 속 스크린샷' },
+    /* 베타2 추가 · 범용 갤러리 3개 */
+    { id: 'g11', tag: '갤러리',    text: '음식·카페 사진' },
+    { id: 'g12', tag: '갤러리',    text: '하늘·노을 사진' },
+    { id: 'g13', tag: '갤러리',    text: '꽃·식물 사진' },
+    /* 내 파일 · 문서 */
+    { id: 'f1',  tag: '내 파일',   text: '영수증·결제내역' },
+    { id: 'f2',  tag: '내 파일',   text: '다운로드 폴더 PDF' },
+    { id: 'f3',  tag: '내 파일',   text: '중복된 문서·이미지' },
+    { id: 'f4',  tag: '내 파일',   text: '택배·송장·안내문 캡처' },
+    { id: 'f5',  tag: '내 파일',   text: '만료된 쿠폰·기프티콘' },
+    { id: 'f6',  tag: '내 파일',   text: '명함·QR코드·티켓' },
+    { id: 'f7',  tag: '내 파일',   text: '카톡으로 받은 문서 파일' },
+    { id: 'f8',  tag: '내 파일',   text: '블루투스로 받은 파일' },
+    { id: 'f9',  tag: '내 파일',   text: '다운로드 폴더 ZIP 파일' },
+    { id: 'f10', tag: '내 파일',   text: '중복 다운로드 사본' },
+    /* 검색·필터 */
+    { id: 's1',  tag: '검색·필터', text: '작년 이맘때' },
+    { id: 's2',  tag: '검색·필터', text: '지난달 캡처' },
+    { id: 's3',  tag: '검색·필터', text: '3개월 전 사진' },
+    { id: 's4',  tag: '검색·필터', text: '올해 1분기 스크린샷' },
+    { id: 's5',  tag: '검색·필터', text: '최근 7일 임시 저장' },
+    { id: 's6',  tag: '검색·필터', text: '최근 30일 스크린샷' },
+    { id: 's7',  tag: '검색·필터', text: '동영상 용량 큰 순' },
+    { id: 's8',  tag: '검색·필터', text: 'GIF·움짤 파일' },
+    { id: 's9',  tag: '검색·필터', text: '파노라마·초고화질 원본' },
+    { id: 's10', tag: '검색·필터', text: '10MB 넘는 동영상' },
+    /* 베타2 추가 · 범용 검색·필터 3개 */
+    { id: 's11', tag: '검색·필터', text: '산 사진' },
+    { id: 's12', tag: '검색·필터', text: '바다·해변 사진' },
+    { id: 's13', tag: '검색·필터', text: '텍스트·글자 찍은 사진' }
+  ];
+  var DECK_BY_ID = {};
+  for(var di = 0; di < DECK.length; di++) DECK_BY_ID[DECK[di].id] = DECK[di];
+
+  var PRAISE_DEL = [
+    '와! 사진들이 홀가분하게 떠났다. 폰이 숨을 쉬어!',
+    '손이 빠르다! 오늘 갤러리 몸무게 확 줄었다!',
+    '미련 없이 지운 그 결단, 폰이 고맙다고 인사한다!',
+    '용량 확보 완료! 다음 사진도 거침없이 보내 버려!',
+    '지운 만큼 가벼워졌다. 오늘 정리 감각 최고!',
+    '휴지통으로 떠나 보낸 사진들, 다시는 안 그리울 거야!'
+  ];
+  var PRAISE_KEEP = [
+    '지우지 않고 보관함으로! 이게 진짜 어른의 정리다.',
+    '버리지 않고 갈라 담았다. 나중에 딱 편해져!',
+    '보관도 어엿한 정리야. 오늘 한 방울도 안 흘렸다!',
+    '지운 건 0개여도 보관함은 차곡차곡. 훌륭한 정리!',
+    '버리기 아까우면 모아 두는 거지. 그게 제일 똑똑해!',
+    '고민 끝에 보관함 앨범 하나로! 나중에 한 번에 처리하자.'
+  ];
+  var PRAISE_BAL = [
+    '지우는 것도 모으는 것도 딱 좋았다. 완벽한 균형!',
+    '버릴 건 버리고 남길 건 남겼다. 교과서 같은 정리!',
+    '삭제와 보관, 두 마리 토끼 다 잡았네!',
+    '오늘 폰 정리, 손맛이 제대로 났다!',
+    '지움과 보관 사이, 그게 바로 정리의 기술!'
+  ];
+
+  /* ======================= state ======================= */
+  var curMode = '3';
+  var setupKeywords = [];
+  var deckRecent = [];
+  var customKw = [];
+  var CUSTOM_MAX = 20;
+  var CUSTOM_TAG = '내 키워드';
+
+  var soundOn = (lsGet(P + 'sound') !== '0');
+  var timer = { status: 'idle', mode: '3', keywords: [], endTimestamp: null, remainingMs: 180000, soundEnabled: true };
+  var currentFlow = 'setup';
+  var curTab = 'home';
+  var lastRec = null;
+  var lastReward = null;
+  var totals = { sessions: 0, deleted: 0, kept: 0, mb: 0 };
+  var recIds = [];
+
+  /* ======================= element refs ======================= */
+  var tabBtnHome = $('tabBtnHome'), tabBtnStats = $('tabBtnStats');
+  var tabHomeSub = $('tabHomeSub'), tabStatsSub = $('tabStatsSub');
+  var paneHome = $('paneHome'), paneStats = $('paneStats');
+  var flowSetup = $('flowSetup'), flowTimer = $('flowTimer'), flowInput = $('flowInput'), flowReward = $('flowReward');
+
+  var modeBtns = [].slice.call(document.querySelectorAll('.mode-card'));
+  var kwCountPill = $('kwCountPill');
+  var kwListSetup = $('keywordListSetup');
+  var drawBtn = $('drawBtn'), startBtn = $('startBtn');
+  var myKwInput = $('myKwInput'), myKwAdd = $('myKwAdd'), myKwMsg = $('myKwMsg'), myKwList = $('myKwList'), myKwEmpty = $('myKwEmpty'), myKwCount = $('myKwCount');
+
+  var timerModeBadge = $('timerModeBadge'), timerStateEl = $('timerState');
+  var clockEl = $('clock'), timerBarEl = $('timerBar');
+  var pauseBtn = $('pauseBtn'), earlyBtn = $('earlyBtn'), helpBtn = $('helpBtn'), decBtn = $('decBtn'), soundBtn = $('soundBtn');
+  var timerKwPill = $('timerKwPill'), kwListTimer = $('keywordListTimer');
+
+  var doneSummary = $('doneSummary');
+  var delInput = $('delCount'), keepInput = $('keepCount'), mbInput = $('mbInput'), trashChk = $('trashChk');
+  var doneErr = $('doneErr'), doneSubmit = $('doneSubmit'), doneCancel = $('doneCancel');
+
+  var rewardStamp = $('rewardStamp'), rewardKicker = $('rewardKicker'), rewardPraise = $('rewardPraise');
+  var rewardSummary = $('rewardSummary'), rewardTrashNote = $('rewardTrashNote');
+  var coffeeClock = $('coffeeClock'), coffeeBar = $('coffeeBar'), coffeeMsg = $('coffeeMsg');
+  var coffeeStart = $('coffeeStart'), coffeeReset = $('coffeeReset');
+  var pngBtn = $('pngBtn'), againBtn = $('againBtn');
+
+  var statPill = $('statPill'), statSessions = $('statSessions'), statDeleted = $('statDeleted'), statKept = $('statKept'), statMb = $('statMb');
+  var stampCount = $('stampCount'), stampBoard = $('stampBoard'), stampMsg = $('stampMsg');
+  var stampNextWrap = $('stampNextWrap'), stampNextBoard = $('stampNextBoard');
+  var recordCount = $('recordCount'), recordList = $('recordList');
+  var resetRow = $('resetRow'), resetStep2 = $('resetStep2'), resetBtn = $('resetBtn'), resetNo = $('resetNo'), resetYes = $('resetYes');
+
+  var helpModal = $('helpModal'), helpClose = $('helpClose'), helpClose2 = $('helpClose2'), helpDecBtn = $('helpDecBtn');
+  var decModal = $('decModal'), decClose = $('decClose'), decNum = $('decNum'), decMsg = $('decMsg');
+  var decDel = $('decDel'), decKeep = $('decKeep'), decHold = $('decHold'), decRestart = $('decRestart');
+  var pngModal = $('pngModal'), pngImg = $('pngImg'), pngNote = $('pngNote'), pngAgain = $('pngAgain'), pngClose = $('pngClose'), pngClose2 = $('pngClose2');
+  var toastEl = $('toast');
+
+  /* ======================= toast ======================= */
+  var toastTimer = 0;
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 1800);
+  }
+
+  /* ======================= sound (Web Audio) ======================= */
+  var AC = (typeof window !== 'undefined') ? (window.AudioContext || window.webkitAudioContext) : null;
+  var audioCtx = null;
+  function primeAudio(){
+    try{
+      if(!AC) return;
+      if(!audioCtx) audioCtx = new AC();
+      if(audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+    }catch(e){}
+  }
+  function playChime(){
+    try{
+      if(!AC) return;
+      if(!audioCtx) audioCtx = new AC();
+      if(audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      var ctx = audioCtx;
+      var now = ctx.currentTime + 0.02;
+      var notes = [523.25, 659.25, 783.99];
+      for(var i = 0; i < notes.length; i++){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = notes[i];
+        var t0 = now + i * 0.16;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0); o.stop(t0 + 0.65);
+      }
+    }catch(e){}
+  }
+  function updateSoundBtn(){
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.textContent = soundOn ? '🔔 차임벨 ON' : '🔕 차임벨 OFF';
+  }
+
+  /* ======================= keyword deck ======================= */
+  function loadCustomKw(){
+    var arr = null;
+    try{ arr = JSON.parse(lsGet(P + 'custom_kw') || 'null'); }catch(e){ arr = null; }
+    if(!Array.isArray(arr)) return [];
+    var out = [];
+    for(var i = 0; i < arr.length && out.length < CUSTOM_MAX; i++){
+      var it = arr[i];
+      if(!it || typeof it !== 'object') continue;
+      var text = (typeof it.text === 'string') ? it.text.replace(/\s+/g, ' ').trim() : '';
+      if(!text) continue;
+      if(text.length > 20) text = text.slice(0, 20);
+      var id = (typeof it.id === 'string' && it.id) ? it.id : ('c' + Math.random().toString(36).slice(2, 9));
+      var dup = false;
+      for(var j = 0; j < out.length; j++){
+        if(out[j].id === id || out[j].text.toLowerCase() === text.toLowerCase()){ dup = true; break; }
+      }
+      if(dup) continue;
+      out.push({ id: id, text: text, enabled: it.enabled !== false });
+    }
+    return out;
+  }
+  function saveCustomKw(){ lsSet(P + 'custom_kw', JSON.stringify(customKw)); }
+  function fullPool(){
+    var pool = [];
+    for(var i = 0; i < DECK.length; i++) pool.push(DECK[i]);
+    for(var j = 0; j < customKw.length; j++){
+      if(customKw[j].enabled !== false) pool.push({ id: customKw[j].id, tag: CUSTOM_TAG, text: customKw[j].text });
+    }
+    return pool;
+  }
+  function normalizeKw(k){
+    if(!k || typeof k !== 'object') return null;
+    var d = k.id ? DECK_BY_ID[k.id] : null;
+    if(d) return { id: d.id, tag: d.tag, text: d.text };
+    if(typeof k.text === 'string' && k.text){
+      for(var c = 0; c < customKw.length; c++){
+        if(customKw[c].text === k.text && (!k.id || customKw[c].id === k.id)) return { id: customKw[c].id, tag: CUSTOM_TAG, text: customKw[c].text };
+      }
+      for(var i = 0; i < DECK.length; i++){ if(DECK[i].text === k.text) return { id: DECK[i].id, tag: DECK[i].tag, text: DECK[i].text }; }
+      if(typeof k.tag === 'string') return { id: (typeof k.id === 'string' && k.id) ? k.id : ('x' + Math.random().toString(36).slice(2, 7)), tag: k.tag, text: k.text };
+    }
+    return null;
+  }
+  function slotTags(mode, idx){
+    if(mode === '9') return idx === 0 ? ['갤러리'] : (idx === 1 ? ['내 파일'] : ['검색·필터']);
+    if(mode === '6') return idx === 0 ? ['갤러리', '검색·필터'] : ['내 파일', '검색·필터'];
+    return null;
+  }
+  function pickKeyword(mode, idx, excludeIds){
+    var tags = slotTags(mode, idx);
+    var inUse = {};
+    for(var i = 0; i < excludeIds.length; i++) inUse[excludeIds[i]] = 1;
+    var pool = fullPool();
+    function buildPool(useRecent){
+      var recent = {};
+      if(useRecent){ for(var r = 0; r < deckRecent.length; r++) recent[deckRecent[r]] = 1; }
+      var out = [];
+      for(var d = 0; d < pool.length; d++){
+        var it = pool[d];
+        if(inUse[it.id]) continue;
+        var mine = (it.tag === CUSTOM_TAG);
+        if(tags && !mine && tags.indexOf(it.tag) < 0) continue;
+        if(useRecent && recent[it.id]) continue;
+        out.push(it);
+      }
+      return out;
+    }
+    var cands = buildPool(true);
+    if(!cands.length){ deckRecent = []; cands = buildPool(false); }
+    if(!cands.length){ cands = pool.filter(function(it){ return !inUse[it.id]; }); }
+    if(!cands.length) cands = pool;
+    var k = pick(cands);
+    deckRecent.push(k.id);
+    if(deckRecent.length > 12) deckRecent = deckRecent.slice(deckRecent.length - 12);
+    return { id: k.id, tag: k.tag, text: k.text };
+  }
+  function saveDeck(){ lsSet(P + 'deck', JSON.stringify(deckRecent)); }
+  function saveSetup(){ lsSet(P + 'setup', JSON.stringify({ mode: curMode, keywords: setupKeywords })); }
+  function drawKeywords(){
+    var need = MODES[curMode].kw;
+    var arr = [], ids = [];
+    for(var i = 0; i < need; i++){
+      var k = pickKeyword(curMode, i, ids);
+      arr.push(k); ids.push(k.id);
+    }
+    setupKeywords = arr;
+    saveDeck(); saveSetup();
+    renderSetup();
+  }
+  function passSetup(idx){
+    if(!setupKeywords[idx]) return;
+    var ids = setupKeywords.map(function(k){ return k.id; });
+    setupKeywords[idx] = pickKeyword(curMode, idx, ids);
+    saveDeck(); saveSetup();
+    renderSetup();
+    vibrate(8);
+  }
+  function passTimer(idx){
+    if(!timer.keywords[idx]) return;
+    var ids = timer.keywords.map(function(k){ return k.id; });
+    timer.keywords[idx] = pickKeyword(timer.mode, idx, ids);
+    saveDeck(); saveTimer();
+    renderTimerKeywords();
+    vibrate(8);
+  }
+  function tagClass(tag){
+    if(tag === '갤러리') return 'tag-gal';
+    if(tag === '내 파일') return 'tag-file';
+    if(tag === CUSTOM_TAG) return 'tag-mine';
+    return 'tag-filter';
+  }
+  function kwListHTML(list, ctx){
+    if(!list || !list.length){
+      return '<li class="empty-board"><b>키워드가 아직 없어</b><span>오늘의 키워드 뽑기를 눌러 랜덤 키워드를 받아 봐!</span></li>';
+    }
+    var h = '';
+    for(var i = 0; i < list.length; i++){
+      var k = list[i];
+      h += '<li class="kw-card">' +
+        '<div class="kw-top">' +
+          '<span class="kw-tag ' + tagClass(k.tag) + '">' + (i + 1) + '번 · ' + esc(k.tag) + '</span>' +
+          '<button type="button" class="kw-pass" data-ctx="' + ctx + '" data-idx="' + i + '" aria-label="' + esc(k.text) + ' 패스하고 다른 키워드">패스(다른 키워드)</button>' +
+        '</div>' +
+        '<div class="kw-text" data-kwtext="' + i + '">' + esc(k.text) + '</div>' +
+      '</li>';
+    }
+    return h;
+  }
+
+  /* ======================= 내 키워드 관리 ======================= */
+  var myKwMsgTimer = 0;
+  function setMyKwMsg(msg, isErr){
+    clearTimeout(myKwMsgTimer);
+    if(!msg){
+      myKwMsg.hidden = true;
+      myKwMsg.textContent = '';
+      myKwMsg.className = 'mykw-msg';
+      return;
+    }
+    myKwMsg.hidden = false;
+    myKwMsg.textContent = msg;
+    myKwMsg.className = 'mykw-msg ' + (isErr ? 'err' : 'ok');
+    if(!isErr) myKwMsgTimer = setTimeout(function(){ myKwMsg.hidden = true; myKwMsg.textContent = ''; }, 2600);
+  }
+  function customIndex(id){
+    for(var i = 0; i < customKw.length; i++){ if(customKw[i].id === id) return i; }
+    return -1;
+  }
+  function renderMyKw(){
+    myKwCount.textContent = customKw.length + ' / ' + CUSTOM_MAX;
+    var h = '';
+    for(var i = 0; i < customKw.length; i++){
+      var it = customKw[i], on = it.enabled !== false;
+      h += '<li class="mykw-item' + (on ? '' : ' off') + '">' +
+        '<span class="mykw-text">' + esc(it.text) + '</span>' +
+        '<button type="button" class="mykw-toggle" data-mykw-toggle="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(it.text) + ' 뽑기 ' + (on ? '끄기' : '켜기') + '">' + (on ? 'ON' : 'OFF') + '</button>' +
+        '<button type="button" class="mykw-del" data-mykw-del="' + esc(it.id) + '" aria-label="' + esc(it.text) + ' 삭제">×</button>' +
+      '</li>';
+    }
+    myKwList.innerHTML = h;
+    myKwList.hidden = customKw.length === 0;
+    myKwEmpty.hidden = customKw.length > 0;
+  }
+  function isKwActive(k){
+    if(!k) return false;
+    if(DECK_BY_ID[k.id]) return true;
+    if(k.tag === CUSTOM_TAG){
+      var i = customIndex(k.id);
+      return i >= 0 && customKw[i].enabled !== false;
+    }
+    return true;
+  }
+  function reconcileSetup(){
+    if(!setupKeywords.length) return;
+    var changed = false;
+    var ids = setupKeywords.map(function(k){ return k.id; });
+    for(var i = 0; i < setupKeywords.length; i++){
+      if(!isKwActive(setupKeywords[i])){
+        setupKeywords[i] = pickKeyword(curMode, i, ids);
+        ids[i] = setupKeywords[i].id;
+        changed = true;
+      }
+    }
+    if(changed){ saveDeck(); saveSetup(); }
+    renderSetup();
+  }
+  function addMyKw(){
+    var text = String(myKwInput.value || '').replace(/\s+/g, ' ').trim();
+    if(!text){ setMyKwMsg('키워드를 먼저 입력해 줘.', true); return; }
+    if(text.length > 20){ setMyKwMsg('키워드는 20자까지 넣을 수 있어.', true); return; }
+    if(customKw.length >= CUSTOM_MAX){ setMyKwMsg('내 키워드는 최대 ' + CUSTOM_MAX + '개까지 넣을 수 있어. 하나 지우고 다시 넣어 봐.', true); return; }
+    var low = text.toLowerCase();
+    for(var i = 0; i < customKw.length; i++){
+      if(customKw[i].text.toLowerCase() === low){ setMyKwMsg('이미 내 키워드에 있는 단어야.', true); return; }
+    }
+    for(var d = 0; d < DECK.length; d++){
+      if(DECK[d].text.toLowerCase() === low){ setMyKwMsg('기본 키워드에 이미 있는 단어야. 다른 단어로 넣어 봐.', true); return; }
+    }
+    var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    while(customIndex(id) >= 0){ id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+    customKw.push({ id: id, text: text, enabled: true });
+    saveCustomKw();
+    renderMyKw();
+    myKwInput.value = '';
+    setMyKwMsg('‘' + text + '’ 넣었어! 이제 기본 36개와 섞여 랜덤으로 나와.', false);
+    toast('내 키워드에 ‘' + text + '’ 추가!', 1800);
+    vibrate(8);
+  }
+  function toggleMyKw(id){
+    var i = customIndex(id);
+    if(i < 0) return;
+    var on = !(customKw[i].enabled !== false);
+    customKw[i].enabled = on;
+    saveCustomKw();
+    renderMyKw();
+    reconcileSetup();
+    setMyKwMsg('‘' + customKw[i].text + '’ ' + (on ? '다시 뽑을 수 있게 켰어.' : '잠시 꺼 뒀어. 켜면 다시 섞여 나와.'), false);
+    vibrate(8);
+  }
+  function delMyKw(id){
+    var i = customIndex(id);
+    if(i < 0) return;
+    var text = customKw[i].text;
+    customKw.splice(i, 1);
+    deckRecent = deckRecent.filter(function(x){ return x !== id; });
+    saveDeck(); saveCustomKw();
+    renderMyKw();
+    reconcileSetup();
+    setMyKwMsg('‘' + text + '’ 지웠어.', false);
+    vibrate(8);
+  }
+
+  /* ======================= setup view ======================= */
+  function renderSetup(){
+    for(var i = 0; i < modeBtns.length; i++){
+      modeBtns[i].setAttribute('aria-pressed', modeBtns[i].getAttribute('data-mode') === curMode ? 'true' : 'false');
+    }
+    var need = MODES[curMode].kw;
+    kwCountPill.innerHTML = '<b>' + setupKeywords.length + '</b> / ' + need;
+    kwListSetup.innerHTML = kwListHTML(setupKeywords, 'setup');
+    var ready = setupKeywords.length >= need;
+    startBtn.disabled = !ready;
+    startBtn.classList.toggle('ready', ready);
+    drawBtn.textContent = setupKeywords.length ? '🎲 다른 키워드로 다시 뽑기' : '🎲 오늘의 키워드 뽑기';
+    if(currentFlow === 'setup') tabHomeSub.textContent = MODES[curMode].label + ' 모드 · 키워드 ' + setupKeywords.length + '개';
+  }
+
+  function selectMode(m){
+    if(!MODES[m] || m === curMode) return;
+    curMode = m;
+    lsSet(P + 'mode', curMode);
+    drawKeywords();
+    if(timer.status === 'idle' || timer.status === 'finished'){
+      timer.mode = curMode;
+      timer.remainingMs = MODES[curMode].ms;
+      timer.endTimestamp = null;
+      timer.keywords = [];
+      saveTimer();
+    }
+    primeAudio();
+    vibrate(8);
+  }
+
+  /* ======================= timer state ======================= */
+  function defaultTimer(mode){
+    return { status: 'idle', mode: mode, keywords: [], endTimestamp: null, remainingMs: MODES[mode].ms, soundEnabled: soundOn };
+  }
+  function saveTimer(){
+    lsSet(P + 'timer', JSON.stringify({
+      status: timer.status,
+      mode: timer.mode,
+      keywords: timer.keywords || [],
+      endTimestamp: (timer.endTimestamp == null ? null : timer.endTimestamp),
+      remainingMs: Math.max(0, Math.round(timer.remainingMs || 0)),
+      soundEnabled: !!soundOn
+    }));
+  }
+  function parseTimer(){
+    var t = null;
+    try{ t = JSON.parse(lsGet(P + 'timer') || 'null'); }catch(e){ t = null; }
+    var base = defaultTimer(curMode);
+    if(!t || typeof t !== 'object') return base;
+    var m = MODES[t.mode] ? String(t.mode) : curMode;
+    var st = t.status;
+    if(['idle', 'running', 'paused', 'finished'].indexOf(st) < 0) st = 'idle';
+    var kws = [];
+    if(Array.isArray(t.keywords)){
+      for(var i = 0; i < t.keywords.length; i++){
+        var nk = normalizeKw(t.keywords[i]);
+        if(nk) kws.push(nk);
+      }
+    }
+    var need = MODES[m].kw;
+    if(kws.length > need) kws = kws.slice(0, need);
+    base.mode = m;
+    base.status = st;
+    base.keywords = kws;
+    if(typeof t.remainingMs === 'number' && isFinite(t.remainingMs)) base.remainingMs = Math.max(0, t.remainingMs);
+    if(typeof t.soundEnabled === 'boolean') base.soundEnabled = t.soundEnabled;
+    base.endTimestamp = (typeof t.endTimestamp === 'number' && isFinite(t.endTimestamp)) ? t.endTimestamp : null;
+    if(st === 'running'){
+      if(base.endTimestamp == null){
+        base.status = 'paused';
+      } else if(base.endTimestamp <= Date.now()){
+        base.status = 'finished';
+        base.endTimestamp = null;
+        base.remainingMs = 0;
+      }
+    } else if(st === 'paused'){
+      base.endTimestamp = null;
+      if(!base.remainingMs) base.remainingMs = MODES[m].ms;
+    } else if(st === 'finished'){
+      base.endTimestamp = null;
+      base.remainingMs = 0;
+    } else {
+      base.endTimestamp = null;
+      base.remainingMs = MODES[m].ms;
+      base.keywords = [];
+    }
+    return base;
+  }
+  function currentRemaining(){
+    if(timer.status === 'running' && timer.endTimestamp != null){
+      return Math.max(0, timer.endTimestamp - Date.now());
+    }
+    return Math.max(0, timer.remainingMs || 0);
+  }
+  function clockText(ms){
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60);
+  }
+  function updateClock(){
+    var rem = currentRemaining();
+    var txt = clockText(rem);
+    clockEl.textContent = txt;
+    var total = MODES[timer.mode].ms;
+    timerBarEl.style.width = clamp((rem / total) * 100, 0, 100) + '%';
+    var cls = 'clock';
+    if(timer.status === 'paused') cls += ' paused';
+    if(timer.status === 'running' && rem <= 10000) cls += ' urgent';
+    clockEl.className = cls;
+    if(timer.status === 'paused') timerStateEl.textContent = '일시정지됨 — 다시 눌러 이어서!';
+    else if(timer.status === 'running') timerStateEl.textContent = '정리 중...';
+    else if(timer.status === 'finished') timerStateEl.textContent = '시간 끝!';
+    else timerStateEl.textContent = '준비됨';
+    if(currentFlow === 'timer') tabHomeSub.textContent = '남은 시간 ' + txt;
+    return txt;
+  }
+  function renderTimerKeywords(){
+    var m = MODES[timer.mode];
+    timerModeBadge.textContent = m.label + ' 모드 · ' + m.kw + '판';
+    timerKwPill.innerHTML = '키워드 <b>' + (timer.keywords ? timer.keywords.length : 0) + '</b>개';
+    kwListTimer.innerHTML = kwListHTML(timer.keywords, 'timer');
+  }
+  function updateTimerControls(){
+    pauseBtn.textContent = (timer.status === 'paused') ? '▶ 재개' : '⏸ 일시정지';
+    pauseBtn.setAttribute('aria-label', (timer.status === 'paused') ? '타이머 재개' : '타이머 일시정지');
+    pauseBtn.disabled = !(timer.status === 'running' || timer.status === 'paused');
+    earlyBtn.disabled = !(timer.status === 'running' || timer.status === 'paused');
+    updateClock();
+  }
+  function startTimer(){
+    var m = MODES[curMode];
+    if(setupKeywords.length < m.kw){ toast('키워드를 먼저 뽑아 줘!'); return; }
+    timer = {
+      status: 'running',
+      mode: curMode,
+      keywords: setupKeywords.map(function(k){ return { id: k.id, tag: k.tag, text: k.text }; }),
+      endTimestamp: Date.now() + m.ms,
+      remainingMs: m.ms,
+      soundEnabled: soundOn
+    };
+    primeAudio();
+    saveTimer();
+    renderTimerKeywords();
+    showFlow('timer', true);
+    updateTimerControls();
+    vibrate(12);
+  }
+  function pauseOrResume(){
+    if(timer.status === 'running'){
+      var rem = currentRemaining();
+      if(rem <= 0){ finishByTimeout(); return; }
+      timer.remainingMs = rem;
+      timer.endTimestamp = null;
+      timer.status = 'paused';
+      primeAudio();
+      saveTimer();
+      updateTimerControls();
+    } else if(timer.status === 'paused'){
+      timer.endTimestamp = Date.now() + Math.max(1, timer.remainingMs);
+      timer.status = 'running';
+      primeAudio();
+      saveTimer();
+      updateTimerControls();
+    }
+  }
+  function finishByTimeout(){
+    if(timer.status !== 'running' && timer.status !== 'paused') return;
+    if(timer.status === 'running') timer.remainingMs = currentRemaining();
+    timer.endTimestamp = null;
+    timer.status = 'finished';
+    saveTimer();
+    updateClock();
+    if(soundOn) playChime();
+    vibrate([120, 60, 120]);
+    renderInputFlow();
+    showFlow('input', true);
+  }
+  function earlyFinish(){
+    if(!(timer.status === 'running' || timer.status === 'paused')) return;
+    if(timer.status === 'running') timer.remainingMs = currentRemaining();
+    timer.endTimestamp = null;
+    timer.status = 'finished';
+    saveTimer();
+    updateClock();
+    renderInputFlow();
+    showFlow('input', true);
+    toast('타이머를 멈추고 완료 입력으로 왔어!', 1800);
+  }
+  function tickLoop(){
+    if(timer.status === 'running'){
+      var rem = timer.endTimestamp - Date.now();
+      if(rem <= 0){ finishByTimeout(); }
+      else { timer.remainingMs = rem; }
+    }
+    if(currentFlow === 'timer') updateClock();
+    coffeeTick();
+  }
+  function restoreTimerOnReturn(){
+    var loaded = parseTimer();
+    if(loaded.status === 'idle') return;
+    var changedToFinished = (loaded.status === 'finished' && timer.status !== 'finished');
+    timer = loaded;
+    if(timer.status === 'finished'){
+      if(changedToFinished){
+        saveTimer();
+        renderInputFlow();
+        if(soundOn) playChime();
+        vibrate([120, 60, 120]);
+      }
+      updateClock();
+      showFlow('input', false);
+    } else {
+      renderTimerKeywords();
+      showFlow('timer', false);
+      updateTimerControls();
+    }
+    syncChrome();
+  }
+
+  /* ======================= flows & tabs ======================= */
+  var FLOW_ELS = { setup: flowSetup, timer: flowTimer, input: flowInput, reward: flowReward };
+  function showFlow(name, scroll){
+    currentFlow = name;
+    for(var k in FLOW_ELS){
+      if(Object.prototype.hasOwnProperty.call(FLOW_ELS, k)) FLOW_ELS[k].hidden = (k !== name);
+    }
+    if(name === 'setup') renderSetup();
+    if(name === 'timer'){ renderTimerKeywords(); updateTimerControls(); }
+    if(name === 'input') renderInputSummaryOnly();
+    if(scroll){
+      try{ window.scrollTo(0, 0); }catch(e){}
+    }
+    syncChrome();
+  }
+  function setTab(tab, noScroll){
+    curTab = (tab === 'stats') ? 'stats' : 'home';
+    paneHome.hidden = (curTab !== 'home');
+    paneStats.hidden = (curTab !== 'stats');
+    tabBtnHome.setAttribute('aria-selected', curTab === 'home' ? 'true' : 'false');
+    tabBtnStats.setAttribute('aria-selected', curTab === 'stats' ? 'true' : 'false');
+    ssSet(P + 'tab', curTab);
+    if(curTab === 'stats'){ renderStats(); }
+    if(!noScroll){ try{ window.scrollTo(0, 0); }catch(e){} }
+  }
+  function syncChrome(){
+    var home = '';
+    if(currentFlow === 'setup') home = MODES[curMode].label + ' 모드 · 키워드 ' + setupKeywords.length + '개';
+    else if(currentFlow === 'timer') home = '남은 시간 ' + clockText(currentRemaining());
+    else if(currentFlow === 'input') home = '완료 입력 대기';
+    else if(currentFlow === 'reward') home = '정리 성공!';
+    tabHomeSub.textContent = home;
+    tabStatsSub.textContent = '정리 ' + totals.sessions + '판 · 지움 ' + totals.deleted + '개';
+  }
+
+  /* ======================= completion input ======================= */
+  function renderInputSummaryOnly(){
+    var m = MODES[timer.mode];
+    var kws = (timer.keywords || []).map(function(k){ return k.text; }).join(' · ');
+    doneSummary.innerHTML = '<b>' + esc(m.label) + ' 모드</b> · 키워드: ' + esc(kws || '없음');
+  }
+  function renderInputFlow(){
+    delInput.value = '0';
+    keepInput.value = '0';
+    mbInput.value = '';
+    trashChk.checked = false;
+    doneErr.hidden = true;
+    renderInputSummaryOnly();
+  }
+  function filterCount(el){
+    var d = el.value.replace(/[^0-9]/g, '');
+    if(d.length > 4) d = d.slice(0, 4);
+    d = d.replace(/^0+(?=\d)/, '');
+    el.value = d;
+  }
+  function filterMb(el){
+    var v = el.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+    var firstDot = v.indexOf('.');
+    if(firstDot >= 0){
+      v = v.slice(0, firstDot + 1) + v.slice(firstDot + 1).replace(/\./g, '');
+    }
+    if(v.length > 7) v = v.slice(0, 7);
+    el.value = v;
+  }
+  function submitDone(){
+    var d = parseInt(delInput.value, 10); if(!isFinite(d) || d < 0) d = 0;
+    var k = parseInt(keepInput.value, 10); if(!isFinite(k) || k < 0) k = 0;
+    d = Math.min(d, 9999); k = Math.min(k, 9999);
+    var mbRaw = String(mbInput.value || '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
+    var mb = parseFloat(mbRaw); if(!isFinite(mb) || mb < 0) mb = 0; if(mb > 99999) mb = 99999;
+    mb = Math.round(mb * 10) / 10;
+    delInput.value = String(d);
+    keepInput.value = String(k);
+    if(d === 0 && k === 0){
+      doneErr.hidden = false;
+      doneErr.textContent = '지운 것도 없고 보관한 것도 없다면 아직 정리는 안 된 거야. 하나만이라도 해 보고 다시 눌러 줘! 오늘 폰을 들여다본 것만으로 반은 성공이야 💪';
+      try{ doneErr.scrollIntoView({ block: 'nearest' }); }catch(e){}
+      return;
+    }
+    doneErr.hidden = true;
+    var rec = {
+      id: newId(),
+      ts: Date.now(),
+      mode: timer.mode,
+      keywords: (timer.keywords || []).map(function(x){ return x.text; }),
+      deleted: d,
+      kept: k,
+      mb: mb,
+      trash: !!trashChk.checked
+    };
+    saveRecord(rec);
+    lastRec = rec;
+    lastReward = buildReward(rec);
+    timer.status = 'idle';
+    timer.endTimestamp = null;
+    timer.remainingMs = MODES[timer.mode].ms;
+    timer.keywords = [];
+    saveTimer();
+    renderReward();
+    renderStats();
+    showFlow('reward', true);
+    vibrate(20);
+    if(soundOn) playChime();
+  }
+  function cancelDone(){
+    timer.status = 'idle';
+    timer.endTimestamp = null;
+    timer.remainingMs = MODES[timer.mode].ms;
+    timer.keywords = [];
+    saveTimer();
+    showFlow('setup', true);
+    toast('오늘은 여기까지! 다음에 또 3·6·9 하자.', 1800);
+  }
+
+  /* ======================= records & stats ======================= */
+  function loadTotals(){
+    var t = null;
+    try{ t = JSON.parse(lsGet(P + 'totals') || 'null'); }catch(e){ t = null; }
+    var out = { sessions: 0, deleted: 0, kept: 0, mb: 0 };
+    if(t && typeof t === 'object'){
+      out.sessions = Math.max(0, parseInt(t.sessions, 10) || 0);
+      out.deleted = Math.max(0, parseInt(t.deleted, 10) || 0);
+      out.kept = Math.max(0, parseInt(t.kept, 10) || 0);
+      out.mb = Math.max(0, Math.round((Number(t.mb) || 0) * 10) / 10);
+    }
+    return out;
+  }
+  function loadRecIds(){
+    var arr = null;
+    try{ arr = JSON.parse(lsGet(P + 'rec_ids') || 'null'); }catch(e){ arr = null; }
+    return Array.isArray(arr) ? arr.filter(function(x){ return typeof x === 'string'; }) : [];
+  }
+  function saveRecord(rec){
+    lsSet(P + 'rec_' + rec.id, JSON.stringify(rec));
+    recIds.unshift(rec.id);
+    while(recIds.length > 5){
+      var old = recIds.pop();
+      lsDel(P + 'rec_' + old);
+    }
+    lsSet(P + 'rec_ids', JSON.stringify(recIds));
+    totals = loadTotals();
+    totals.sessions += 1;
+    totals.deleted += rec.deleted;
+    totals.kept += rec.kept;
+    totals.mb = Math.round((totals.mb + rec.mb) * 10) / 10;
+    lsSet(P + 'totals', JSON.stringify(totals));
+    syncChrome();
+  }
+  function buildReward(rec){
+    var branch, praise, kicker;
+    if(rec.kept >= 1 && rec.deleted === 0){
+      branch = 'keep';
+      praise = pick(PRAISE_KEEP);
+      kicker = '보관 ' + rec.kept + '개 · 성공적인 정리!';
+    } else if(rec.kept === 0 || rec.deleted >= rec.kept * 2){
+      branch = 'del';
+      praise = pick(PRAISE_DEL);
+      kicker = '지움 ' + rec.deleted + '개 · 홀가분 정리!';
+    } else {
+      branch = 'bal';
+      praise = pick(PRAISE_BAL);
+      kicker = '지움 ' + rec.deleted + ' · 보관 ' + rec.kept + ' · 균형 정리!';
+    }
+    return { branch: branch, praise: praise, kicker: kicker, coffeeLine: '커피 한 잔 내려 두고 5분 쉬어 가자!' };
+  }
+  function renderReward(){
+    if(!lastRec || !lastReward) return;
+    var r = lastRec, rw = lastReward;
+    rewardStamp.textContent = '정리 성공!';
+    rewardKicker.textContent = rw.kicker;
+    rewardPraise.textContent = rw.praise;
+    rewardSummary.innerHTML =
+      '<div><span>지움</span><b>' + r.deleted + '개</b></div>' +
+      '<div><span>보관</span><b>' + r.kept + '개</b></div>' +
+      '<div><span>비운 용량</span><b>' + (r.mb > 0 ? fmtMb(r.mb) + ' MB' : '—') + '</b></div>';
+    if(r.trash){
+      rewardTrashNote.hidden = true;
+    } else {
+      rewardTrashNote.hidden = false;
+      rewardTrashNote.textContent = '아직 휴지통을 안 비웠다면? 휴지통(최근 삭제된 항목)까지 비워야 실제 용량이 줄어들어!';
+    }
+    coffeeResetState();
+  }
+  function recRowHTML(r){
+    var m = MODES[r.mode] || MODES['3'];
+    var kws = (r.keywords || []).join(' · ');
+    var tags = '';
+    if(r.mb > 0) tags += '<span class="rec-tag">비운 용량 ' + fmtMb(r.mb) + ' MB</span>';
+    tags += r.trash ? '<span class="rec-tag">✓ 휴지통 비움</span>' : '<span class="rec-tag no">휴지통 미비움</span>';
+    return '<li class="rec-row">' +
+      '<div class="rec-top">' +
+        '<span class="rec-mode">' + esc(m.label) + '</span>' +
+        '<span class="rec-date">' + kShort(r.ts) + '</span>' +
+        '<span class="rec-nums">지움 ' + r.deleted + ' · 보관 ' + r.kept + '</span>' +
+      '</div>' +
+      '<div class="rec-kw">' + esc(kws || '키워드 없음') + '</div>' +
+      '<div class="rec-foot">' + tags + '</div>' +
+    '</li>';
+  }
+  function renderStats(){
+    statPill.textContent = '정리 ' + totals.sessions + '판';
+    statSessions.innerHTML = totals.sessions + '<small>판</small>';
+    statDeleted.innerHTML = totals.deleted + '<small>개</small>';
+    statKept.innerHTML = totals.kept + '<small>개</small>';
+    statMb.innerHTML = fmtMb(totals.mb) + '<small>MB</small>';
+
+    var s = totals.sessions;
+    var rounds = Math.floor(s / 10);
+    var fill = s % 10;
+    var showFull = (s > 0 && fill === 0);
+    var boardFill = showFull ? 10 : fill;
+    var cells = '';
+    for(var i = 1; i <= 10; i++){
+      cells += (boardFill >= i)
+        ? '<div class="stamp-cell on" aria-label="' + i + '번째 스탬프 완료">비움</div>'
+        : '<div class="stamp-cell" aria-label="' + i + '번째 스탬프 빈칸">' + i + '</div>';
+    }
+    stampBoard.innerHTML = cells;
+    stampCount.textContent = boardFill + ' / 10';
+    if(showFull){
+      stampMsg.hidden = false;
+      stampMsg.textContent = '🎉 10칸 완성! ' + rounds + '판 돌파 — 다음 판이 열렸어!';
+      stampNextWrap.hidden = false;
+      var nextCells = '';
+      for(var n = 1; n <= 10; n++){
+        nextCells += '<div class="stamp-cell" aria-label="다음 판 ' + n + '번째 빈칸">' + n + '</div>';
+      }
+      stampNextBoard.innerHTML = nextCells;
+    } else if(rounds > 0){
+      stampMsg.hidden = false;
+      stampMsg.textContent = '10칸 완성 ' + rounds + '판 · 지금 ' + fill + '칸째!';
+      stampNextWrap.hidden = true;
+      stampNextBoard.innerHTML = '';
+    } else {
+      stampMsg.hidden = true;
+      stampMsg.textContent = '';
+      stampNextWrap.hidden = true;
+      stampNextBoard.innerHTML = '';
+    }
+
+    var list = '';
+    var count = 0;
+    for(var j = 0; j < recIds.length; j++){
+      var r = null;
+      try{ r = JSON.parse(lsGet(P + 'rec_' + recIds[j]) || 'null'); }catch(e){ r = null; }
+      if(!r) continue;
+      list += recRowHTML(r);
+      count++;
+    }
+    recordCount.textContent = count + '건';
+    recordList.innerHTML = list || '<li class="empty-board"><b>아직 기록이 없어</b><span>한 판 정리하고 나면 여기에 차곡차곡 쌓여!</span></li>';
+    closeResetConfirm();
+  }
+  function closeResetConfirm(){
+    resetStep2.hidden = true;
+    resetRow.hidden = false;
+  }
+  function clearRecords(){
+    for(var i = 0; i < recIds.length; i++) lsDel(P + 'rec_' + recIds[i]);
+    lsDel(P + 'rec_ids');
+    lsDel(P + 'totals');
+    recIds = [];
+    totals = { sessions: 0, deleted: 0, kept: 0, mb: 0 };
+    renderStats();
+    syncChrome();
+    toast('기록을 싹 비웠어. 새 마음으로 다시 시작!', 1800);
+  }
+
+  /* ======================= coffee timer (5분 휴식) ======================= */
+  var COFFEE_MS = 300000;
+  var coffee = { status: 'idle', endTimestamp: null, remainingMs: COFFEE_MS, baseMsg: '한 판 끝! 커피 한 잔 내려 두고 5분만 쉬어 가자.' };
+  function coffeeRemaining(){
+    if(coffee.status === 'running' && coffee.endTimestamp != null) return Math.max(0, coffee.endTimestamp - Date.now());
+    return Math.max(0, coffee.remainingMs);
+  }
+  function renderCoffee(){
+    var rem = coffeeRemaining();
+    coffeeClock.textContent = clockText(rem);
+    coffeeBar.style.width = clamp((rem / COFFEE_MS) * 100, 0, 100) + '%';
+    if(coffee.status === 'running') coffeeStart.textContent = '⏸ 일시정지';
+    else if(coffee.status === 'paused') coffeeStart.textContent = '▶ 재개';
+    else if(coffee.status === 'done') coffeeStart.textContent = '▶ 다시 5분';
+    else coffeeStart.textContent = '▶ 시작';
+  }
+  function coffeeResetState(){
+    coffee.status = 'idle';
+    coffee.endTimestamp = null;
+    coffee.remainingMs = COFFEE_MS;
+    coffeeMsg.textContent = coffee.baseMsg;
+    renderCoffee();
+  }
+  function coffeeToggle(){
+    if(coffee.status === 'running'){
+      var rem = coffeeRemaining();
+      if(rem <= 0){ coffeeFinish(); return; }
+      coffee.remainingMs = rem;
+      coffee.endTimestamp = null;
+      coffee.status = 'paused';
+      primeAudio();
+      renderCoffee();
+    } else if(coffee.status === 'paused'){
+      coffee.endTimestamp = Date.now() + Math.max(1, coffee.remainingMs);
+      coffee.status = 'running';
+      primeAudio();
+      renderCoffee();
+    } else {
+      coffee.endTimestamp = Date.now() + COFFEE_MS;
+      coffee.remainingMs = COFFEE_MS;
+      coffee.status = 'running';
+      coffeeMsg.textContent = '커피 내리는 중... 5분 뒤에 다시 부르면 알려 줄게!';
+      primeAudio();
+      renderCoffee();
+    }
+  }
+  function coffeeFinish(){
+    coffee.status = 'done';
+    coffee.endTimestamp = null;
+    coffee.remainingMs = 0;
+    coffeeMsg.textContent = '☕ 커피타임 끝! 한 잔 마저 하고 다음 사진으로 가자.';
+    if(soundOn) playChime();
+    vibrate([100, 60, 100]);
+    renderCoffee();
+  }
+  function coffeeTick(){
+    if(coffee.status !== 'running') return;
+    var rem = coffeeRemaining();
+    if(rem <= 0){ coffeeFinish(); return; }
+    coffee.remainingMs = rem;
+    if(currentFlow === 'reward') renderCoffee();
+  }
+
+  /* ======================= 아까울 때? & 5초 타이머 ======================= */
+  var DEC_MS = 5000;
+  var dec = { status: 'idle', endTimestamp: null, remainingMs: DEC_MS, lastShown: -1 };
+  var decInterval = 0;
+  function openHelp(){
+    helpModal.hidden = false;
+  }
+  function closeHelp(){ helpModal.hidden = true; }
+  function openDec(){
+    helpModal.hidden = true;
+    decModal.hidden = false;
+    startDec();
+  }
+  function startDec(){
+    clearInterval(decInterval);
+    dec.status = 'running';
+    dec.endTimestamp = Date.now() + DEC_MS;
+    dec.remainingMs = DEC_MS;
+    dec.lastShown = -1;
+    decNum.classList.remove('zero');
+    decMsg.textContent = '5초 시작! 버튼은 언제 눌러도 돼.';
+    decNum.textContent = '5';
+    decInterval = setInterval(decRender, 100);
+  }
+  function decRender(){
+    if(dec.status !== 'running') return;
+    var rem = Math.max(0, dec.endTimestamp - Date.now());
+    dec.remainingMs = rem;
+    var sec = Math.max(0, Math.ceil(rem / 1000));
+    if(sec !== dec.lastShown){
+      dec.lastShown = sec;
+      decNum.textContent = String(sec);
+      if(sec === 0){
+        decNum.classList.add('zero');
+        decMsg.textContent = '시간 끝! 지금 정해!';
+      }
+    }
+    if(rem <= 0){
+      clearInterval(decInterval);
+      dec.status = 'done';
+    }
+  }
+  function closeDec(){
+    clearInterval(decInterval);
+    if(dec.status === 'running') dec.status = 'idle';
+    decModal.hidden = true;
+  }
+  function decChoose(kind){
+    clearInterval(decInterval);
+    dec.status = 'done';
+    var msg = kind === 'del' ? '삭제! 미련 없이 휴지통으로 슝 →'
+            : kind === 'keep' ? '보관! 보관함 앨범 한 곳에 모아 두자 →'
+            : '유지! 이 사진은 남긴다 — 다음 키워드로 →';
+    decMsg.textContent = msg;
+    toast(msg, 1800);
+    vibrate(12);
+    setTimeout(function(){ decModal.hidden = true; }, 650);
+  }
+
+  /* ======================= 4:5 PNG 결과 카드 ======================= */
+  var pngUrl = '', pngName = '', pngBlob = null, pngFile = null;
+  function whenFonts(cb){
+    try{
+      if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+        document.fonts.ready.then(function(){ cb(); }).catch(function(){ cb(); });
+        return;
+      }
+    }catch(e){}
+    cb();
+  }
+  function fitSize(g, text, maxW, base, weight, family){
+    var s = base;
+    while(s > 12){
+      g.font = weight + ' ' + s + 'px ' + family;
+      if(g.measureText(text).width <= maxW) break;
+      s -= 2;
+    }
+    g.font = weight + ' ' + s + 'px ' + family;
+    return s;
+  }
+  function wrapLines(g, text, maxW){
+    var lines = [], cur = '';
+    for(var i = 0; i < text.length; i++){
+      var ch = text.charAt(i);
+      if(cur && g.measureText(cur + ch).width > maxW){
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur += ch;
+      }
+    }
+    if(cur) lines.push(cur);
+    return lines;
+  }
+  function roundRectPath(g, x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  function buildCardCanvas(rec, rw){
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    if(!g) return c;
+    var F_DISPLAY = "'Do Hyeon', 'Pretendard', sans-serif";
+    var F_HEAVY = "'Black Han Sans', 'Do Hyeon', sans-serif";
+    var F_SERIF = "'Hahmlet', 'Nanum Myeongjo', 'Noto Serif KR', serif";
+    var F_BODY = "'Pretendard', sans-serif";
+
+    // paper base + vignette
+    g.fillStyle = '#F4ECD8'; g.fillRect(0, 0, W, H);
+    var vg = g.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 920);
+    vg.addColorStop(0, 'rgba(255,250,235,0.30)');
+    vg.addColorStop(1, 'rgba(140,105,50,0.18)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    // deterministic paper grain
+    var seed = 20261223;
+    function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for(var i = 0; i < 9000; i++){
+      var gx = rnd() * W, gy = rnd() * H, gr = rnd() * 1.5 + 0.3;
+      g.fillStyle = rnd() > 0.5 ? 'rgba(30,43,58,0.05)' : 'rgba(120,90,40,0.06)';
+      g.fillRect(gx, gy, gr, gr);
+    }
+    // frames
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 8; g.strokeRect(36, 36, W - 72, H - 72);
+    g.strokeStyle = '#D94B2B'; g.lineWidth = 3; g.strokeRect(54, 54, W - 108, H - 108);
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 2; g.strokeRect(66, 66, W - 132, H - 132);
+    // 3-colour bands
+    var bars = ['#D94B2B', '#E2A42B', '#1B7A6E'];
+    for(var b = 0; b < 3; b++){
+      g.fillStyle = bars[b];
+      g.fillRect(110 + b * 290, 88, 280, 9);
+      g.fillRect(110 + b * 290, 1198, 280, 9);
+    }
+
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+
+    // kicker
+    g.fillStyle = '#1E2B3A';
+    g.font = '400 32px ' + F_DISPLAY;
+    g.fillText('폰 용량 다 찼어! 랜덤 정리 게임', W / 2, 162);
+
+    // title line 1 (3! 6! 9!) + seal
+    g.font = '400 124px ' + F_HEAVY;
+    g.fillStyle = '#E2A42B';
+    g.fillText('3! 6! 9!', 478 + 5, 286 + 5);
+    g.fillStyle = '#1E2B3A';
+    g.fillText('3! 6! 9!', 478, 286);
+    // seal (round rubber stamp)
+    g.save();
+    g.translate(900, 228);
+    g.rotate(-0.16);
+    g.strokeStyle = '#D94B2B';
+    g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 70, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 57, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#D94B2B';
+    g.font = '400 34px ' + F_DISPLAY;
+    g.fillText('3·6·9', 0, -2);
+    g.font = '800 18px ' + F_BODY;
+    g.fillText('비움', 0, 26);
+    g.restore();
+
+    // title line 2
+    g.fillStyle = '#1E2B3A';
+    g.font = '400 68px ' + F_HEAVY;
+    g.fillText('사진을 지워라', W / 2, 366);
+
+    // dateline
+    var m = MODES[rec.mode] || MODES['3'];
+    g.fillStyle = '#1E2B3A';
+    g.font = '700 28px ' + F_SERIF;
+    g.fillText(kDate(rec.ts) + ' · ' + m.label + ' 모드 · 키워드 ' + (rec.keywords ? rec.keywords.length : 0) + '개', W / 2, 420);
+
+    // dashed rule
+    g.save();
+    g.strokeStyle = 'rgba(30,43,58,.6)'; g.lineWidth = 2.5; g.setLineDash([10, 8]);
+    g.beginPath(); g.moveTo(104, 444); g.lineTo(976, 444); g.stroke();
+    g.restore();
+
+    // keyword box
+    g.fillStyle = '#FBF5E4'; g.fillRect(100, 462, 880, 138);
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 4; g.strokeRect(100, 462, 880, 138);
+    g.textAlign = 'left';
+    g.fillStyle = '#C23E1F';
+    g.font = '400 26px ' + F_DISPLAY;
+    g.fillText('오늘의 키워드', 124, 500);
+    g.textAlign = 'center';
+    g.fillStyle = '#1E2B3A';
+    var kwText = (rec.keywords || []).join(' · ') || '—';
+    g.font = '400 40px ' + F_DISPLAY;
+    var kwLines = wrapLines(g, kwText, 820);
+    if(kwLines.length > 2){ kwLines = kwLines.slice(0, 2); kwLines[1] = kwLines[1].slice(0, Math.max(0, kwLines[1].length - 1)) + '…'; }
+    if(kwLines.length === 1){
+      g.font = '400 42px ' + F_DISPLAY;
+      g.fillText(kwLines[0], W / 2, 566);
+    } else {
+      g.font = '400 34px ' + F_DISPLAY;
+      g.fillText(kwLines[0], W / 2, 546);
+      g.fillText(kwLines[1], W / 2, 588);
+    }
+
+    // big number boxes (지움 / 보관)
+    function drawStatBox(x, label, value, color){
+      var y = 618, w = 420, h = 176;
+      g.fillStyle = '#1E2B3A'; g.fillRect(x + 7, y + 7, w, h);
+      g.fillStyle = '#FFF9EC'; g.fillRect(x, y, w, h);
+      g.strokeStyle = '#1E2B3A'; g.lineWidth = 4; g.strokeRect(x, y, w, h);
+      g.textAlign = 'center';
+      g.fillStyle = '#1E2B3A';
+      g.font = '400 34px ' + F_DISPLAY;
+      g.fillText(label, x + w / 2, y + 52);
+      var numStr = String(value);
+      g.font = '400 104px ' + F_HEAVY;
+      var nw = g.measureText(numStr).width;
+      g.font = '400 40px ' + F_DISPLAY;
+      var uw = g.measureText('개').width;
+      var totalW = nw + 10 + uw;
+      var startX = x + w / 2 - totalW / 2;
+      g.textAlign = 'left';
+      g.fillStyle = color;
+      g.font = '400 104px ' + F_HEAVY;
+      g.fillText(numStr, startX, y + 154);
+      g.font = '400 40px ' + F_DISPLAY;
+      g.fillStyle = '#1E2B3A';
+      g.fillText('개', startX + nw + 10, y + 154);
+      g.textAlign = 'center';
+    }
+    drawStatBox(100, '지움', rec.deleted, '#C23E1F');
+    drawStatBox(560, '보관', rec.kept, '#125E56');
+
+    // MB + trash line
+    g.fillStyle = '#1E2B3A';
+    g.font = '400 32px ' + F_DISPLAY;
+    var mbTxt = (rec.mb > 0) ? ('비운 용량 ' + fmtMb(rec.mb) + ' MB') : '비운 용량 기록 없음';
+    var trashTxt = rec.trash ? ' · 휴지통 비움 ✓' : ' · 휴지통은 아직';
+    g.fillText(mbTxt + trashTxt, W / 2, 850);
+
+    // praise
+    g.fillStyle = '#1E2B3A';
+    g.font = '800 32px ' + F_BODY;
+    var praiseLines = wrapLines(g, rw.praise, 840).slice(0, 2);
+    if(praiseLines.length === 1){
+      g.fillText(praiseLines[0], W / 2, 924);
+    } else {
+      g.fillText(praiseLines[0], W / 2, 906);
+      g.fillText(praiseLines[1], W / 2, 948);
+    }
+
+    // cumulative box
+    g.fillStyle = 'rgba(241,231,207,0.92)'; g.fillRect(100, 986, 880, 84);
+    g.save();
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 3; g.setLineDash([9, 7]);
+    g.strokeRect(100, 986, 880, 84);
+    g.restore();
+    var cum = '누적 정리 ' + totals.sessions + '판 · 지움 ' + totals.deleted + ' · 보관 ' + totals.kept + ' · ' + fmtMb(totals.mb) + ' MB';
+    g.fillStyle = '#1E2B3A';
+    fitSize(g, cum, 820, 34, '400', F_DISPLAY);
+    g.fillText(cum, W / 2, 1037);
+
+    // coffee line strip
+    g.fillStyle = 'rgba(226,164,43,0.36)'; g.fillRect(100, 1090, 880, 64);
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 2.5; g.strokeRect(100, 1090, 880, 64);
+    g.fillStyle = '#125E56';
+    fitSize(g, '☕ ' + rw.coffeeLine, 820, 32, '400', F_DISPLAY);
+    g.fillText('☕ ' + rw.coffeeLine, W / 2, 1132);
+
+    // footer — no box
+    g.fillStyle = '#1E2B3A';
+    g.font = '700 36px ' + F_SERIF;
+    g.fillText('@고요하게여수', W / 2, 1272);
+    return c;
+  }
+  function downloadViaAnchor(url, name){
+    try{
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){
+        try{ if(a.parentNode) a.parentNode.removeChild(a); }catch(e){}
+      }, 1000);
+      toast('🖼 결과 카드 PNG 저장! 앨범·다운로드에서 확인해 봐', 1800);
+    }catch(e){
+      toast('저장이 막히면 미리보기 이미지를 길게 눌러 저장해 줘!', 2000);
+    }
+  }
+  function shareOrDownload(url, file, name){
+    try{
+      if(file && navigator.canShare && navigator.share){
+        var can = false;
+        try{ can = navigator.canShare({ files: [file] }); }catch(e1){ can = false; }
+        if(can){
+          navigator.share({ files: [file], title: '3! 6! 9! 사진을 지워라', text: '오늘의 정리 결과 카드' })
+            .catch(function(err){
+              if(err && err.name === 'AbortError') return; /* 취소는 조용히 */
+              downloadViaAnchor(url, name);
+            });
+          return;
+        }
+      }
+    }catch(e){}
+    downloadViaAnchor(url, name);
+  }
+  function openPngModal(url, isData){
+    if(pngUrl && pngUrl !== url && pngUrl.indexOf('blob:') === 0){
+      try{ URL.revokeObjectURL(pngUrl); }catch(e){}
+    }
+    pngUrl = url;
+    pngImg.src = url;
+    pngModal.hidden = false;
+    pngNote.textContent = '공유·저장이 안 되는 앱 브라우저라면 위 미리보기 이미지를 길게 눌러 사진 앱에 저장하면 돼.';
+  }
+  function closePngModal(){
+    pngModal.hidden = true;
+    var old = pngUrl;
+    pngUrl = '';
+    if(old && old.indexOf('blob:') === 0){
+      setTimeout(function(){ try{ URL.revokeObjectURL(old); }catch(e){} }, 600);
+    }
+  }
+  function showCardBlob(blob, name){
+    var file = null;
+    try{ file = new File([blob], name, { type: 'image/png' }); }catch(e){ file = null; }
+    pngBlob = blob; pngFile = file; pngName = name;
+    var url = URL.createObjectURL(blob);
+    openPngModal(url, false);
+    shareOrDownload(url, file, name);
+  }
+  function showCardDataUrl(c, name){
+    try{
+      var url = c.toDataURL('image/png');
+      pngBlob = null; pngFile = null; pngName = name;
+      openPngModal(url, true);
+      downloadViaAnchor(url, name);
+    }catch(e){
+      toast('결과 카드를 만들지 못했어. 화면을 캡처해 둬!', 2000);
+    }
+  }
+  function generateCard(){
+    if(!lastRec || !lastReward){ toast('먼저 한 판 정리하고 와!'); return; }
+    whenFonts(function(){
+      var c = buildCardCanvas(lastRec, lastReward);
+      var name = '369_사진을지워라_결과카드_' + kFile(lastRec.ts) + '.png';
+      if(c.toBlob){
+        try{
+          c.toBlob(function(blob){
+            if(blob) showCardBlob(blob, name);
+            else showCardDataUrl(c, name);
+          }, 'image/png');
+        }catch(e){ showCardDataUrl(c, name); }
+      } else {
+        showCardDataUrl(c, name);
+      }
+    });
+  }
+
+  /* ======================= events ======================= */
+  // tabs
+  tabBtnHome.addEventListener('click', function(){ setTab('home'); });
+  tabBtnStats.addEventListener('click', function(){ setTab('stats'); });
+
+  // modes
+  for(var mb = 0; mb < modeBtns.length; mb++){
+    (function(btn){
+      btn.addEventListener('click', function(){ selectMode(btn.getAttribute('data-mode')); });
+    })(modeBtns[mb]);
+  }
+  drawBtn.addEventListener('click', function(){
+    drawKeywords();
+    primeAudio();
+    vibrate(8);
+  });
+  myKwAdd.addEventListener('click', addMyKw);
+  myKwInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); addMyKw(); }
+  });
+  myKwInput.addEventListener('input', function(){
+    if(!myKwMsg.hidden && myKwMsg.className.indexOf('err') >= 0) setMyKwMsg('', false);
+  });
+  myKwList.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if(!b) return;
+    var t = b.getAttribute('data-mykw-toggle');
+    if(t){ toggleMyKw(t); return; }
+    var d = b.getAttribute('data-mykw-del');
+    if(d){ delMyKw(d); }
+  });
+  kwListSetup.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.kw-pass') : null;
+    if(!b) return;
+    passSetup(parseInt(b.getAttribute('data-idx'), 10));
+  });
+  kwListTimer.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.kw-pass') : null;
+    if(!b) return;
+    passTimer(parseInt(b.getAttribute('data-idx'), 10));
+  });
+
+  // timer
+  startBtn.addEventListener('click', startTimer);
+  pauseBtn.addEventListener('click', pauseOrResume);
+  earlyBtn.addEventListener('click', earlyFinish);
+  helpBtn.addEventListener('click', openHelp);
+  decBtn.addEventListener('click', openDec);
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    lsSet(P + 'sound', soundOn ? '1' : '0');
+    timer.soundEnabled = soundOn;
+    saveTimer();
+    updateSoundBtn();
+    if(soundOn){ primeAudio(); playChime(); }
+    toast(soundOn ? '🔔 종료 차임벨을 켰어!' : '🔕 종료 차임벨을 껐어!', 1600);
+  });
+
+  // completion input
+  delInput.addEventListener('input', function(){ filterCount(delInput); });
+  keepInput.addEventListener('input', function(){ filterCount(keepInput); });
+  mbInput.addEventListener('input', function(){ filterMb(mbInput); });
+  delInput.addEventListener('blur', function(){ if(delInput.value === '') delInput.value = '0'; });
+  keepInput.addEventListener('blur', function(){ if(keepInput.value === '') keepInput.value = '0'; });
+  doneSubmit.addEventListener('click', submitDone);
+  doneCancel.addEventListener('click', cancelDone);
+
+  // reward
+  coffeeStart.addEventListener('click', coffeeToggle);
+  coffeeReset.addEventListener('click', function(){
+    coffeeResetState();
+    toast('커피타임을 5분으로 되돌렸어!', 1600);
+  });
+  pngBtn.addEventListener('click', generateCard);
+  againBtn.addEventListener('click', function(){
+    curMode = MODES[timer.mode] ? timer.mode : curMode;
+    timer.status = 'idle';
+    timer.endTimestamp = null;
+    timer.remainingMs = MODES[curMode].ms;
+    timer.keywords = [];
+    saveTimer();
+    drawKeywords();
+    showFlow('setup', true);
+    primeAudio();
+  });
+
+  // records reset
+  resetBtn.addEventListener('click', function(){
+    resetRow.hidden = true;
+    resetStep2.hidden = false;
+  });
+  resetNo.addEventListener('click', closeResetConfirm);
+  resetYes.addEventListener('click', function(){ clearRecords(); });
+
+  // modals
+  helpClose.addEventListener('click', closeHelp);
+  helpClose2.addEventListener('click', closeHelp);
+  helpDecBtn.addEventListener('click', openDec);
+  helpModal.addEventListener('click', function(e){ if(e.target === helpModal) closeHelp(); });
+
+  decClose.addEventListener('click', closeDec);
+  decDel.addEventListener('click', function(){ decChoose('del'); });
+  decKeep.addEventListener('click', function(){ decChoose('keep'); });
+  decHold.addEventListener('click', function(){ decChoose('hold'); });
+  decRestart.addEventListener('click', startDec);
+  decModal.addEventListener('click', function(e){ if(e.target === decModal) closeDec(); });
+
+  pngClose.addEventListener('click', closePngModal);
+  pngClose2.addEventListener('click', closePngModal);
+  pngAgain.addEventListener('click', generateCard);
+  pngModal.addEventListener('click', function(e){ if(e.target === pngModal) closePngModal(); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(!pngModal.hidden) closePngModal();
+    else if(!decModal.hidden) closeDec();
+    else if(!helpModal.hidden) closeHelp();
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) restoreTimerOnReturn();
+  });
+  window.addEventListener('pageshow', function(){ restoreTimerOnReturn(); });
+
+  /* ======================= init ======================= */
+  function init(){
+    // 내 키워드 (없으면 빈 배열 유지 — 기본 시드 없음)
+    customKw = loadCustomKw();
+
+    // mode + sound
+    var savedMode = lsGet(P + 'mode');
+    if(MODES[savedMode]) curMode = savedMode;
+    var sRaw = lsGet(P + 'sound');
+    var storedTimerRaw = null;
+    try{ storedTimerRaw = JSON.parse(lsGet(P + 'timer') || 'null'); }catch(e){ storedTimerRaw = null; }
+    if(sRaw === '0') soundOn = false;
+    else if(sRaw === '1') soundOn = true;
+    else soundOn = (storedTimerRaw && typeof storedTimerRaw.soundEnabled === 'boolean') ? storedTimerRaw.soundEnabled : true;
+
+    // setup state (saved or auto-drawn)
+    var setup = null;
+    try{ setup = JSON.parse(lsGet(P + 'setup') || 'null'); }catch(e){ setup = null; }
+    if(setup && MODES[setup.mode] && Array.isArray(setup.keywords)){
+      curMode = String(setup.mode);
+      var kws = [];
+      for(var i = 0; i < setup.keywords.length; i++){
+        var nk = normalizeKw(setup.keywords[i]);
+        if(nk) kws.push(nk);
+      }
+      setupKeywords = kws.slice(0, MODES[curMode].kw);
+    }
+    var recent = null;
+    try{ recent = JSON.parse(lsGet(P + 'deck') || 'null'); }catch(e){ recent = null; }
+    if(Array.isArray(recent)) deckRecent = recent.filter(function(x){ return typeof x === 'string'; });
+
+    totals = loadTotals();
+    recIds = loadRecIds();
+    updateSoundBtn();
+    renderMyKw();
+
+    var shouldDraw = (setupKeywords.length !== MODES[curMode].kw) || !setup;
+    if(shouldDraw && !storedTimerRaw){ drawKeywords(); }
+    else if(shouldDraw){ drawKeywords(); }
+
+    // timer restore (load)
+    var loaded = parseTimer();
+    var loadedStatus = loaded.status;
+    timer = loaded;
+    if(timer.status === 'running' && timer.endTimestamp != null && timer.endTimestamp <= Date.now()){
+      timer.status = 'finished'; timer.endTimestamp = null; timer.remainingMs = 0;
+    }
+    saveTimer();
+
+    // initial tab & flow (활성 타이머·완료 입력 대기 중이면 탭1을 바로 보여 준다)
+    curTab = (ssGet(P + 'tab') === 'stats') ? 'stats' : 'home';
+    if(timer.status === 'running' || timer.status === 'paused' || timer.status === 'finished') curTab = 'home';
+    if(timer.status === 'running' || timer.status === 'paused'){
+      showFlow('timer', false);
+      updateTimerControls();
+    } else if(timer.status === 'finished'){
+      renderInputFlow();
+      showFlow('input', false);
+    } else {
+      showFlow('setup', false);
+    }
+    setTab(curTab, true);
+    renderStats();
+    syncChrome();
+
+    // global tick loop
+    setInterval(tickLoop, 250);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2484 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<!--
+작성: 피클 · 2026-12-21
+단계: 베타1 (신규 제작)
+인풋: 사용자 기획 (#31116·#31135·#31141·#31146)
+핵심: 7080 레트로 시리즈 2탄 — 여기 뒀다!(지정석·사진·랜덤 자리외우기 퀴즈) + 껐나·챙겼나?(보일러 온도 올림/내림·랜덤 방구알림 루틴) + 방금 왜 왔지? 닻
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>여기뒀다! · 방금 뭐 하려 했더라?</title>
+<style>
+  /*
+    이 화면이 될 수 있는 것 세 가지:
+      1) 1980년대 한마음사생대회 수상작을 붙여 둔 복도 게시판 포스터
+      2) 갈색 종이로 싼 손바닥 수첩
+      3) 고무 도장을 늘어놓은 원목 책상
+    이 요청에 맞는 하나: 7080 "한마음사생대회" 포스터 — 삐걱거리는 도화지, 이중 괘선 테두리,
+    검은 판서체 제목, 주홍·청록·겨자 3색 고무 도장.
+    바탕: 삐걱거리는 도화지 #F4ECD8 + 미세 종이결(인라인 SVG 노이즈), 먹 #1E2B3A,
+          포인트 #D94B2B / #1B7A6E / #E2A42B.
+    배치: 맨 위 고정(sticky) 1줄 "방금 왜 왔지?" 닻 띠 → 포스터 마스트헤드 → 표 두 장(탭) →
+          종이 메모 카드. 좁은 화면 1열, 넓은 화면 2열(data-wide).
+  */
+  :root {
+    color-scheme: light dark;
+    --paper: #F4ECD8;
+    --paper-2: #EFE4C8;
+    --card: #FBF5E4;
+    --card-2: #F7EED8;
+    --ink: #1E2B3A;
+    --muted: #4E4A3F;
+    --line: #C8B994;
+    --verm: #D94B2B;
+    --verm-ink: #A32C12;
+    --verm-fill: #C23E21;
+    --teal: #1B7A6E;
+    --teal-ink: #14655B;
+    --on-teal: #FFF8E8;
+    --gold: #E2A42B;
+    --gold-soft: #F2D690;
+    --gold-ink: #7A5200;
+    --cream: #FFF8E8;
+    --done-tint: #E6F0E7;
+    --hard-shadow: rgba(30, 43, 58, .20);
+    --hard-line: rgba(30, 43, 58, .35);
+    --overlay: rgba(30, 43, 58, .58);
+    --anchor-h: 132px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #171E29;
+      --paper-2: #121821;
+      --card: #202A38;
+      --card-2: #1B2432;
+      --ink: #F3E8D0;
+      --muted: #C6BBA4;
+      --line: #4B5158;
+      --verm: #F27757;
+      --verm-ink: #F58B6E;
+      --verm-fill: #C23E21;
+      --teal: #5FC2B2;
+      --teal-ink: #72D2C2;
+      --on-teal: #0F1A1C;
+      --gold: #F0C25C;
+      --gold-soft: #3E3418;
+      --gold-ink: #F0C25C;
+      --cream: #FFF8E8;
+      --done-tint: #1D3A34;
+      --hard-shadow: rgba(0, 0, 0, .5);
+      --hard-line: rgba(243, 232, 208, .35);
+      --overlay: rgba(0, 0, 0, .66);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 16% 10%, var(--paper-2) 0, transparent 42%),
+      radial-gradient(circle at 84% 80%, var(--paper-2) 0, transparent 46%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+  body.modal-open { overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--verm-ink); outline-offset: 2px; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-size: .93em; }
+
+  /* ─────────── 맨 위 고정 닻 띠: 방금 왜 왔지? ─────────── */
+  .anchor-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--card);
+    border-bottom: 4px double var(--ink);
+    box-shadow: 0 10px 18px -16px rgba(30, 43, 58, .65);
+  }
+  .anchor-inner {
+    position: relative;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 6px 12px 8px;
+  }
+  .anchor-row { display: flex; flex-direction: column; gap: 6px; }
+  .anchor-label-wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+  .anchor-title {
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 19px;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    color: var(--ink);
+    padding: 0 3px;
+    background: linear-gradient(transparent 58%, var(--gold-soft) 58%);
+  }
+  .anchor-recent {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    text-align: right;
+  }
+  .anchor-form { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+  .anchor-form input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .anchor-form input::placeholder { color: var(--muted); font-weight: 500; opacity: .8; }
+  .done-stamp-btn {
+    flex: none;
+    min-width: 86px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 21px;
+    letter-spacing: .04em;
+    line-height: 1;
+    color: var(--cream);
+    background: var(--verm-fill);
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .done-stamp-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  .anchor-chips { display: flex; flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px 0; }
+  .anchor-chips::-webkit-scrollbar { display: none; }
+  .anchor-chips .chip { flex: none; white-space: nowrap; padding: 0 10px; font-size: 14.5px; }
+  .chip {
+    min-height: 44px;
+    padding: 0 13px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 2px 2px 0 var(--hard-shadow);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .chip:active { transform: translate(2px, 2px); box-shadow: none; }
+  .chip.is-on { background: var(--ink); color: var(--paper); box-shadow: none; transform: translate(1px, 1px); }
+  .anchor-burst {
+    position: absolute;
+    right: 16px;
+    top: 2px;
+    z-index: 2;
+    display: none;
+    pointer-events: none;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 30px;
+    line-height: 1.1;
+    color: var(--verm-ink);
+    border: 3px solid var(--verm-ink);
+    border-radius: 8px;
+    padding: 2px 10px 3px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 4px var(--verm-ink);
+    opacity: 0;
+    transform: rotate(-7deg) scale(2.2);
+    transform-origin: 100% 50%;
+  }
+  .anchor-burst.show { display: block; animation: burstSlam .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes burstSlam {
+    0% { opacity: 0; transform: rotate(-7deg) scale(2.4); }
+    60% { opacity: 1; transform: rotate(-7deg) scale(.94); }
+    100% { opacity: 1; transform: rotate(-7deg) scale(1); }
+  }
+  .shake { animation: shakeX .28s ease; }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  /* ─────────── 포스터 종이 판 ─────────── */
+  .poster {
+    position: relative;
+    width: calc(100% - 16px);
+    max-width: 1040px;
+    margin: 16px auto 0;
+    padding: 20px 14px 0;
+    background: var(--paper);
+    border: 3.5px solid var(--ink);
+    outline: 1.5px solid var(--ink);
+    outline-offset: -10px;
+    box-shadow: 0 2px 0 var(--hard-shadow), 0 16px 28px -22px rgba(30, 43, 58, .7);
+  }
+  .masthead { text-align: center; padding: 2px 4px 0; }
+  .masthead-ribbon {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 24px 5px;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 14.5px;
+    letter-spacing: .14em;
+    line-height: 1.3;
+    color: var(--paper);
+    background: var(--ink);
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+  }
+  .masthead-title {
+    margin: 8px 0 2px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-weight: 400;
+    font-size: clamp(48px, 13.5vw, 88px);
+    line-height: 1;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    text-shadow: 3px 3px 0 var(--verm), 6px 6px 0 var(--gold);
+  }
+  .masthead-sub {
+    margin: 8px 0 0;
+    font-family: 'Hahmlet', serif;
+    font-size: clamp(14.5px, 4.2vw, 16.5px);
+    font-weight: 600;
+    color: var(--muted);
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .masthead-stamps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    margin-top: 13px;
+  }
+  .stamp {
+    display: inline-block;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 15px;
+    line-height: 1.15;
+    padding: 6px 10px 7px;
+    border: 2.5px solid currentColor;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px currentColor;
+    transform: rotate(var(--rot, -3deg));
+    opacity: .93;
+    white-space: nowrap;
+    background: var(--paper);
+  }
+  .stamp--verm { color: var(--verm-ink); --rot: -4deg; }
+  .stamp--teal { color: var(--teal-ink); --rot: 2.5deg; }
+  .stamp--gold { color: var(--gold-ink); --rot: -1.5deg; }
+  .slam { animation: stampSlam .42s cubic-bezier(.2, 1.5, .4, 1) both; }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: scale(2.1) rotate(var(--rot, -3deg)); }
+    70% { opacity: 1; transform: scale(.94) rotate(var(--rot, -3deg)); }
+    100% { opacity: 1; transform: scale(1) rotate(var(--rot, -3deg)); }
+  }
+
+  /* ─────────── 탭 (표 두 장) ─────────── */
+  .tabs { display: flex; gap: 8px; margin: 16px 0 0; }
+  .tab {
+    flex: 1;
+    min-width: 0;
+    min-height: 54px;
+    padding: 4px 6px;
+    border: 3px solid var(--ink);
+    border-radius: 10px 10px 0 0;
+    background: var(--paper-2);
+    color: var(--ink);
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: clamp(17px, 4.6vw, 21px);
+    line-height: 1.15;
+    letter-spacing: .01em;
+    position: relative;
+    top: 3px;
+  }
+  .tab.is-active {
+    top: 0;
+    background: var(--verm-fill);
+    color: var(--cream);
+    border-bottom-color: var(--ink);
+    box-shadow: inset 0 4px 0 var(--gold);
+  }
+  .tab-panel { border-top: 3px solid var(--ink); padding: 16px 0 6px; }
+
+  .panel-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sec-title { margin: 0; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 25px; line-height: 1.2; }
+  .sec-desc { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+  .card-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title { margin: 0; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.2; }
+  .card-sub { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+  .poster-card {
+    position: relative;
+    background: var(--card);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 4px 4px 0 var(--hard-shadow);
+  }
+
+  /* 공통 버튼 */
+  .btn-ink, .btn-verm, .btn-teal, .btn-plain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.1;
+    transition: transform .06s ease, box-shadow .06s ease;
+    text-align: center;
+  }
+  .btn-ink { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--hard-shadow); }
+  .btn-verm { background: var(--verm-fill); color: var(--cream); font-family: 'Do Hyeon', sans-serif; font-size: 18px; box-shadow: 3px 3px 0 var(--ink); }
+  .btn-teal { background: var(--teal); color: var(--on-teal); box-shadow: 3px 3px 0 var(--ink); }
+  .btn-plain { background: transparent; color: var(--ink); border-width: 2px; }
+  .btn-ink:active, .btn-verm:active, .btn-teal:active, .btn-plain:active { transform: translate(2px, 2px); box-shadow: none; }
+  .btn-sm { min-height: 44px; padding: 0 11px; font-size: 14px; border-radius: 7px; }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+    background: none;
+    border: none;
+    color: var(--teal-ink);
+    font-size: 14.5px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .inline-form { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
+  .inline-form input[type="text"] { flex: 1; min-width: 0; }
+  .inline-form button { flex: none; }
+
+  input[type="text"] {
+    height: 46px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 16px;
+  }
+  input[type="text"]::placeholder { color: var(--muted); opacity: .78; }
+
+  /* ─────────── 탭 1: 여기 뒀다! ─────────── */
+  .add-form { margin-top: 12px; display: grid; gap: 10px; }
+  .field-label { display: block; font-size: 13.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .form-actions { display: flex; gap: 8px; align-items: center; }
+  .form-actions .btn-verm { min-height: 48px; padding: 0 22px; }
+
+  .quiz-card { margin-top: 12px; overflow: hidden; }
+  .quiz-idle { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .quiz-idle-text { min-width: 0; flex: 1 1 200px; }
+  .quiz-title { margin: 0; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.25; }
+  .quiz-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .quiz-best {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 7px 2px;
+    border: 2px solid var(--gold-ink);
+    border-radius: 4px;
+    color: var(--gold-ink);
+    font-weight: 800;
+    transform: rotate(-1.5deg);
+    white-space: nowrap;
+  }
+  .quiz-start { flex: none; min-height: 48px; padding: 0 18px; font-family: 'Do Hyeon', sans-serif; font-size: 18px; font-weight: 400; }
+  .quiz-card.is-live { border-color: var(--ink); box-shadow: 4px 4px 0 var(--gold); }
+  .quiz-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 14px;
+    letter-spacing: .04em;
+    color: var(--verm-ink);
+  }
+  .quiz-kicker span { color: var(--muted); font-family: 'Pretendard', sans-serif; font-weight: 700; font-size: 12.5px; }
+  .quiz-q { margin: 6px 0 10px; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: clamp(21px, 6vw, 27px); line-height: 1.3; }
+  .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .quiz-opt {
+    min-height: 52px;
+    padding: 4px 8px;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 19px;
+    box-shadow: 3px 3px 0 var(--hard-shadow);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .quiz-opt:active { transform: translate(2px, 2px); box-shadow: none; }
+  .quiz-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .quiz-streak { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+
+  .quiz-card.is-result { text-align: center; padding: 18px 14px 12px; }
+  .quiz-card.is-result.is-hit { box-shadow: 4px 4px 0 var(--gold); }
+  .result-stamp {
+    display: inline-block;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(34px, 10vw, 48px);
+    line-height: 1.05;
+    padding: 4px 16px 6px;
+    border: 4px solid currentColor;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5.5px currentColor;
+    transform: rotate(-5deg);
+    background: var(--card);
+    animation: stampSlam .45s cubic-bezier(.2, 1.5, .4, 1) both;
+    --rot: -5deg;
+  }
+  .result-stamp.stamp--verm { --rot: -5deg; }
+  .result-stamp.stamp--teal { --rot: 3deg; }
+  .result-line { margin: 12px 0 0; font-size: 17.5px; font-weight: 700; }
+  .result-line b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 1.12em; color: var(--verm-ink); }
+  .result-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  .quiz-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .quiz-actions .btn-teal { min-height: 48px; padding: 0 20px; font-family: 'Do Hyeon', sans-serif; font-size: 18px; font-weight: 400; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 13px;
+    border-radius: 1px;
+    opacity: 0;
+    animation: confettiFall .95s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(280px) rotate(430deg); }
+  }
+
+  .item-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+  .item-card { padding: 13px 13px 14px; overflow: visible; }
+  .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .item-name {
+    margin: 0;
+    font-family: 'Do Hyeon', sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.25;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .item-head-right { display: flex; align-items: center; gap: 6px; flex: none; }
+  .fixed-badge {
+    min-height: 44px;
+    max-width: 190px;
+    padding: 2px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    box-shadow: 2px 2px 0 var(--hard-shadow);
+  }
+  .fixed-badge b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 16px; color: var(--verm-ink); }
+  .fixed-badge.is-empty { border-style: dashed; color: var(--muted); font-weight: 600; }
+  .fixed-badge.is-empty b { color: var(--gold-ink); font-size: 14px; }
+  .icon-btn {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .icon-btn.is-confirm { background: var(--verm-fill); color: var(--cream); border-color: var(--ink); font-size: 12.5px; }
+  .fixed-edit { margin-top: 8px; padding: 10px; border: 2px dashed var(--ink); border-radius: 8px; background: var(--paper); }
+  .block-label {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: var(--muted);
+  }
+  .spot-chips { margin-top: 5px; }
+  .spot-chip.is-on { background: var(--verm-fill); color: var(--cream); box-shadow: none; transform: translate(1px, 1px); }
+  .current-status {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--ink);
+    min-height: 24px;
+  }
+  .current-status b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 18px; color: var(--verm-ink); }
+  .current-status.is-empty { color: var(--muted); font-size: 14px; }
+  .photo-block { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+  .item-photo {
+    display: block;
+    max-width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: var(--paper-2);
+  }
+  .photo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-photo {
+    min-height: 44px;
+    padding: 0 13px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 var(--hard-shadow);
+  }
+  .photo-hint { font-size: 12.5px; color: var(--muted); }
+  .place-stamp {
+    position: absolute;
+    right: 10px;
+    top: 52px;
+    pointer-events: none;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 19px;
+    line-height: 1.15;
+    padding: 3px 9px 4px;
+    color: var(--verm-ink);
+    border: 2.5px solid var(--verm-ink);
+    border-radius: 6px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 4px var(--verm-ink);
+    animation: stampSlam .42s cubic-bezier(.2, 1.5, .4, 1) both;
+    --rot: -7deg;
+    z-index: 1;
+  }
+
+  /* ─────────── 탭 2: 껐나·챙겼나? ─────────── */
+  .check-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .check-main { display: grid; gap: 14px; min-width: 0; }
+  .check-side { min-width: 0; }
+
+  .boiler-card { overflow: hidden; }
+  .temp-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 10px 0 4px;
+  }
+  .temp-step {
+    width: 54px;
+    height: 54px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 3px 3px 0 var(--hard-shadow);
+  }
+  .temp-step:active { transform: translate(2px, 2px); box-shadow: none; }
+  .temp-display {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    min-width: 142px;
+    padding: 4px 14px 6px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--ink);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .temp-num { font-size: 56px; letter-spacing: -0.04em; color: var(--ink); }
+  .temp-unit { font-size: 24px; margin-left: 2px; color: var(--verm-ink); }
+  .boiler-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .boiler-actions button {
+    min-height: 52px;
+    padding: 4px 4px;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 18px;
+    line-height: 1.1;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .boiler-actions button:active { transform: translate(2px, 2px); box-shadow: none; }
+  .boil-up { background: var(--verm-fill); color: var(--cream); }
+  .boil-down { background: var(--teal); color: var(--on-teal); }
+  .boil-away { background: var(--ink); color: var(--paper); }
+  .boiler-stamp-area { margin-top: 10px; min-height: 48px; display: flex; align-items: center; }
+  .boiler-stamp {
+    display: inline-block;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 18px;
+    line-height: 1.25;
+    padding: 6px 11px 7px;
+    border: 3px solid currentColor;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 4px currentColor;
+    background: var(--card);
+    transform: rotate(var(--rot, -2deg));
+    --rot: -2deg;
+  }
+  .boiler-stamp.stamp--teal { --rot: -2deg; }
+  .boiler-stamp.stamp--verm { --rot: -2deg; }
+  .boiler-stamp.stamp--gold { --rot: -1.5deg; }
+  .stamp-empty { font-size: 13.5px; color: var(--muted); }
+
+  .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .check-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 98px;
+    padding: 9px 11px 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: left;
+    box-shadow: 3px 3px 0 var(--hard-shadow);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .check-card:active { transform: translate(2px, 2px); box-shadow: none; }
+  .check-card.is-done { background: var(--done-tint); }
+  .check-name { font-family: 'Do Hyeon', sans-serif; font-size: 20px; line-height: 1.15; }
+  .check-q { font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.2; }
+  .mini-stamp {
+    display: inline-block;
+    align-self: flex-start;
+    max-width: 100%;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.3;
+    padding: 2px 6px 3px;
+    border: 2px solid var(--teal-ink);
+    border-radius: 5px;
+    color: var(--teal-ink);
+    background: var(--card);
+    transform: rotate(-2.5deg);
+    word-break: keep-all;
+    --rot: -2.5deg;
+  }
+  .tap-hint { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); border-bottom: 1.5px dashed var(--gold-ink); }
+  .card-foot { margin-top: 6px; display: flex; justify-content: flex-end; }
+
+  .routine-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .routine-list { display: grid; gap: 8px; margin-top: 10px; }
+  .routine-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    background: var(--paper);
+    box-shadow: 2px 2px 0 var(--hard-shadow);
+  }
+  .routine-row.is-checked { background: var(--done-tint); }
+  .routine-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 6px 4px 6px 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+  }
+  .routine-box {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid var(--ink);
+    border-radius: 5px;
+    background: var(--card);
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .routine-row.is-checked .routine-box { background: var(--teal); color: var(--on-teal); }
+  .routine-label { font-size: 17.5px; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+  .routine-state { margin-left: auto; flex: none; text-align: right; }
+  .routine-stamp {
+    display: inline-block;
+    font-family: 'Do Hyeon', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 2px 6px 3px;
+    border: 2px solid var(--teal-ink);
+    border-radius: 5px;
+    color: var(--teal-ink);
+    background: var(--card);
+    transform: rotate(-1.5deg);
+  }
+  .routine-stamp.slam { --rot: -1.5deg; }
+  .routine-tap { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .routine-del {
+    flex: none;
+    min-width: 44px;
+    padding: 0 8px;
+    border: none;
+    border-left: 2px dashed var(--line);
+    border-radius: 0 8px 8px 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .routine-del.is-confirm { color: var(--verm-ink); font-size: 12.5px; }
+
+  /* 방구알림 패널 */
+  .alarm-panel {
+    background: var(--gold-soft);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 5px 5px 0 var(--gold);
+  }
+  .alarm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .alarm-title { margin: 0; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.2; }
+  .sound-toggle {
+    min-height: 44px;
+    padding: 0 11px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 var(--hard-shadow);
+  }
+  .sound-toggle[aria-pressed="false"] { background: var(--paper-2); color: var(--muted); text-decoration: line-through; }
+  .alarm-desc { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; }
+  .alarm-desc b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 16px; color: var(--verm-ink); }
+  .alarm-controls { display: grid; gap: 8px; margin-top: 10px; }
+  .alarm-toggle {
+    width: 100%;
+    min-height: 58px;
+    padding: 6px 10px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--verm-fill);
+    color: var(--cream);
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 19px;
+    line-height: 1.2;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .alarm-toggle:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .alarm-toggle.is-on { background: var(--teal); color: var(--on-teal); animation: alarmBlink 1.1s ease-in-out infinite alternate; }
+  @keyframes alarmBlink {
+    from { box-shadow: 4px 4px 0 var(--ink), 0 0 0 0 var(--gold); }
+    to { box-shadow: 4px 4px 0 var(--ink), 0 0 0 5px var(--gold); }
+  }
+  .alarm-test {
+    width: 100%;
+    min-height: 48px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 17px;
+    box-shadow: 3px 3px 0 var(--hard-shadow);
+  }
+  .alarm-test:active { transform: translate(2px, 2px); box-shadow: none; }
+  .alarm-status {
+    margin-top: 10px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 2px dashed var(--ink);
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .alarm-status.is-live { border-style: solid; color: var(--verm-ink); }
+  .alarm-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+  /* ─────────── 방구 팝업 ─────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: var(--overlay);
+  }
+  .fart-modal {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px 16px 16px;
+    text-align: center;
+    background: var(--paper);
+    border: 4px double var(--ink);
+    outline: 2px solid var(--ink);
+    outline-offset: -10px;
+    box-shadow: 8px 8px 0 var(--verm-fill);
+    animation: modalPop .22s ease-out both;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(14px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .fart-kicker {
+    display: inline-block;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 14px;
+    letter-spacing: .08em;
+    padding: 3px 12px 4px;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: 4px;
+  }
+  .fart-stamp {
+    display: block;
+    width: fit-content;
+    margin: 8px auto 2px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 38px;
+    line-height: 1.05;
+    padding: 3px 14px 5px;
+    color: var(--verm-ink);
+    border: 4px solid var(--verm-ink);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5.5px var(--verm-ink);
+    transform: rotate(-6deg);
+    animation: fartWobble .45s ease-in-out infinite alternate;
+  }
+  @keyframes fartWobble {
+    from { transform: rotate(-7deg) scale(1); }
+    to { transform: rotate(-3deg) scale(1.04); }
+  }
+  .fart-title {
+    margin: 10px 0 0;
+    font-family: 'Do Hyeon', sans-serif;
+    font-weight: 400;
+    font-size: clamp(24px, 7.4vw, 30px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .fart-item { color: var(--verm-ink); }
+  .fart-line {
+    margin: 8px 0 0;
+    font-family: 'Hahmlet', serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .fart-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .fart-resolve {
+    width: 100%;
+    min-height: 62px;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--verm-fill);
+    color: var(--cream);
+    font-family: 'Black Han Sans', sans-serif;
+    font-weight: 400;
+    font-size: clamp(20px, 6vw, 24px);
+    line-height: 1.15;
+    letter-spacing: .02em;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .fart-resolve:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .fart-hint { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--verm-ink); }
+
+  /* ─────────── 토스트 · 푸터 ─────────── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 90;
+    max-width: calc(100vw - 32px);
+    padding: 11px 16px;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--hard-shadow);
+    animation: toastIn .2s ease-out both;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .site-footer {
+    margin-top: 22px;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    text-align: center;
+    border-top: 3px double var(--ink);
+  }
+  .footer-series {
+    margin: 0 0 4px;
+    font-family: 'Do Hyeon', sans-serif;
+    font-size: 13px;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  .footer-handle {
+    font-family: 'Hahmlet', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--ink);
+  }
+
+  /* ─────────── 넓은 화면(data-wide) ─────────── */
+  @media (min-width: 760px) {
+    .poster { width: calc(100% - 28px); margin-top: 20px; padding: 24px 22px 0; }
+    .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 759px) {
+    .check-card:last-child:nth-child(odd) { grid-column: span 2; }
+  }
+  @media (min-width: 880px) {
+    .anchor-row { flex-direction: row; align-items: center; gap: 12px; }
+    .anchor-label-wrap { flex-direction: column; align-items: flex-start; gap: 1px; flex: none; }
+    .anchor-recent { text-align: left; max-width: 210px; }
+    .anchor-form { flex: 1 1 auto; }
+    .anchor-chips { flex: none; flex-wrap: nowrap; }
+    .check-layout { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: start; gap: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ 맨 위 고정 닻 띠: 방금 왜 왔지? ══════════ -->
+<header class="anchor-bar" id="anchorBar">
+  <div class="anchor-inner">
+    <div class="anchor-row">
+      <div class="anchor-label-wrap">
+        <span class="anchor-title">방금 왜 왔지?</span>
+        <span class="anchor-recent" id="anchorRecent"></span>
+      </div>
+      <form class="anchor-form" id="anchorForm" autocomplete="off">
+        <input type="text" id="anchorInput" maxlength="40" enterkeyhint="done" placeholder="예: 물 마시러, 약 먹으러…" aria-label="방금 왜 왔는지 한 줄">
+        <button type="submit" class="done-stamp-btn" id="anchorDone">완료!</button>
+      </form>
+      <div class="anchor-chips" id="anchorChips" role="group" aria-label="자주 오는 용무 빠른 칩">
+        <button type="button" class="chip" data-anchor="물 마시러">물 마시러</button>
+        <button type="button" class="chip" data-anchor="충전기">충전기</button>
+        <button type="button" class="chip" data-anchor="약 먹기">약 먹기</button>
+        <button type="button" class="chip" data-anchor="택배 확인">택배 확인</button>
+      </div>
+    </div>
+    <span class="anchor-burst" id="anchorBurst" aria-hidden="true">완료!</span>
+  </div>
+</header>
+
+<main class="poster">
+  <!-- 포스터 마스트헤드 -->
+  <header class="masthead">
+    <div class="masthead-ribbon">제 2 회 · 7080 레트로 기억찾기 대회</div>
+    <h1 class="masthead-title">여기뒀다!</h1>
+    <p class="masthead-sub">"어디 뒀더라?" 그런 날을 위한 한 장의 기억 기록장</p>
+    <div class="masthead-stamps" aria-hidden="true">
+      <span class="stamp stamp--verm">기억력 장원</span>
+      <span class="stamp stamp--teal">껐나? 챙겼나?</span>
+      <span class="stamp stamp--gold">방금 뭐 하려 했더라?</span>
+    </div>
+  </header>
+
+  <!-- 표 두 장 (탭) -->
+  <nav class="tabs" role="tablist" aria-label="기억찾기 메뉴">
+    <button type="button" class="tab is-active" id="tabBtnWhere" role="tab" aria-selected="true" aria-controls="tab-where" data-tab="where">① 여기 뒀다!</button>
+    <button type="button" class="tab" id="tabBtnCheck" role="tab" aria-selected="false" aria-controls="tab-check" data-tab="check" tabindex="-1">② 껐나·챙겼나?</button>
+  </nav>
+
+  <!-- ══════════ 탭 1: 여기 뒀다! ══════════ -->
+  <section class="tab-panel" id="tab-where" role="tabpanel" aria-labelledby="tabBtnWhere">
+    <div class="panel-top">
+      <div>
+        <h2 class="sec-title">여기 뒀다!</h2>
+        <p class="sec-desc">둔 곳을 콕 찍어 두면, 다음엔 3초 만에 찾는다.</p>
+      </div>
+      <button type="button" class="btn-ink" id="addItemToggle" aria-expanded="false" aria-controls="addItemForm">+ 물건 추가</button>
+    </div>
+
+    <form class="add-form poster-card" id="addItemForm" hidden>
+      <div>
+        <label class="field-label" for="newItemName">물건 이름</label>
+        <input type="text" id="newItemName" maxlength="24" placeholder="예: 우산, 충전기, 열쇠">
+      </div>
+      <div>
+        <span class="field-label">지정석 (나중에 정해도 OK)</span>
+        <div class="chip-row" id="newItemFixedChips"></div>
+        <div class="inline-form">
+          <input type="text" id="newItemFixedCustom" maxlength="24" placeholder="직접 입력 (예: 베란다 선반)">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-verm">추가!</button>
+        <button type="button" class="btn-plain" id="addItemCancel">닫기</button>
+      </div>
+    </form>
+
+    <div id="quizBox"></div>
+    <div class="item-grid" id="itemGrid"></div>
+  </section>
+
+  <!-- ══════════ 탭 2: 껐나·챙겼나? ══════════ -->
+  <section class="tab-panel" id="tab-check" role="tabpanel" aria-labelledby="tabBtnCheck" hidden>
+    <div class="check-layout">
+      <div class="check-main">
+
+        <!-- 보일러 온도 -->
+        <section class="poster-card boiler-card" aria-labelledby="boilerTitle">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title" id="boilerTitle">보일러 온도</h2>
+              <p class="card-sub">올렸나? 내렸나?</p>
+            </div>
+          </div>
+          <div class="temp-stage">
+            <button type="button" class="temp-step" id="tempDown" aria-label="보일러 온도 내리기">−</button>
+            <div class="temp-display" aria-live="polite"><span class="temp-num" id="tempVal">22</span><span class="temp-unit">℃</span></div>
+            <button type="button" class="temp-step" id="tempUp" aria-label="보일러 온도 올리기">＋</button>
+          </div>
+          <div class="boiler-actions" role="group" aria-label="보일러 조작 도장">
+            <button type="button" class="boil-up" id="boilUp">올렸다 ↑</button>
+            <button type="button" class="boil-down" id="boilDown">내렸다 ↓</button>
+            <button type="button" class="boil-away" id="boilAway">외출</button>
+          </div>
+          <div class="boiler-stamp-area" id="boilerStamp" aria-live="polite"></div>
+        </section>
+
+        <!-- 껐나? 원탭 도장 -->
+        <section class="poster-card checks-card" aria-labelledby="checksTitle">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title" id="checksTitle">껐나?</h2>
+              <p class="card-sub">한 번 누르면 지금 시각으로 도장이 쾅!</p>
+            </div>
+          </div>
+          <div class="check-grid" id="checkGrid"></div>
+          <div class="card-foot">
+            <button type="button" class="link-btn" id="resetChecks">오늘 껐나 도장 전체 지우기</button>
+          </div>
+        </section>
+
+        <!-- 챙겼나? 루틴 -->
+        <section class="poster-card routine-card" aria-labelledby="routineTitle">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title" id="routineTitle">챙겼나?</h2>
+              <p class="card-sub">외출 전 루틴 — 누르면 쾅! 챙김</p>
+            </div>
+            <div class="routine-tools">
+              <button type="button" class="btn-ink btn-sm" id="addRoutineToggle" aria-expanded="false" aria-controls="addRoutineForm">+ 루틴 추가</button>
+              <button type="button" class="btn-plain btn-sm" id="routineReset">↺ 전체 해제</button>
+            </div>
+          </div>
+          <form class="inline-form" id="addRoutineForm" hidden autocomplete="off">
+            <input type="text" id="newRoutineInput" maxlength="20" placeholder="예: 우산, 마스크, 물병" aria-label="새 루틴 이름">
+            <button type="submit" class="btn-teal btn-sm">추가!</button>
+          </form>
+          <div class="routine-list" id="routineList"></div>
+        </section>
+
+      </div>
+
+      <aside class="check-side">
+        <!-- 랜덤 방구알림 모드 -->
+        <section class="alarm-panel" id="alarmPanel" aria-labelledby="alarmTitle">
+          <div class="alarm-head">
+            <h2 class="alarm-title" id="alarmTitle">💨 랜덤 방구알림</h2>
+            <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">소리 ON</button>
+          </div>
+          <p class="alarm-desc">외출 준비할 때 켜 두면 <b>8~20초마다 랜덤</b>으로 방구가 터진다!<br>미체크 아이템을 <b>해결! 쾅!</b> 할 때까지 <b>뿡~ 푸드득!</b> 소리가 안 꺼진다.</p>
+          <div class="alarm-controls">
+            <button type="button" class="alarm-toggle" id="alarmToggle" aria-pressed="false">외출 준비 방구알림 켜기</button>
+            <button type="button" class="alarm-test" id="fartTest">테스트 방구 1발!</button>
+          </div>
+          <div class="alarm-status" id="alarmStatus" role="status" aria-live="polite">꺼져 있음</div>
+          <p class="alarm-note">※ 화면을 열어 둔 동안에만 작동해. (폰을 끄거나 다른 앱으로 가면 멈춤)</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p class="footer-series">7080 레트로 기억찾기 시리즈 ② · 여기뒀다!</p>
+    <div class="footer-handle">@고요하게여수</div>
+  </footer>
+</main>
+
+<!-- ══════════ 방구알림 팝업 ══════════ -->
+<div class="modal-overlay" id="fartModal" hidden>
+  <div class="fart-modal" role="dialog" aria-modal="true" aria-labelledby="fartTitle">
+    <div class="fart-kicker">뿡~ 푸드득! · 방구알림</div>
+    <div class="fart-stamp" aria-hidden="true">잠깐!</div>
+    <h2 class="fart-title" id="fartTitle">잠깐! [차키] 챙겼나?!</h2>
+    <p class="fart-line" id="fartLine">방구는 거짓말을 안 해! 아직 안 챙겼다!</p>
+    <div class="fart-meta">
+      <span id="fartRemain">미체크 0개 남음</span>
+      <button type="button" class="sound-toggle" id="modalSoundToggle" aria-pressed="true">소리 ON</button>
+    </div>
+    <button type="button" class="fart-resolve" id="fartResolve">해결! 챙겼다 쾅!</button>
+    <p class="fart-hint">해결해야 방구 소리가 꺼져!</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════ 기본 상수 · 유틸 ══════════ */
+  var SPOTS = ['현관', '식탁', '소파', '책상', '가방'];
+  var CHECK_DEFS = [
+    { key: 'gas',   label: '가스불',  verb: '껐나?',   done: '껐음 확인', doneBtn: '껐다' },
+    { key: 'door',  label: '현관문',  verb: '잠겼나?', done: '잠금 확인', doneBtn: '잠갔다' },
+    { key: 'iron',  label: '고데기',  verb: '껐나?',   done: '껐음 확인', doneBtn: '껐다' },
+    { key: 'power', label: '멀티탭',  verb: '껐나?',   done: '껐음 확인', doneBtn: '껐다' },
+    { key: 'med',   label: '약 복용', verb: '먹었나?', done: '복용 확인', doneBtn: '먹었다' }
+  ];
+  var PRAISE = ['장원!', '백점만점!', '번쩍 기억!', '기억력 대장!', '참 잘했어요'];
+  var FART_LINES = [
+    '방구는 거짓말을 안 해! 아직 안 챙겼다!',
+    '문 앞에서 뿡! — 되돌아오게 생겼다!',
+    '장바구니가 텅 비었는데 문을 잡으셨나?',
+    '지금 안 하면 나가서 후회한다, 뿡!',
+    '현관 앞에서 방구가 먼저 나갔다!',
+    '뿡~ 소리가 멈추면 진짜 다 챙긴 거야!'
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      toast('저장 공간이 조금 부족해! 사진 몇 장을 지우면 다시 저장돼.');
+      return false;
+    }
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function sameDay(ts) {
+    if (!ts) return false;
+    var d = new Date(ts), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function stampTime(ts) {
+    var d = new Date(ts), n = new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    if (sameDay(ts)) return '오늘 ' + hh + ':' + mm;
+    var y = d.getFullYear() !== n.getFullYear() ? d.getFullYear() + '.' : '';
+    return y + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hh + ':' + mm;
+  }
+  function clockText(ts) {
+    var d = new Date(ts);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 2800);
+  }
+
+  /* ══════════ 소리 (Web Audio · AudioContext 지원 기기에서만) ══════════ */
+  var ACtor = window.AudioContext || window.webkitAudioContext || null;
+  var actx = null;
+  function ensureAudio() {
+    if (!ACtor) return null;
+    try {
+      if (!actx) actx = new ACtor();
+      if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      return actx;
+    } catch (e) { return null; }
+  }
+  function beep(ctx, freq, t, dur, type, vol) {
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function playPop() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var t = ctx.currentTime + 0.01;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(520, t);
+    o.frequency.exponentialRampToValueAtTime(900, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.1);
+  }
+  function playStamp() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var t = ctx.currentTime + 0.01;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(170, t);
+    o.frequency.exponentialRampToValueAtTime(52, t + 0.14);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.2);
+    beep(ctx, 980, t + 0.08, 0.07, 'square', 0.05);
+  }
+  function playBoing() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var t = ctx.currentTime + 0.01;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(340, t);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.13);
+    o.frequency.exponentialRampToValueAtTime(150, t + 0.28);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.32);
+  }
+  function playFanfare() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var t = ctx.currentTime + 0.02;
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach(function (f, i) {
+      var last = i === notes.length - 1;
+      beep(ctx, f, t + i * 0.095, last ? 0.38 : 0.12, 'square', 0.1);
+      beep(ctx, f / 2, t + i * 0.095, last ? 0.38 : 0.12, 'triangle', 0.08);
+    });
+  }
+  function playAllDone() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var t = ctx.currentTime + 0.02;
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+    notes.forEach(function (f, i) {
+      var last = i === notes.length - 1;
+      beep(ctx, f, t + i * 0.085, last ? 0.42 : 0.1, 'triangle', 0.11);
+      beep(ctx, f / 2, t + i * 0.085, last ? 0.42 : 0.1, 'square', 0.045);
+    });
+  }
+  function playFart() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var t0 = ctx.currentTime + 0.02;
+    var master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(ctx.destination);
+
+    // 본체 "뿡~" — 톱니파 + 떨림 LFO + 저역 통과 필터
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 3;
+    lp.frequency.setValueAtTime(680, t0);
+    lp.frequency.exponentialRampToValueAtTime(260, t0 + 0.45);
+    lp.connect(master);
+
+    var osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(118, t0);
+    osc.frequency.exponentialRampToValueAtTime(72, t0 + 0.16);
+    osc.frequency.linearRampToValueAtTime(90, t0 + 0.24);
+    osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.42);
+
+    var lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(27, t0);
+    var lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(16, t0);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.42, t0 + 0.025);
+    g.gain.setValueAtTime(0.33, t0 + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.44);
+    osc.connect(g); g.connect(lp);
+    osc.start(t0); lfo.start(t0);
+    osc.stop(t0 + 0.46); lfo.stop(t0 + 0.46);
+
+    // "푸드득!" — 짧은 연타 4방
+    var puffs = [0.47, 0.56, 0.645, 0.725];
+    puffs.forEach(function (pt, i) {
+      var o = ctx.createOscillator();
+      o.type = 'square';
+      var f0 = 82 - i * 6;
+      o.frequency.setValueAtTime(f0, t0 + pt);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t0 + pt + 0.065);
+      var gg = ctx.createGain();
+      gg.gain.setValueAtTime(0.0001, t0 + pt);
+      gg.gain.exponentialRampToValueAtTime(0.24 - i * 0.03, t0 + pt + 0.012);
+      gg.gain.exponentialRampToValueAtTime(0.0001, t0 + pt + 0.075);
+      var f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 520;
+      o.connect(gg); gg.connect(f); f.connect(master);
+      o.start(t0 + pt); o.stop(t0 + pt + 0.09);
+    });
+  }
+
+  /* ══════════ 상태 불러오기 (로드할 때 저장하지 않음!) ══════════ */
+  var anchor = lsGet('wii_anchor', null);
+  if (!anchor || typeof anchor !== 'object') anchor = { text: '', lastDone: '', lastDoneAt: 0 };
+  anchor.text = typeof anchor.text === 'string' ? anchor.text.slice(0, 40) : '';
+  anchor.lastDone = typeof anchor.lastDone === 'string' ? anchor.lastDone : '';
+  anchor.lastDoneAt = Number(anchor.lastDoneAt) || 0;
+
+  function defaultItems() {
+    return [
+      { id: 'it_key',   name: '차키',   fixed: '현관', current: null, photo: '' },
+      { id: 'it_glass', name: '안경',   fixed: '책상', current: null, photo: '' },
+      { id: 'it_wallet',name: '지갑',   fixed: '가방', current: null, photo: '' },
+      { id: 'it_ear',   name: '이어폰', fixed: '가방', current: null, photo: '' },
+      { id: 'it_remote',name: '리모컨', fixed: '소파', current: null, photo: '' },
+      { id: 'it_med',   name: '약',     fixed: '식탁', current: null, photo: '' }
+    ];
+  }
+  function normalizeItems(arr) {
+    if (!Array.isArray(arr)) return null;
+    return arr.filter(function (it) { return it && typeof it === 'object' && typeof it.name === 'string'; }).map(function (it, idx) {
+      var cur = it.current && typeof it.current === 'object' && typeof it.current.spot === 'string' && it.current.spot
+        ? { spot: String(it.current.spot).slice(0, 24), at: Number(it.current.at) || Date.now() }
+        : null;
+      return {
+        id: typeof it.id === 'string' && it.id ? it.id : 'it_' + idx + '_' + Date.now(),
+        name: String(it.name).slice(0, 24),
+        fixed: typeof it.fixed === 'string' ? it.fixed.slice(0, 24) : '',
+        current: cur,
+        photo: typeof it.photo === 'string' && it.photo.indexOf('data:image/') === 0 ? it.photo : ''
+      };
+    });
+  }
+  var items = normalizeItems(lsGet('wii_items', null));
+  if (!items) items = defaultItems();
+
+  var boiler = lsGet('wii_boiler', null);
+  if (!boiler || typeof boiler !== 'object') boiler = { temp: 22, last: null };
+  boiler.temp = Math.min(35, Math.max(5, Number(boiler.temp) || 22));
+  if (!boiler.last || typeof boiler.last !== 'object') boiler.last = null;
+  else boiler.last = { action: String(boiler.last.action || 'down'), temp: Number(boiler.last.temp) || 22, at: Number(boiler.last.at) || 0 };
+
+  var checks = lsGet('wii_checks', null);
+  if (!checks || typeof checks !== 'object') checks = {};
+
+  function defaultRoutine() {
+    return [
+      { id: 'r_key',    label: '차키',     checked: false, at: 0 },
+      { id: 'r_phone',  label: '휴대폰',   checked: false, at: 0 },
+      { id: 'r_ear',    label: '이어폰',   checked: false, at: 0 },
+      { id: 'r_wallet', label: '지갑',     checked: false, at: 0 },
+      { id: 'r_card',   label: '교통카드', checked: false, at: 0 },
+      { id: 'r_cash',   label: '현금',     checked: false, at: 0 },
+      { id: 'r_bag',    label: '장바구니', checked: false, at: 0 },
+      { id: 'r_book',   label: '빌린 책',  checked: false, at: 0 }
+    ];
+  }
+  function normalizeRoutine(arr) {
+    if (!Array.isArray(arr)) return null;
+    return arr.filter(function (r) { return r && typeof r === 'object' && typeof r.label === 'string'; }).map(function (r, idx) {
+      return {
+        id: typeof r.id === 'string' && r.id ? r.id : 'r_' + idx + '_' + Date.now(),
+        label: String(r.label).slice(0, 20),
+        checked: !!r.checked,
+        at: Number(r.at) || 0
+      };
+    });
+  }
+  var routine = normalizeRoutine(lsGet('wii_routine', null));
+  if (!routine) routine = defaultRoutine();
+
+  var soundOn = lsGet('wii_sound', true);
+  if (soundOn === null || soundOn === undefined) soundOn = true;
+  soundOn = soundOn !== false;
+
+  var quiz = lsGet('wii_quiz', null);
+  if (!quiz || typeof quiz !== 'object') quiz = { streak: 0, best: 0 };
+  quiz = { streak: Number(quiz.streak) || 0, best: Number(quiz.best) || 0 };
+
+  function saveItems() { return lsSet('wii_items', items); }
+  function saveAnchor() { return lsSet('wii_anchor', anchor); }
+  function saveBoiler() { return lsSet('wii_boiler', boiler); }
+  function saveChecks() { return lsSet('wii_checks', checks); }
+  function saveRoutine() { return lsSet('wii_routine', routine); }
+  function saveSound() { return lsSet('wii_sound', soundOn); }
+  function saveQuiz() { return lsSet('wii_quiz', quiz); }
+
+  /* ══════════ 맨 위 닻 띠 ══════════ */
+  var anchorInput = $('anchorInput');
+  var anchorForm = $('anchorForm');
+  var anchorChips = $('anchorChips');
+  var anchorRecent = $('anchorRecent');
+  var anchorSaveTimer = null;
+
+  anchorInput.value = anchor.text || '';
+
+  function updateAnchorChipStates() {
+    var v = anchorInput.value.trim();
+    Array.prototype.forEach.call(anchorChips.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('is-on', v !== '' && c.dataset.anchor === v);
+    });
+  }
+  function renderAnchorRecent() {
+    anchorRecent.textContent = anchor.lastDone
+      ? '직전 완료: ' + anchor.lastDone + ' · ' + stampTime(anchor.lastDoneAt)
+      : '';
+  }
+  anchorInput.addEventListener('input', function () {
+    anchor.text = anchorInput.value.slice(0, 40);
+    updateAnchorChipStates();
+    if (anchorSaveTimer) clearTimeout(anchorSaveTimer);
+    anchorSaveTimer = setTimeout(function () { saveAnchor(); }, 250);
+  });
+  anchorChips.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-anchor]');
+    if (!chip) return;
+    var val = chip.dataset.anchor;
+    anchorInput.value = val;
+    anchor.text = val;
+    saveAnchor();
+    updateAnchorChipStates();
+    playPop();
+  });
+  anchorForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = anchorInput.value.trim();
+    if (!text) {
+      anchorInput.classList.remove('shake');
+      void anchorInput.offsetWidth;
+      anchorInput.classList.add('shake');
+      toast('뭘 하러 왔는지 먼저 적어 줘!');
+      anchorInput.focus();
+      return;
+    }
+    anchor.lastDone = text;
+    anchor.lastDoneAt = Date.now();
+    anchor.text = '';
+    anchorInput.value = '';
+    saveAnchor();
+    updateAnchorChipStates();
+    renderAnchorRecent();
+    ensureAudio();
+    playStamp();
+    buzz([35, 25, 70]);
+    var burst = $('anchorBurst');
+    burst.classList.remove('show');
+    void burst.offsetWidth;
+    burst.classList.add('show');
+    setTimeout(function () { burst.classList.remove('show'); }, 1400);
+  });
+
+  /* ══════════ 탭 전환 ══════════ */
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panelWhere = $('tab-where');
+  var panelCheck = $('tab-check');
+
+  function showTab(name, remember) {
+    var isWhere = name !== 'check';
+    tabBtns.forEach(function (b) {
+      var on = (b.dataset.tab === 'where') === isWhere;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    panelWhere.hidden = !isWhere;
+    panelCheck.hidden = isWhere;
+    if (remember !== false) {
+      try { sessionStorage.setItem('wii_tab', isWhere ? 'where' : 'check'); } catch (e) {}
+    }
+  }
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.dataset.tab); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        var next = b.dataset.tab === 'where' ? 'check' : 'where';
+        showTab(next);
+        var nb = tabBtns.filter(function (x) { return x.dataset.tab === next; })[0];
+        if (nb) nb.focus();
+      }
+    });
+  });
+
+  /* ══════════ 탭 1: 여기 뒀다! — 물건 추가 폼 ══════════ */
+  var addItemToggle = $('addItemToggle');
+  var addItemForm = $('addItemForm');
+  var addItemCancel = $('addItemCancel');
+  var newItemName = $('newItemName');
+  var newItemFixedChips = $('newItemFixedChips');
+  var newItemFixedCustom = $('newItemFixedCustom');
+  var addFixedDraft = '';
+
+  function renderNewItemChips() {
+    newItemFixedChips.innerHTML = SPOTS.map(function (s) {
+      return '<button type="button" class="chip' + (addFixedDraft === s ? ' is-on' : '') + '" data-add-fixed="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('');
+  }
+  newItemFixedChips.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-add-fixed]');
+    if (!c) return;
+    addFixedDraft = (addFixedDraft === c.dataset.addFixed) ? '' : c.dataset.addFixed;
+    renderNewItemChips();
+    playPop();
+  });
+  addItemToggle.addEventListener('click', function () {
+    var open = addItemForm.hidden;
+    addItemForm.hidden = !open;
+    addItemToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { try { newItemName.focus(); } catch (e) {} }
+  });
+  addItemCancel.addEventListener('click', function () {
+    addItemForm.hidden = true;
+    addItemToggle.setAttribute('aria-expanded', 'false');
+  });
+  addItemForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = newItemName.value.trim().slice(0, 24);
+    if (!name) {
+      toast('물건 이름을 먼저 적어 줘!');
+      newItemName.focus();
+      return;
+    }
+    var customFixed = newItemFixedCustom.value.trim().slice(0, 24);
+    var fixed = customFixed || addFixedDraft || '';
+    items.push({
+      id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      name: name,
+      fixed: fixed,
+      current: null,
+      photo: ''
+    });
+    saveItems();
+    newItemName.value = '';
+    newItemFixedCustom.value = '';
+    addFixedDraft = '';
+    renderNewItemChips();
+    addItemForm.hidden = true;
+    addItemToggle.setAttribute('aria-expanded', 'false');
+    playStamp();
+    toast('물건 추가 완료! 둔 곳을 콕 찍어 두자.');
+    renderItems();
+    renderQuiz();
+  });
+
+  /* ══════════ 탭 1: 자리 외우기 랜덤 퀴즈 ══════════ */
+  var quizBox = $('quizBox');
+  var quizState = null;
+
+  function pickQuizItem(excludeId) {
+    var pool = items.filter(function (it) { return !!it.fixed; });
+    if (excludeId && pool.length > 1) pool = pool.filter(function (it) { return it.id !== excludeId; });
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function makeConfetti() {
+    var cols = ['var(--verm)', 'var(--teal)', 'var(--gold)'];
+    var html = '';
+    for (var i = 0; i < 12; i++) {
+      html += '<i class="confetti-piece" style="left:' + (6 + Math.floor(Math.random() * 88)) + '%;background:' + cols[i % 3] + ';animation-delay:' + (Math.random() * 0.18).toFixed(2) + 's"></i>';
+    }
+    return html;
+  }
+  function startQuizNew(excludeId) {
+    var item = pickQuizItem(excludeId);
+    if (!item) { toast('지정석을 먼저 정해 줘!'); return; }
+    var wrong = [];
+    SPOTS.forEach(function (s) { if (s !== item.fixed) wrong.push(s); });
+    items.forEach(function (it) {
+      if (it.id === item.id) return;
+      if (it.fixed) wrong.push(it.fixed);
+      if (it.current && it.current.spot) wrong.push(it.current.spot);
+    });
+    var uniq = [];
+    wrong.forEach(function (s) { if (s && s !== item.fixed && uniq.indexOf(s) === -1) uniq.push(s); });
+    shuffle(uniq);
+    var wrongCount = Math.min(uniq.length, Math.random() < 0.55 ? 3 : 2);
+    if (wrongCount < 2) wrongCount = Math.min(uniq.length, 2);
+    var options = shuffle([item.fixed].concat(uniq.slice(0, wrongCount)));
+    quizState = {
+      itemId: item.id,
+      name: item.name,
+      answer: item.fixed,
+      options: options,
+      picked: null,
+      hit: false,
+      praise: '',
+      confetti: ''
+    };
+    renderQuiz();
+  }
+  function renderQuiz() {
+    if (!quizBox) return;
+    var bestTag = quiz.best > 0 ? '<span class="quiz-best">최고 연속 정답 ' + quiz.best + '문제</span>' : '';
+    if (!quizState) {
+      var hasFixed = items.some(function (it) { return !!it.fixed; });
+      quizBox.innerHTML =
+        '<div class="quiz-card poster-card">' +
+          '<div class="quiz-idle">' +
+            '<div class="quiz-idle-text">' +
+              '<h3 class="quiz-title">🎲 자리 외우기 랜덤 퀴즈</h3>' +
+              '<p class="quiz-sub">' + (hasFixed ? '지정석을 정해 둔 물건이 랜덤 출제! 맞히면 도장이 쾅! ' + bestTag : '물건의 지정석을 먼저 정해 주면 퀴즈가 열려!') + '</p>' +
+            '</div>' +
+            '<button type="button" class="btn-teal quiz-start" data-act="quiz-start"' + (hasFixed ? '' : ' disabled') + '>퀴즈 내줘!</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+    var q = quizState;
+    if (q.picked === null) {
+      quizBox.innerHTML =
+        '<div class="quiz-card poster-card is-live">' +
+          '<div class="quiz-kicker">자리 외우기 랜덤 퀴즈 <span>지정석은 어디?</span></div>' +
+          '<h3 class="quiz-q">[' + esc(q.name) + ']의 지정석은 어디?</h3>' +
+          '<div class="quiz-options">' + q.options.map(function (o) {
+            return '<button type="button" class="quiz-opt" data-act="quiz-answer" data-choice="' + esc(o) + '">' + esc(o) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="quiz-foot">' +
+            '<span class="quiz-streak">' + (quiz.streak > 0 ? '연속 ' + quiz.streak + '문제 정답 중!' : '차분히 떠올려 봐!') + '</span>' +
+            '<button type="button" class="link-btn" data-act="quiz-quit">그만두기</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+    var hit = q.hit;
+    quizBox.innerHTML =
+      '<div class="quiz-card poster-card is-result ' + (hit ? 'is-hit' : 'is-miss') + '">' +
+        (hit ? '<div class="confetti" aria-hidden="true">' + q.confetti + '</div>' : '') +
+        '<div class="result-stamp ' + (hit ? 'stamp--verm' : 'stamp--teal') + '">' + esc(hit ? q.praise : '아까워!') + '</div>' +
+        '<p class="result-line">' + (hit
+          ? '정답! <b>' + esc(q.name) + '</b>의 지정석은 <b>' + esc(q.answer) + '</b>'
+          : '아쉽다! <b>' + esc(q.name) + '</b>의 지정석은 <b>' + esc(q.answer) + '</b>') + '</p>' +
+        '<p class="result-sub">' + (hit
+          ? '연속 ' + quiz.streak + '문제 정답! · 최고 ' + quiz.best + '문제'
+          : '누르면 다음 문제가 나와. 이번 건 잊지 말자!') + '</p>' +
+        '<div class="quiz-actions">' +
+          '<button type="button" class="btn-teal" data-act="quiz-next">다음 문제</button>' +
+          '<button type="button" class="link-btn" data-act="quiz-quit">그만두기</button>' +
+        '</div>' +
+      '</div>';
+  }
+  quizBox.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.dataset.act;
+    if (act === 'quiz-start') {
+      ensureAudio();
+      startQuizNew(null);
+    } else if (act === 'quiz-answer') {
+      if (!quizState || quizState.picked !== null) return;
+      var choice = el.dataset.choice;
+      quizState.picked = choice;
+      quizState.hit = choice === quizState.answer;
+      if (quizState.hit) {
+        quiz.streak += 1;
+        if (quiz.streak > quiz.best) quiz.best = quiz.streak;
+        quizState.praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+        quizState.confetti = makeConfetti();
+        saveQuiz();
+        ensureAudio();
+        playFanfare();
+        buzz([35, 25, 35, 25, 80]);
+      } else {
+        quiz.streak = 0;
+        saveQuiz();
+        ensureAudio();
+        playBoing();
+        buzz([60]);
+      }
+      renderQuiz();
+    } else if (act === 'quiz-next') {
+      ensureAudio();
+      startQuizNew(quizState ? quizState.itemId : null);
+    } else if (act === 'quiz-quit') {
+      quizState = null;
+      renderQuiz();
+    }
+  });
+
+  /* ══════════ 탭 1: 물건 카드 목록 ══════════ */
+  var itemGrid = $('itemGrid');
+  var editingFixedId = null;
+  var confirmDelId = null;
+  var justItemId = null;
+  var delResetTimer = null;
+
+  function itemCardHtml(it) {
+    var cur = it.current;
+    var spotChips = SPOTS.map(function (s) {
+      var on = cur && cur.spot === s;
+      return '<button type="button" class="chip spot-chip' + (on ? ' is-on' : '') + '" data-act="spot" data-spot="' + esc(s) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(s) + '</button>';
+    }).join('');
+    var fixedChips = SPOTS.map(function (s) {
+      return '<button type="button" class="chip' + (it.fixed === s ? ' is-on' : '') + '" data-act="set-fixed" data-spot="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('');
+    var fixedBadge = it.fixed
+      ? '지정석 · <b>' + esc(it.fixed) + '</b>'
+      : '지정석 없음 · <b>정하기</b>';
+    var fixedEdit = editingFixedId === it.id
+      ? '<div class="fixed-edit">' +
+          '<div class="chip-row">' + fixedChips + '</div>' +
+          '<div class="inline-form">' +
+            '<input type="text" class="fixed-custom-input" maxlength="24" placeholder="직접 입력 (예: 베란다 선반)">' +
+            '<button type="button" class="btn-teal btn-sm" data-act="set-fixed-custom">정하기</button>' +
+          '</div>' +
+        '</div>'
+      : '';
+    var statusHtml = cur
+      ? '방금 둔 곳: <b>' + esc(cur.spot) + '</b> · <span class="mono">' + esc(stampTime(cur.at)) + '</span>'
+      : '아직 둔 곳을 기록 안 했어';
+    var photoHtml = it.photo
+      ? '<img class="item-photo" src="' + it.photo + '" alt="' + esc(it.name) + ' 둔 자리 사진">' +
+        '<div class="photo-actions">' +
+          '<button type="button" class="btn-photo" data-act="photo">📷 사진 바꾸기</button>' +
+          '<button type="button" class="link-btn" data-act="del-photo">사진 지우기</button>' +
+        '</div>'
+      : '<div class="photo-actions">' +
+          '<button type="button" class="btn-photo" data-act="photo">📷 사진 남기기</button>' +
+          '<span class="photo-hint">폰 카메라로 1장 · 가볍게 320px 저장</span>' +
+        '</div>';
+    var delLabel = confirmDelId === it.id ? '정말?' : '✕';
+    var placeStamp = justItemId === it.id
+      ? '<span class="place-stamp" data-stamp-id="' + esc(it.id) + '" aria-hidden="true">여기 뒀다!</span>'
+      : '';
+    return '<article class="item-card poster-card" data-id="' + esc(it.id) + '">' +
+      '<div class="item-head">' +
+        '<h3 class="item-name">' + esc(it.name) + '</h3>' +
+        '<div class="item-head-right">' +
+          '<button type="button" class="fixed-badge' + (it.fixed ? '' : ' is-empty') + '" data-act="edit-fixed" aria-label="' + esc(it.name) + ' 지정석 바꾸기">' + fixedBadge + '</button>' +
+          '<button type="button" class="icon-btn' + (confirmDelId === it.id ? ' is-confirm' : '') + '" data-act="del-item" aria-label="' + esc(it.name) + ' 지우기">' + delLabel + '</button>' +
+        '</div>' +
+      '</div>' +
+      fixedEdit +
+      '<div class="current-block">' +
+        '<div class="block-label">방금 둔 곳</div>' +
+        '<div class="chip-row spot-chips">' + spotChips + '</div>' +
+        '<div class="inline-form">' +
+          '<input type="text" class="spot-custom-input" maxlength="24" placeholder="직접 입력 (예: 세탁기 위)">' +
+          '<button type="button" class="btn-ink btn-sm" data-act="spot-custom">기록</button>' +
+        '</div>' +
+        '<div class="current-status' + (cur ? '' : ' is-empty') + '">' + statusHtml + '</div>' +
+      '</div>' +
+      '<div class="photo-block">' + photoHtml +
+        '<input type="file" class="photo-input" data-id="' + esc(it.id) + '" accept="image/*" capture="environment" hidden>' +
+      '</div>' +
+      placeStamp +
+    '</article>';
+  }
+  function renderItems() {
+    itemGrid.innerHTML = items.map(itemCardHtml).join('');
+  }
+  function schedulePlaceStampClear(id) {
+    setTimeout(function () {
+      var stamp = itemGrid.querySelector('.place-stamp[data-stamp-id="' + id + '"]');
+      if (stamp && stamp.parentNode) stamp.parentNode.removeChild(stamp);
+      if (justItemId === id) justItemId = null;
+    }, 1700);
+  }
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('no file')); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('image')); };
+        img.onload = function () {
+          try {
+            var MAX = 320;
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) { reject(new Error('size')); return; }
+            var scale = Math.min(1, MAX / Math.max(w, h));
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          } catch (err) { reject(err); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function handlePhotoInput(input) {
+    var id = input.dataset.id;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    compressImage(file).then(function (dataUrl) {
+      var it = items.filter(function (x) { return x.id === id; })[0];
+      if (!it) return;
+      it.photo = dataUrl;
+      var ok = saveItems();
+      if (ok) toast('사진 저장 완료! 320px로 가볍게 줄여 뒀어.');
+      renderItems();
+    }).catch(function () {
+      toast('사진을 읽지 못했어. 다른 사진으로 해볼래?');
+      input.value = '';
+    });
+  }
+  itemGrid.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var card = el.closest('.item-card');
+    if (!card) return;
+    var id = card.dataset.id;
+    var it = items.filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    var act = el.dataset.act;
+
+    if (act === 'photo') {
+      var input = card.querySelector('.photo-input');
+      if (input) input.click();
+      return;
+    }
+    if (act === 'edit-fixed') {
+      editingFixedId = (editingFixedId === id) ? null : id;
+      renderItems();
+      return;
+    }
+    if (act === 'set-fixed') {
+      it.fixed = el.dataset.spot;
+      editingFixedId = null;
+      saveItems();
+      playStamp();
+      renderItems();
+      renderQuiz();
+      toast(it.name + ' 지정석: ' + it.fixed);
+      return;
+    }
+    if (act === 'set-fixed-custom') {
+      var fInput = card.querySelector('.fixed-custom-input');
+      var fVal = fInput ? fInput.value.trim().slice(0, 24) : '';
+      if (!fVal) { toast('지정석 이름을 적어 줘!'); if (fInput) fInput.focus(); return; }
+      it.fixed = fVal;
+      editingFixedId = null;
+      saveItems();
+      playStamp();
+      renderItems();
+      renderQuiz();
+      toast(it.name + ' 지정석: ' + fVal);
+      return;
+    }
+    if (act === 'del-item') {
+      if (confirmDelId === id) {
+        items = items.filter(function (x) { return x.id !== id; });
+        confirmDelId = null;
+        if (editingFixedId === id) editingFixedId = null;
+        if (quizState && quizState.itemId === id) quizState = null;
+        saveItems();
+        renderItems();
+        renderQuiz();
+        toast(it.name + ' 삭제했어.');
+      } else {
+        confirmDelId = id;
+        renderItems();
+        if (delResetTimer) clearTimeout(delResetTimer);
+        delResetTimer = setTimeout(function () {
+          if (confirmDelId === id) { confirmDelId = null; renderItems(); }
+        }, 3200);
+      }
+      return;
+    }
+    if (act === 'spot') {
+      it.current = { spot: el.dataset.spot, at: Date.now() };
+      saveItems();
+      justItemId = id;
+      renderItems();
+      playStamp();
+      buzz([25, 15, 50]);
+      schedulePlaceStampClear(id);
+      return;
+    }
+    if (act === 'spot-custom') {
+      var sInput = card.querySelector('.spot-custom-input');
+      var sVal = sInput ? sInput.value.trim().slice(0, 24) : '';
+      if (!sVal) { toast('둔 곳 이름을 적어 줘!'); if (sInput) sInput.focus(); return; }
+      it.current = { spot: sVal, at: Date.now() };
+      saveItems();
+      justItemId = id;
+      renderItems();
+      playStamp();
+      buzz([25, 15, 50]);
+      schedulePlaceStampClear(id);
+      return;
+    }
+    if (act === 'del-photo') {
+      it.photo = '';
+      saveItems();
+      renderItems();
+      toast('사진을 지웠어.');
+    }
+  });
+  itemGrid.addEventListener('change', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('photo-input')) {
+      handlePhotoInput(e.target);
+    }
+  });
+  itemGrid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var target = e.target;
+    if (!target || !target.classList) return;
+    var card = target.closest('.item-card');
+    if (!card) return;
+    if (target.classList.contains('spot-custom-input')) {
+      e.preventDefault();
+      var btn = card.querySelector('[data-act="spot-custom"]');
+      if (btn) btn.click();
+    } else if (target.classList.contains('fixed-custom-input')) {
+      e.preventDefault();
+      var btn2 = card.querySelector('[data-act="set-fixed-custom"]');
+      if (btn2) btn2.click();
+    }
+  });
+
+  /* ══════════ 탭 2: 보일러 온도 ══════════ */
+  var tempVal = $('tempVal');
+  var boilerStamp = $('boilerStamp');
+  var boilerAnimate = false;
+
+  function boilerStampText(l) {
+    if (l.action === 'up') return stampTime(l.at) + ' ' + l.temp + '℃로 올림 확인';
+    if (l.action === 'down') return stampTime(l.at) + ' ' + l.temp + '℃로 내림 확인';
+    return stampTime(l.at) + ' ' + l.temp + '℃ 외출 모드 확인';
+  }
+  function renderBoiler() {
+    tempVal.textContent = String(boiler.temp);
+    if (!boiler.last) {
+      boilerStamp.innerHTML = '<span class="stamp-empty">− ＋ 로 온도를 맞춘 뒤, 아래에서 한 일을 눌러 도장 찍기</span>';
+      return;
+    }
+    var l = boiler.last;
+    var cls = l.action === 'up' ? 'stamp--verm' : (l.action === 'down' ? 'stamp--teal' : 'stamp--gold');
+    boilerStamp.innerHTML = '<span class="boiler-stamp ' + cls + (boilerAnimate ? ' slam' : '') + '">' + esc(boilerStampText(l)) + '</span>';
+    boilerAnimate = false;
+  }
+  function changeTemp(delta) {
+    var next = Math.min(35, Math.max(5, boiler.temp + delta));
+    if (next === boiler.temp) {
+      toast(next === 35 ? '최고 35℃까지야!' : '최저 5℃까지야!');
+      return;
+    }
+    boiler.temp = next;
+    saveBoiler();
+    ensureAudio();
+    playPop();
+    renderBoiler();
+  }
+  $('tempDown').addEventListener('click', function () { changeTemp(-1); });
+  $('tempUp').addEventListener('click', function () { changeTemp(1); });
+  function stampBoiler(action) {
+    boiler.last = { action: action, temp: boiler.temp, at: Date.now() };
+    boilerAnimate = true;
+    saveBoiler();
+    ensureAudio();
+    playStamp();
+    buzz([30, 20, 60]);
+    renderBoiler();
+  }
+  $('boilUp').addEventListener('click', function () { stampBoiler('up'); });
+  $('boilDown').addEventListener('click', function () { stampBoiler('down'); });
+  $('boilAway').addEventListener('click', function () { stampBoiler('away'); });
+
+  /* ══════════ 탭 2: 껐나? 원탭 도장 ══════════ */
+  var checkGrid = $('checkGrid');
+  var justCheckKey = null;
+  function renderChecks() {
+    checkGrid.innerHTML = CHECK_DEFS.map(function (def) {
+      var ts = checks[def.key] && checks[def.key].at;
+      var done = sameDay(ts);
+      var stampHtml = ts
+        ? '<span class="mini-stamp' + (justCheckKey === def.key ? ' slam' : '') + '">' + esc(stampTime(ts) + ' ' + def.done) + '</span>'
+        : '<span class="tap-hint">눌러서 도장 찍기</span>';
+      return '<button type="button" class="check-card' + (done ? ' is-done' : '') + '" data-check="' + def.key + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(def.label + ' ' + def.verb + (done ? ' 확인 갱신' : ' 확인 도장 찍기')) + '">' +
+        '<span class="check-name">' + esc(def.label) + '</span>' +
+        '<span class="check-q">' + esc(def.verb) + '</span>' +
+        stampHtml +
+      '</button>';
+    }).join('');
+    justCheckKey = null;
+  }
+  checkGrid.addEventListener('click', function (e) {
+    var card = e.target.closest('[data-check]');
+    if (!card) return;
+    var key = card.dataset.check;
+    checks[key] = { at: Date.now() };
+    justCheckKey = key;
+    saveChecks();
+    ensureAudio();
+    playStamp();
+    buzz([30, 20, 60]);
+    renderChecks();
+    syncAlarm();
+  });
+  $('resetChecks').addEventListener('click', function () {
+    checks = {};
+    saveChecks();
+    renderChecks();
+    syncAlarm();
+    toast('오늘 껐나 도장을 모두 지웠어.');
+  });
+
+  /* ══════════ 탭 2: 챙겼나? 루틴 ══════════ */
+  var routineList = $('routineList');
+  var addRoutineToggle = $('addRoutineToggle');
+  var addRoutineForm = $('addRoutineForm');
+  var newRoutineInput = $('newRoutineInput');
+  var justRoutineId = null;
+  var confirmDelRoutineId = null;
+  var delRoutineTimer = null;
+
+  function renderRoutine() {
+    if (!routine.length) {
+      routineList.innerHTML = '<p class="stamp-empty">루틴이 비었어. "+ 루틴 추가"로 챙길 것을 등록해 봐!</p>';
+      return;
+    }
+    routineList.innerHTML = routine.map(function (r) {
+      var stateHtml = r.checked
+        ? '<span class="routine-stamp' + (justRoutineId === r.id ? ' slam' : '') + '">쾅! 챙김 · ' + esc(stampTime(r.at)) + '</span>'
+        : '<span class="routine-tap">아직 안 챙김</span>';
+      var delLabel = confirmDelRoutineId === r.id ? '정말?' : '✕';
+      return '<div class="routine-row' + (r.checked ? ' is-checked' : '') + '" data-id="' + esc(r.id) + '">' +
+        '<button type="button" class="routine-main" data-act="toggle-routine" aria-pressed="' + (r.checked ? 'true' : 'false') + '">' +
+          '<span class="routine-box" aria-hidden="true">' + (r.checked ? '✓' : '') + '</span>' +
+          '<span class="routine-label">' + esc(r.label) + '</span>' +
+          '<span class="routine-state">' + stateHtml + '</span>' +
+        '</button>' +
+        '<button type="button" class="routine-del' + (confirmDelRoutineId === r.id ? ' is-confirm' : '') + '" data-act="del-routine" aria-label="' + esc(r.label) + ' 루틴에서 빼기">' + delLabel + '</button>' +
+      '</div>';
+    }).join('');
+    justRoutineId = null;
+  }
+  addRoutineToggle.addEventListener('click', function () {
+    var open = addRoutineForm.hidden;
+    addRoutineForm.hidden = !open;
+    addRoutineToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { try { newRoutineInput.focus(); } catch (e) {} }
+  });
+  addRoutineForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var label = newRoutineInput.value.trim().slice(0, 20);
+    if (!label) { toast('챙길 것 이름을 적어 줘!'); newRoutineInput.focus(); return; }
+    routine.push({
+      id: 'r_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      label: label,
+      checked: false,
+      at: 0
+    });
+    saveRoutine();
+    newRoutineInput.value = '';
+    addRoutineForm.hidden = true;
+    addRoutineToggle.setAttribute('aria-expanded', 'false');
+    playPop();
+    renderRoutine();
+    syncAlarm();
+  });
+  $('routineReset').addEventListener('click', function () {
+    routine.forEach(function (r) { r.checked = false; r.at = 0; });
+    saveRoutine();
+    renderRoutine();
+    syncAlarm();
+    toast('챙길 것 전체 해제! 이제 다시 챙겨 보자.');
+  });
+  routineList.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var row = el.closest('.routine-row');
+    if (!row) return;
+    var id = row.dataset.id;
+    var r = routine.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    var act = el.dataset.act;
+    if (act === 'toggle-routine') {
+      r.checked = !r.checked;
+      r.at = r.checked ? Date.now() : 0;
+      justRoutineId = r.checked ? id : null;
+      saveRoutine();
+      ensureAudio();
+      if (r.checked) { playStamp(); buzz([25, 15, 50]); } else { playPop(); }
+      renderRoutine();
+      syncAlarm();
+      return;
+    }
+    if (act === 'del-routine') {
+      if (confirmDelRoutineId === id) {
+        routine = routine.filter(function (x) { return x.id !== id; });
+        confirmDelRoutineId = null;
+        saveRoutine();
+        renderRoutine();
+        syncAlarm();
+        toast(r.label + ' 루틴을 뺐어.');
+      } else {
+        confirmDelRoutineId = id;
+        renderRoutine();
+        if (delRoutineTimer) clearTimeout(delRoutineTimer);
+        delRoutineTimer = setTimeout(function () {
+          if (confirmDelRoutineId === id) { confirmDelRoutineId = null; renderRoutine(); }
+        }, 3200);
+      }
+    }
+  });
+
+  /* ══════════ 탭 2: 랜덤 방구알림 모드 ══════════ */
+  var alarmPanel = $('alarmPanel');
+  var alarmToggle = $('alarmToggle');
+  var alarmStatus = $('alarmStatus');
+  var soundToggle = $('soundToggle');
+  var modalSoundToggle = $('modalSoundToggle');
+  var fartModal = $('fartModal');
+  var fartTitle = $('fartTitle');
+  var fartLine = $('fartLine');
+  var fartRemain = $('fartRemain');
+  var fartResolve = $('fartResolve');
+
+  var alarmOn = false;
+  var alarmTimer = null;
+  var alarmTickTimer = null;
+  var nextPopAt = 0;
+  var activePopup = null;
+  var fartLoop = null;
+
+  function uncheckedRoutine() {
+    return routine.filter(function (r) { return !r.checked; });
+  }
+  function uncheckedChecks() {
+    return CHECK_DEFS.filter(function (d) { return !sameDay(checks[d.key] && checks[d.key].at); });
+  }
+  function allUnchecked() {
+    var arr = uncheckedRoutine().map(function (r) {
+      return { kind: 'routine', id: r.id, label: r.label };
+    });
+    uncheckedChecks().forEach(function (d) {
+      arr.push({ kind: 'check', key: d.key, label: d.label, verb: d.verb, doneBtn: d.doneBtn });
+    });
+    return arr;
+  }
+  function stopFartLoop() {
+    if (fartLoop) { clearInterval(fartLoop); fartLoop = null; }
+  }
+  function clearSchedule() {
+    if (alarmTimer) { clearTimeout(alarmTimer); alarmTimer = null; }
+    if (alarmTickTimer) { clearInterval(alarmTickTimer); alarmTickTimer = null; }
+    nextPopAt = 0;
+  }
+  function renderAlarmUI() {
+    if (!alarmToggle) return;
+    if (alarmOn) {
+      alarmToggle.textContent = '● 방구알림 켜짐 — 누르면 끄기';
+      alarmToggle.classList.add('is-on');
+      alarmToggle.setAttribute('aria-pressed', 'true');
+    } else {
+      alarmToggle.textContent = '외출 준비 방구알림 켜기';
+      alarmToggle.classList.remove('is-on');
+      alarmToggle.setAttribute('aria-pressed', 'false');
+    }
+    var label;
+    if (!ACtor) label = '소리 미지원';
+    else label = soundOn ? '소리 ON' : '소리 OFF';
+    [soundToggle, modalSoundToggle].forEach(function (btn) {
+      if (!btn) return;
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(soundOn));
+      btn.disabled = !ACtor;
+    });
+    var n = allUnchecked().length;
+    var txt;
+    if (activePopup) {
+      txt = '뿡~ 푸드득! 미체크 ' + n + '개 남음';
+    } else if (alarmOn) {
+      var secs = Math.max(1, Math.ceil((nextPopAt - Date.now()) / 1000));
+      txt = '뿡 대기 중 · 다음 방구까지 ' + secs + '초 · 미체크 ' + n + '개';
+    } else {
+      txt = '꺼져 있음 · 미체크 ' + n + '개';
+    }
+    if (alarmStatus) {
+      alarmStatus.textContent = txt;
+      alarmStatus.classList.toggle('is-live', alarmOn);
+    }
+    if (activePopup && fartRemain) fartRemain.textContent = '미체크 ' + n + '개 남음';
+  }
+  function scheduleNext() {
+    clearSchedule();
+    if (!alarmOn || activePopup) return;
+    if (allUnchecked().length === 0) { finishAlarm(); return; }
+    var delay = 8000 + Math.floor(Math.random() * 12001);
+    nextPopAt = Date.now() + delay;
+    alarmTimer = setTimeout(function () {
+      alarmTimer = null;
+      if (alarmTickTimer) { clearInterval(alarmTickTimer); alarmTickTimer = null; }
+      nextPopAt = 0;
+      if (!alarmOn || activePopup) return;
+      var pool = allUnchecked();
+      if (!pool.length) { finishAlarm(); return; }
+      openFartModal(pool[Math.floor(Math.random() * pool.length)]);
+    }, delay);
+    alarmTickTimer = setInterval(renderAlarmUI, 500);
+    renderAlarmUI();
+  }
+  function openFartModal(target) {
+    if (activePopup) return;
+    clearSchedule();
+    activePopup = target;
+    var isCheck = target.kind === 'check';
+    var verb = isCheck ? target.verb : '챙겼나?';
+    fartTitle.innerHTML = '잠깐! <span class="fart-item">[' + esc(target.label) + ']</span> ' + esc(verb) + '!';
+    fartLine.textContent = FART_LINES[Math.floor(Math.random() * FART_LINES.length)];
+    fartResolve.textContent = isCheck ? ('해결! ' + target.doneBtn + ' 쾅!') : '해결! 챙겼다 쾅!';
+    fartRemain.textContent = '미체크 ' + allUnchecked().length + '개 남음';
+    fartModal.hidden = false;
+    document.body.classList.add('modal-open');
+    ensureAudio();
+    playFart();
+    buzz([70, 40, 120]);
+    stopFartLoop();
+    fartLoop = setInterval(function () { playFart(); }, 2500);
+    renderAlarmUI();
+    try { fartResolve.focus({ preventScroll: true }); } catch (e) { try { fartResolve.focus(); } catch (e2) {} }
+  }
+  function resolveFart() {
+    if (!activePopup) return;
+    var t = activePopup;
+    var now = Date.now();
+    if (t.kind === 'routine') {
+      var r = routine.filter(function (x) { return x.id === t.id; })[0];
+      if (r) {
+        r.checked = true;
+        r.at = now;
+        saveRoutine();
+        justRoutineId = r.id;
+      }
+    } else if (t.kind === 'check') {
+      checks[t.key] = { at: now };
+      saveChecks();
+      justCheckKey = t.key;
+    }
+    activePopup = null;
+    stopFartLoop();
+    fartModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    ensureAudio();
+    playStamp();
+    buzz([40, 20, 80]);
+    renderChecks();
+    renderRoutine();
+    renderAlarmUI();
+    if (alarmOn) {
+      if (allUnchecked().length === 0) finishAlarm();
+      else scheduleNext();
+    } else {
+      renderAlarmUI();
+    }
+  }
+  function finishAlarm() {
+    alarmOn = false;
+    clearSchedule();
+    stopFartLoop();
+    renderAlarmUI();
+    playAllDone();
+    buzz([30, 30, 30, 30, 120]);
+    toast('모두 완료! 외출 준비 끝 — 문 잠그고 나가자!');
+  }
+  function syncAlarm() {
+    if (activePopup) { renderAlarmUI(); return; }
+    if (alarmOn) {
+      if (allUnchecked().length === 0) { finishAlarm(); return; }
+      if (!alarmTimer) scheduleNext();
+    }
+    renderAlarmUI();
+  }
+  function toggleAlarm() {
+    if (alarmOn) {
+      alarmOn = false;
+      clearSchedule();
+      renderAlarmUI();
+      toast('방구알림을 껐어. 준비 다 되면 다시 켜자!');
+      return;
+    }
+    if (allUnchecked().length === 0) {
+      toast('다 챙겼어! "전체 해제" 하고 다시 켜 봐!');
+      renderAlarmUI();
+      return;
+    }
+    ensureAudio();
+    alarmOn = true;
+    renderAlarmUI();
+    scheduleNext();
+  }
+  function testFart() {
+    if (activePopup) return;
+    ensureAudio();
+    var pool = allUnchecked();
+    var target;
+    if (pool.length) {
+      target = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      var r = routine.length ? routine[Math.floor(Math.random() * routine.length)] : null;
+      if (r) {
+        target = { kind: 'routine', id: r.id, label: r.label };
+      } else {
+        var d = CHECK_DEFS[Math.floor(Math.random() * CHECK_DEFS.length)];
+        target = { kind: 'check', key: d.key, label: d.label, verb: d.verb, doneBtn: d.doneBtn };
+      }
+    }
+    openFartModal(target);
+  }
+  function toggleSound() {
+    if (!ACtor) { toast('이 기기에서는 소리가 지원되지 않아.'); return; }
+    soundOn = !soundOn;
+    saveSound();
+    renderAlarmUI();
+    if (soundOn) {
+      ensureAudio();
+      if (activePopup) playFart(); else playPop();
+    }
+  }
+  alarmToggle.addEventListener('click', toggleAlarm);
+  $('fartTest').addEventListener('click', testFart);
+  soundToggle.addEventListener('click', toggleSound);
+  modalSoundToggle.addEventListener('click', toggleSound);
+  fartResolve.addEventListener('click', resolveFart);
+
+  /* ══════════ 시작 ══════════ */
+  renderAnchorRecent();
+  updateAnchorChipStates();
+  renderNewItemChips();
+  renderItems();
+  renderQuiz();
+  renderBoiler();
+  renderChecks();
+  renderRoutine();
+  renderAlarmUI();
+  var initialTab = 'where';
+  try { initialTab = sessionStorage.getItem('wii_tab') === 'check' ? 'check' : 'where'; } catch (e) {}
+  showTab(initialTab, false);
+})();
+</script>
+</body>
+</html>

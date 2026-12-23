@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!--
+작성: 피클 · 2026-12-22
+단계: 베타1 (공개 배포용)
+인풋: 7080 레트로 ADHD 3종 시리즈 기획
+핵심: 7080 레트로 시리즈 3탄 — 어디까지 했더라? 프로젝트별 3줄 맥락 복구 현황판 (지금까지/내 차례/다음 할 일 + prompt: 이어하기)
+-->
+<title>어디까지 했더라? · 다음에 뭐였더라?</title>
+<style>
+  /*
+    Look exploration (three distinct things this page could be):
+    1. A 1970s 한마음사생대회 results wall: aged drawing paper, double-ruled ink frame,
+       three screen-print plates (vermilion #D94B2B, retro teal #1B7A6E, mustard #E2A42B),
+       red ink rubber stamps, numbered entry sheets tacked up under a sunburst header.
+    2. A classroom 칠판 work-status board with chalk columns.
+    3. A file cabinet of index cards with tab dividers.
+    Chosen: #1 — Series #3 of the user's 7080 retro ADHD series, same "한마음사생대회" poster tone
+    as Series #1/#2. Everything sits on aged paper (#F4ECD8) with grain and a double-ruled poster
+    frame in ink (#1E2B3A); each project is a numbered entry sheet with a rubber stamp status
+    (내 차례!/진행 중/대기/완료!) and three ruled answer lines.
+  */
+  :root{
+    --bg:#E4D6B4;
+    --paper:#F4ECD8;
+    --paper-2:#EFE4C8;
+    --card:#FBF5E4;
+    --card-2:#F1E7CF;
+    --ink:#1E2B3A;
+    --muted:#4E5967;
+    --line:rgba(30,43,58,.32);
+    --verm:#D94B2B;
+    --verm-deep:#C23E1F;
+    --teal:#1B7A6E;
+    --teal-ink:#125E56;
+    --gold:#E2A42B;
+    --gold-deep:#8A5A00;
+    --cream:#FFF8E8;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.15 0 0 0 0 0.11 0 0 0 0 0.06 0 0 0 0.17 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    --font-display:'Do Hyeon', sans-serif;
+    --font-heavy:'Black Han Sans', 'Do Hyeon', sans-serif;
+    --font-serif:'Hahmlet', serif;
+    --font-body:'Pretendard', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1E1912;
+      --paper:#E6DABC;
+      --paper-2:#DFD2B1;
+      --card:#EFE5CC;
+      --card-2:#E6DABF;
+      --muted:#47515E;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; overflow-x:hidden;}
+  html{background:var(--bg);}
+  body{
+    min-height:100vh;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 16% 6%, rgba(226,164,43,.22), transparent 42%),
+      radial-gradient(circle at 88% 94%, rgba(27,122,110,.16), transparent 46%);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    padding:8px 8px 0;
+    -webkit-text-size-adjust:100%;
+  }
+  [hidden]{display:none !important;}
+  button{font:inherit; color:inherit;}
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--teal-ink); outline-offset:2px;
+  }
+
+  /* ===== Poster sheet ===== */
+  .poster{
+    position:relative;
+    max-width:1080px;
+    margin:4px auto 0;
+    background-color:var(--paper);
+    background-image:var(--grain), radial-gradient(ellipse at 50% 8%, rgba(255,252,240,.7), rgba(255,252,240,0) 60%);
+    border:3px solid var(--ink);
+    box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--ink), 0 18px 36px rgba(30,43,58,.24);
+    padding:14px 12px 0;
+  }
+  .poster::before{
+    content:""; position:absolute; inset:7px; border:1px solid rgba(30,43,58,.72); pointer-events:none;
+  }
+
+  /* ===== Header ===== */
+  .poster-head{position:relative; text-align:center; padding:2px 0 0;}
+  .tri-band{
+    height:9px; margin:2px 2px 12px; border:1.5px solid var(--ink);
+    background:linear-gradient(90deg, var(--verm) 0 33.33%, var(--gold) 33.33% 66.66%, var(--teal) 66.66% 100%);
+  }
+  .masthead{position:relative; overflow:hidden; padding:2px 2px 6px;}
+  .sunburst{
+    position:absolute; left:50%; top:46%; width:min(110vw, 620px); aspect-ratio:1/1;
+    transform:translate(-50%,-50%); pointer-events:none;
+    background:repeating-conic-gradient(from 0deg, rgba(226,164,43,.30) 0deg 6deg, rgba(226,164,43,0) 6deg 12deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0 24%, transparent 58%);
+    mask-image:radial-gradient(circle, #000 0 24%, transparent 58%);
+  }
+  .kicker{
+    position:relative; z-index:1; margin:0 0 3px;
+    font-family:var(--font-display); font-size:clamp(12px, 3.1vw, 15px);
+    letter-spacing:.14em; color:var(--ink); opacity:.86;
+  }
+  .title-row{
+    position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+    gap:clamp(8px, 2.4vw, 16px);
+  }
+  .title{
+    margin:0; white-space:nowrap;
+    font-family:var(--font-heavy); font-weight:400;
+    font-size:clamp(27px, 8.2vw, 64px); line-height:1.04; letter-spacing:-.012em;
+    color:var(--ink); text-shadow:2px 2px 0 rgba(226,164,43,.62);
+  }
+  .title .t-verm{color:var(--verm-deep);}
+  .seal{
+    flex:0 0 auto; width:clamp(48px, 13vw, 86px); height:clamp(48px, 13vw, 86px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border:2.5px double var(--verm); border-radius:50%;
+    color:var(--verm); transform:rotate(-9deg);
+    font-family:var(--font-display); line-height:1; pointer-events:none; opacity:.92;
+    box-shadow:inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--verm);
+  }
+  .seal span{font-size:clamp(15px, 4vw, 26px); letter-spacing:.04em;}
+  .seal small{font-family:var(--font-body); font-weight:800; font-size:clamp(7.5px, 1.9vw, 10.5px); letter-spacing:.05em;}
+  .tagline{
+    position:relative; z-index:1; display:inline-block; margin:8px auto 0; padding:0 3px;
+    font-family:var(--font-display); font-size:clamp(13px, 3.5vw, 19px); line-height:1.45;
+    color:var(--ink); word-break:keep-all;
+    background:linear-gradient(transparent 62%, rgba(226,164,43,.58) 62%, rgba(226,164,43,.58) 94%, transparent 94%);
+  }
+  .dateline{
+    margin:4px 0 12px; font-family:var(--font-serif); font-weight:700;
+    font-size:clamp(11px, 3.4vw, 13.5px); letter-spacing:.03em; color:var(--ink); opacity:.82; word-break:keep-all;
+  }
+  .dateline b{font-family:var(--font-mono); font-weight:700; font-size:.96em;}
+
+  /* ===== Filter tabs ===== */
+  .filters{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 14px;}
+  .tab{
+    display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px;
+    border:2px solid var(--ink); border-radius:5px; background:var(--card); color:var(--ink);
+    font-family:var(--font-display); font-weight:400; font-size:16px; letter-spacing:.02em;
+    box-shadow:2px 2px 0 var(--ink); cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .tab:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--ink);}
+  .tab .dot{width:9px; height:9px; border-radius:50%; border:1.5px solid var(--ink); flex:0 0 auto;}
+  .tab[data-filter="all"] .dot{background:var(--gold);}
+  .tab[data-filter="mine"] .dot{background:var(--verm);}
+  .tab[data-filter="doing"] .dot{background:var(--teal);}
+  .tab[data-filter="done"] .dot{background:var(--ink);}
+  .tab b{
+    font-family:var(--font-mono); font-weight:700; font-size:12px; line-height:1.5;
+    padding:0 6px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper-2); color:var(--ink);
+  }
+  .tab[aria-pressed="true"]{background:var(--ink); color:var(--cream); box-shadow:2px 2px 0 var(--gold);}
+  .tab[aria-pressed="true"] b{background:var(--paper); color:var(--ink);}
+  .tab[aria-pressed="true"] .dot{border-color:var(--cream);}
+
+  /* ===== Board & entry sheets ===== */
+  .board{display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start;}
+  .sheet{
+    position:relative; min-width:0; display:flex; flex-direction:column;
+    background-color:var(--card); background-image:var(--grain);
+    border:2px solid var(--ink); border-radius:6px;
+    box-shadow:4px 4px 0 rgba(30,43,58,.86);
+    padding:11px 12px 12px;
+  }
+  .sheet[data-status="done"]{background-color:var(--card-2);}
+  .sheet-top{display:flex; align-items:center; gap:6px; margin-bottom:5px;}
+  .status-wrap{position:relative; flex:0 0 auto;}
+  .stamp{
+    display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:4px 11px;
+    border:2.5px double currentColor; border-radius:5px; background:transparent;
+    font-family:var(--font-display); font-weight:400; font-size:17px; line-height:1; letter-spacing:.05em;
+    transform:rotate(-3deg); cursor:pointer; white-space:nowrap;
+  }
+  .stamp .caret{font-size:9px; opacity:.72;}
+  .stamp.land{animation:stampLand .42s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes stampLand{
+    0%{transform:rotate(-3deg) scale(1.55); opacity:.25;}
+    65%{transform:rotate(-3deg) scale(.93); opacity:1;}
+    100%{transform:rotate(-3deg) scale(1);}
+  }
+  .sheet[data-status="mine"] .stamp{color:var(--verm-deep); background:rgba(217,75,43,.08);}
+  .sheet[data-status="doing"] .stamp{color:var(--teal-ink); background:rgba(27,122,110,.09);}
+  .sheet[data-status="wait"] .stamp{color:var(--gold-deep); background:rgba(226,164,43,.2);}
+  .sheet[data-status="done"] .stamp{color:#FFF9EC; background:var(--teal); border-color:var(--teal-ink);}
+  .sheet-no{
+    margin-left:auto; font-family:var(--font-mono); font-weight:700; font-size:11px;
+    letter-spacing:.03em; color:var(--muted); white-space:nowrap;
+  }
+  .icon-btn{
+    flex:0 0 auto; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); border-radius:5px; background:var(--paper); color:var(--ink);
+    box-shadow:2px 2px 0 rgba(30,43,58,.8); cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .icon-btn svg{width:19px; height:19px; display:block;}
+  .icon-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 rgba(30,43,58,0);}
+  .status-menu{
+    position:absolute; left:-4px; top:calc(100% + 7px); z-index:30;
+    display:none; flex-wrap:wrap; gap:6px; width:max-content; max-width:calc(100vw - 56px);
+    padding:8px; background:var(--paper); border:2px solid var(--ink); border-radius:6px;
+    box-shadow:3px 3px 0 rgba(30,43,58,.85);
+  }
+  .status-wrap.open .status-menu{display:flex;}
+  .pick{
+    min-height:44px; padding:5px 12px; border:2px solid var(--ink); border-radius:5px;
+    background:var(--card); color:var(--ink);
+    font-family:var(--font-display); font-weight:400; font-size:15.5px; letter-spacing:.04em;
+    box-shadow:2px 2px 0 rgba(30,43,58,.55); cursor:pointer; white-space:nowrap;
+  }
+  .pick[aria-pressed="true"]{background:var(--ink); color:var(--cream); box-shadow:2px 2px 0 var(--gold);}
+
+  .sheet-title{
+    margin:2px 0 9px;
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(21px, 5.6vw, 25px); line-height:1.22; letter-spacing:.01em;
+    color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .trio{
+    display:flex; flex-direction:column; gap:8px; margin:0 0 12px; padding:10px 0 0;
+    border-top:1.5px dashed rgba(30,43,58,.34);
+  }
+  .trio-row{display:grid; grid-template-columns:84px minmax(0,1fr); gap:8px; align-items:start;}
+  .trio-row dt{
+    display:flex; align-items:center; gap:5px; padding-top:2px;
+    font-family:var(--font-display); font-weight:400; font-size:13px; line-height:1.25;
+    letter-spacing:.02em; color:var(--muted); white-space:nowrap;
+  }
+  .trio-row dd{margin:0; min-width:0; font-weight:800; font-size:15.5px; line-height:1.5; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;}
+  .trio-row dd.dash{color:var(--muted); font-weight:700;}
+  .trio-row.mine dd mark{
+    background:linear-gradient(transparent 54%, rgba(226,164,43,.62) 54%, rgba(226,164,43,.62) 95%, transparent 95%);
+    color:inherit; padding:0 2px; margin:0 -2px;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  }
+  .n{
+    display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+    width:18px; height:18px; border-radius:3px; border:1.5px solid var(--ink);
+    font-family:var(--font-mono); font-style:normal; font-size:11px; font-weight:700; line-height:1;
+  }
+  .n1{background:var(--paper-2); color:var(--ink);}
+  .n2{background:var(--verm); color:#FFF9EC; border-color:var(--verm-deep);}
+  .n3{background:var(--teal); color:#FFF9EC; border-color:var(--teal-ink);}
+
+  .sheet-foot{display:flex; flex-direction:column; gap:8px; margin-top:auto;}
+  .file-row{
+    display:flex; align-items:center; gap:7px; width:100%; min-height:44px;
+    padding:3px 5px 3px 9px; border:1.5px dashed rgba(30,43,58,.66); border-radius:4px;
+    background:var(--paper); color:var(--ink);
+  }
+  .file-row .fold{flex:0 0 auto; width:17px; height:17px; opacity:.82; pointer-events:none;}
+  .file-row .fname{
+    flex:1 1 auto; min-width:0; padding:7px 0;
+    font-family:var(--font-mono); font-weight:700; font-size:11.5px; line-height:1.4;
+    overflow-wrap:anywhere; word-break:break-all;
+    -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; cursor:text;
+  }
+  .copy-tag{
+    flex:0 0 auto; min-height:44px; padding:3px 10px;
+    border:1.5px solid var(--ink); border-radius:3px; background:var(--ink); color:var(--cream);
+    font-family:var(--font-body); font-weight:800; font-size:11.5px; line-height:1.2;
+    white-space:nowrap; cursor:pointer;
+  }
+  .copy-tag.copied{background:var(--teal);}
+  .copy-tag:active{transform:translate(1px,1px);}
+  .go-btn{
+    display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:50px;
+    padding:8px 12px; border:2px solid var(--ink); border-radius:5px;
+    background:var(--verm-deep); color:#FFF9EC; box-shadow:3px 3px 0 var(--ink);
+    font-family:var(--font-display); font-weight:400; font-size:19px; letter-spacing:.04em;
+    text-decoration:none; cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .go-btn .tri{font-size:13px; transform:translateY(-1px);}
+  .go-btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink);}
+
+  .empty-board{
+    grid-column:1 / -1; padding:26px 14px; border:2px dashed rgba(30,43,58,.5); border-radius:6px;
+    background:var(--paper-2); text-align:center; color:var(--muted);
+  }
+  .empty-board b{display:block; margin-bottom:4px; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink);}
+  .empty-board span{font-weight:700; font-size:13px; word-break:keep-all;}
+
+  .add-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px;
+    margin-top:16px; padding:8px 12px;
+    border:2.5px dashed var(--ink); border-radius:6px; background:var(--paper-2); color:var(--ink);
+    font-family:var(--font-display); font-weight:400; font-size:19px; letter-spacing:.03em;
+    box-shadow:3px 3px 0 rgba(30,43,58,.5); cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .add-btn:active{transform:translate(3px,3px); box-shadow:0 0 0 rgba(30,43,58,.5);}
+
+  /* ===== Editor / delete dialogs ===== */
+  .veil{
+    position:fixed; inset:0; z-index:120; background:rgba(18,26,36,.62);
+    display:flex; align-items:flex-end; justify-content:center; padding:0;
+  }
+  .veil-top{z-index:125; align-items:center; padding:16px;}
+  .edit-sheet{
+    width:min(100%, 560px); max-height:90vh; overflow:auto;
+    background-color:var(--card); background-image:var(--grain);
+    border:2.5px solid var(--ink); border-bottom:0; border-radius:12px 12px 0 0;
+    box-shadow:0 -4px 0 rgba(30,43,58,.25);
+    padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  .del-sheet{
+    width:min(100%, 380px);
+    background-color:var(--card); background-image:var(--grain);
+    border:2.5px solid var(--ink); border-radius:8px;
+    box-shadow:5px 5px 0 rgba(30,43,58,.8); padding:16px 14px 15px;
+  }
+  .edit-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .edit-title{
+    margin:0; font-family:var(--font-display); font-weight:400; font-size:22px;
+    line-height:1.2; letter-spacing:.02em; color:var(--ink);
+  }
+  .edit-sub{margin:2px 0 12px; font-weight:700; font-size:12.5px; color:var(--muted);}
+  .fld{display:block; margin:0 0 11px;}
+  fieldset.fld{border:0; padding:0; min-width:0;}
+  legend.fld-label{padding:0;}
+  .fld-label{
+    display:flex; align-items:center; gap:5px; margin-bottom:5px;
+    font-family:var(--font-display); font-weight:400; font-size:14.5px; letter-spacing:.03em; color:var(--ink);
+  }
+  .fld-label .req{color:var(--verm-deep); font-family:var(--font-body); font-weight:900;}
+  .fld input[type="text"], .fld textarea{
+    display:block; width:100%; min-height:46px; padding:9px 11px;
+    border:2px solid var(--ink); border-radius:5px; background:var(--paper); color:var(--ink);
+    font-family:var(--font-body); font-weight:700; font-size:16px; line-height:1.45;
+    box-shadow:inset 2px 2px 0 rgba(30,43,58,.08);
+  }
+  .fld textarea{resize:vertical; min-height:66px;}
+  .fld input::placeholder, .fld textarea::placeholder{color:rgba(30,43,58,.45); font-weight:600;}
+  .fld input.shake{animation:shakeX .3s linear;}
+  @keyframes shakeX{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    50%{transform:translateX(5px);}
+    75%{transform:translateX(-3px);}
+  }
+  .fld-err{margin:-6px 0 10px; color:var(--verm-deep); font-weight:800; font-size:13px;}
+  .stamp-picks{display:flex; flex-wrap:wrap; gap:7px;}
+  .edit-actions{display:grid; grid-template-columns:1fr 1.5fr; gap:8px; margin-top:14px;}
+  .btn{
+    min-height:48px; padding:8px 14px; border:2px solid var(--ink); border-radius:5px;
+    font-family:var(--font-display); font-weight:400; font-size:18px; letter-spacing:.03em;
+    box-shadow:3px 3px 0 var(--ink); cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink);}
+  .btn-verm{background:var(--verm-deep); color:#FFF9EC;}
+  .btn-ghost{background:var(--paper); color:var(--ink);}
+  .del-name{
+    margin:8px 0 4px; font-family:var(--font-display); font-weight:400; font-size:20px;
+    line-height:1.3; color:var(--verm-deep); word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .del-desc{margin:0; font-weight:700; font-size:13px; color:var(--muted);}
+
+  /* ===== Toast ===== */
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
+    z-index:140; max-width:min(92vw, 430px); padding:10px 14px;
+    background:var(--ink); color:var(--cream); border:2px solid var(--cream); border-radius:5px;
+    box-shadow:3px 3px 0 rgba(0,0,0,.28);
+    font-weight:700; font-size:13.5px; line-height:1.4; text-align:center; word-break:keep-all;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease, visibility .18s;
+  }
+  .toast.show{opacity:1; visibility:visible; transform:translate(-50%, 0);}
+
+  /* ===== Footer ===== */
+  .poster-foot{
+    margin-top:16px; padding:16px 0 calc(20px + env(safe-area-inset-bottom));
+    text-align:center; font-family:var(--font-serif); font-weight:700; font-size:15px;
+    letter-spacing:.06em; color:var(--ink);
+  }
+
+  /* ===== Wide screens ===== */
+  @media (min-width: 680px){
+    .veil{align-items:center; padding:16px;}
+    .edit-sheet{
+      border-bottom:2.5px solid var(--ink); border-radius:10px;
+      padding:16px 16px 17px; box-shadow:6px 6px 0 rgba(30,43,58,.8);
+    }
+  }
+  @media (min-width: 860px){
+    body{padding:16px 16px 0;}
+    .poster{padding:20px 22px 0;}
+    .board{grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 14px;}
+    .trio-row{grid-template-columns:92px minmax(0,1fr);}
+    .trio-row dd{font-size:16px;}
+    .sheet{padding:13px 14px 14px;}
+    .title{text-shadow:3px 3px 0 rgba(226,164,43,.62);}
+    .dateline{font-size:13.5px;}
+    .add-btn{min-height:56px; font-size:20px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <header class="poster-head">
+    <div class="tri-band" aria-hidden="true"></div>
+    <div class="masthead">
+      <div class="sunburst" aria-hidden="true"></div>
+      <p class="kicker">7080 레트로 시리즈 3탄 · 작업 현황판</p>
+      <div class="title-row">
+        <h1 class="title">어디까지 <span class="t-verm">했더라?</span></h1>
+        <div class="seal" aria-hidden="true"><span>피클</span><small>작업현황</small></div>
+      </div>
+      <p class="tagline">딴 거 하다 까먹었을 때, 3줄로 1초 맥락 복구</p>
+    </div>
+    <p class="dateline"><b id="todayLabel"></b> 기준 · 도장을 누르면 상태 바뀜</p>
+  </header>
+
+  <nav class="filters" id="filters" aria-label="작업 상태 필터">
+    <button type="button" class="tab" data-filter="all" aria-pressed="true"><span class="dot" aria-hidden="true"></span>전체 <b>0</b></button>
+    <button type="button" class="tab" data-filter="mine" aria-pressed="false"><span class="dot" aria-hidden="true"></span>내 차례! <b>0</b></button>
+    <button type="button" class="tab" data-filter="doing" aria-pressed="false"><span class="dot" aria-hidden="true"></span>진행 중 <b>0</b></button>
+    <button type="button" class="tab" data-filter="done" aria-pressed="false"><span class="dot" aria-hidden="true"></span>완료! <b>0</b></button>
+  </nav>
+
+  <main id="board" class="board" aria-label="작업 현황판"></main>
+
+  <button type="button" class="add-btn" id="addBtn">+ 새 작업 추가</button>
+
+  <footer class="poster-foot">@고요하게여수</footer>
+</div>
+
+<!-- 작업 추가·고치기 시트 -->
+<div class="veil" id="editVeil" hidden>
+  <form class="edit-sheet" id="editForm" role="dialog" aria-modal="true" aria-labelledby="editTitle" novalidate>
+    <div class="edit-head">
+      <h2 class="edit-title" id="editTitle">새 작업 추가</h2>
+      <button type="button" class="icon-btn" id="editClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="edit-sub">3줄이면 1초 만에 맥락 복구 끝.</p>
+
+    <label class="fld">
+      <span class="fld-label">작업 이름 <em class="req">*</em></span>
+      <input id="fTitle" type="text" maxlength="60" placeholder="예) 주말 대청소 준비" autocomplete="off">
+    </label>
+    <p class="fld-err" id="fErr" hidden>작업 이름을 적어 줘!</p>
+
+    <fieldset class="fld">
+      <legend class="fld-label">지금 상태</legend>
+      <div class="stamp-picks" id="statusPicks">
+        <button type="button" class="pick" data-status="mine" aria-pressed="false">내 차례!</button>
+        <button type="button" class="pick" data-status="doing" aria-pressed="false">진행 중</button>
+        <button type="button" class="pick" data-status="wait" aria-pressed="false">대기</button>
+        <button type="button" class="pick" data-status="done" aria-pressed="false">완료!</button>
+      </div>
+    </fieldset>
+
+    <label class="fld">
+      <span class="fld-label"><i class="n n1">1</i>지금까지</span>
+      <textarea id="fDone" rows="2" maxlength="220" placeholder="여기까지 해 놓은 것"></textarea>
+    </label>
+    <label class="fld">
+      <span class="fld-label"><i class="n n2">2</i>내 차례 (지금 내가 정할 것)</span>
+      <textarea id="fMine" rows="2" maxlength="220" placeholder="지금 내가 결정하거나 해야 할 것"></textarea>
+    </label>
+    <label class="fld">
+      <span class="fld-label"><i class="n n3">3</i>다음 할 일</span>
+      <textarea id="fNext" rows="2" maxlength="220" placeholder="그다음에 이어서 할 것"></textarea>
+    </label>
+    <label class="fld">
+      <span class="fld-label">파일 / 메모 (선택)</span>
+      <input id="fFile" type="text" maxlength="140" placeholder="예) 여행_준비_체크리스트.md" autocomplete="off">
+    </label>
+
+    <div class="edit-actions">
+      <button type="button" class="btn btn-ghost" id="editCancel">취소</button>
+      <button type="submit" class="btn btn-verm" id="editSave">현황판에 올리기!</button>
+    </div>
+  </form>
+</div>
+
+<!-- 삭제 확인 -->
+<div class="veil veil-top" id="delVeil" hidden>
+  <div class="del-sheet" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" aria-describedby="delDesc">
+    <h2 class="edit-title" id="delTitle">이 작업, 지울까?</h2>
+    <p class="del-name" id="delName"></p>
+    <p class="del-desc" id="delDesc">지우면 되돌릴 수 없다. 파일은 그대로 남는다.</p>
+    <div class="edit-actions">
+      <button type="button" class="btn btn-ghost" id="delCancel">그만두기</button>
+      <button type="button" class="btn btn-verm" id="delOk">지우기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================================================================
+     저장 키 (mini-app state로도 수정 가능)
+     wt_items  : 프로젝트 배열 JSON
+                 [{id, title, status, done, mine, next, file, custom}, ...]
+                 status → 'mine'(내 차례!) | 'doing'(진행 중) | 'wait'(대기) | 'done'(완료!)
+     wt_filter : 'all' | 'mine' | 'doing' | 'done'
+     wt_custom : 사용자가 새로 추가한 프로젝트만 따로 보관하는 JSON 배열
+     ================================================================ */
+  var LS_ITEMS = 'wt_items', LS_FILTER = 'wt_filter', LS_CUSTOM = 'wt_custom';
+
+  var STATUS = {
+    mine:  { label: '내 차례!' },
+    doing: { label: '진행 중' },
+    wait:  { label: '대기' },
+    done:  { label: '완료!' }
+  };
+  var STATUS_ORDER = ['mine', 'doing', 'wait', 'done'];
+  var FILTERS = {
+    all:   { test: function(){ return true; } },
+    mine:  { test: function(it){ return it.status === 'mine'; } },
+    doing: { test: function(it){ return it.status === 'doing'; } },
+    done:  { test: function(it){ return it.status === 'done'; } }
+  };
+
+  var STARTER_PROJECTS = [
+    {
+      id: "demo-1",
+      title: "우리 집 주말 대청소",
+      status: "mine",
+      done: "안방 옷장 정리 및 안 입는 옷 1봉지 분류 완료",
+      mine: "베란다 분리수거함 비우기 (오늘 안에)",
+      next: "거실 바닥 닦고 향초 켜기",
+      file: "주말 루틴 메모",
+      custom: false
+    },
+    {
+      id: "demo-2",
+      title: "다음 달 짧은 여행 준비",
+      status: "doing",
+      done: "날짜 확정 및 숙소 후보 3곳 추림",
+      mine: "숙소 1곳 고르고 예약 버튼 누르기",
+      next: "기차표 예매 및 짐 체크리스트 만들기",
+      file: "",
+      custom: false
+    },
+    {
+      id: "demo-3",
+      title: "매일 저녁 10분 스트레칭 루틴",
+      status: "done",
+      done: "스트레칭 동작 3개 골라서 메모해 둠",
+      mine: "오늘 저녁 10분 타이머 맞춰 시작하기",
+      next: "일주일 연속 달성 도장 찍기",
+      file: "",
+      custom: false
+    }
+  ];
+
+  var SVG_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  var SVG_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var SVG_FOLD = '<svg class="fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+
+  var items = [];
+  var filter = 'all';
+  var editingId = null;
+  var formStatus = 'mine';
+  var deleteId = null;
+  var flashStampId = null;
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  var board = $('board');
+  var filtersEl = $('filters');
+  var editVeil = $('editVeil');
+  var delVeil = $('delVeil');
+  var editTitle = $('editTitle');
+  var editSave = $('editSave');
+  var fTitle = $('fTitle');
+  var fDone = $('fDone');
+  var fMine = $('fMine');
+  var fNext = $('fNext');
+  var fFile = $('fFile');
+  var fErr = $('fErr');
+  var delName = $('delName');
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function newId(){
+    return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function normalizeItem(p, forceCustom){
+    return {
+      id: String((p && p.id) || newId()),
+      title: String((p && p.title) || '이름 없는 작업'),
+      status: (p && STATUS[p.status]) ? p.status : 'mine',
+      done: String((p && p.done) || ''),
+      mine: String((p && p.mine) || ''),
+      next: String((p && p.next) || ''),
+      file: String((p && p.file) || ''),
+      custom: !!((p && p.custom) || forceCustom)
+    };
+  }
+  function readList(key){
+    try{
+      var raw = localStorage.getItem(key);
+      if(!raw) return null;
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v : null;
+    }catch(e){ return null; }
+  }
+  function loadState(){
+    var custom = readList(LS_CUSTOM) || [];
+    var saved = readList(LS_ITEMS);
+    if(saved){
+      items = saved.map(function(p){ return normalizeItem(p, false); });
+      custom.forEach(function(p){
+        if(!p || !p.id) return;
+        var exists = items.some(function(x){ return x.id === p.id; });
+        if(!exists) items.push(normalizeItem(p, true));
+      });
+    }else{
+      var seen = {};
+      items = [];
+      STARTER_PROJECTS.forEach(function(p){
+        seen[p.id] = true;
+        items.push(normalizeItem(p, false));
+      });
+      custom.forEach(function(p){
+        if(!p || !p.id || seen[p.id]) return;
+        seen[p.id] = true;
+        items.push(normalizeItem(p, true));
+      });
+    }
+    var f = null;
+    try{ f = localStorage.getItem(LS_FILTER); }catch(e){}
+    filter = FILTERS[f] ? f : 'all';
+  }
+  function persist(){
+    try{
+      localStorage.setItem(LS_ITEMS, JSON.stringify(items));
+      localStorage.setItem(LS_CUSTOM, JSON.stringify(items.filter(function(x){ return x.custom; })));
+    }catch(e){
+      toast('저장 공간이 부족해서 저장을 못 했어!');
+    }
+  }
+  function findItem(id){
+    for(var i = 0; i < items.length; i++){ if(items[i].id === id) return items[i]; }
+    return null;
+  }
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- Rendering ---------- */
+  function lineHTML(cls, nClass, digit, label, value){
+    var dd;
+    if(value){
+      dd = cls === 'mine' ? '<mark>' + esc(value) + '</mark>' : esc(value);
+    }else{
+      dd = '\u2014';
+    }
+    return '<div class="trio-row ' + cls + '">' +
+      '<dt><i class="n ' + nClass + '">' + digit + '</i>' + label + '</dt>' +
+      '<dd' + (value ? '' : ' class="dash"') + '>' + dd + '</dd>' +
+      '</div>';
+  }
+  function cardHTML(it, idx){
+    var st = STATUS[it.status] ? it.status : 'mine';
+    var label = STATUS[st].label;
+    var fileChip = it.file
+      ? '<div class="file-row">' +
+          SVG_FOLD +
+          '<span class="fname">' + esc(it.file) + '</span>' +
+          '<button type="button" class="copy-tag" data-act="copy" data-id="' + esc(it.id) + '" aria-label="파일명 복사: ' + esc(it.file) + '">복사</button>' +
+        '</div>'
+      : '';
+    var menu = STATUS_ORDER.map(function(k){
+      return '<button type="button" class="pick" data-act="setstatus" data-id="' + esc(it.id) + '" data-status="' + k + '" aria-pressed="' + (k === st) + '">' + STATUS[k].label + '</button>';
+    }).join('');
+    var goText = '어디까지 했더라 보드에서 ' + it.title + ' 이어서 진행하자!';
+    return '<article class="sheet" data-id="' + esc(it.id) + '" data-status="' + st + '">' +
+      '<div class="sheet-top">' +
+        '<div class="status-wrap">' +
+          '<button type="button" class="stamp' + (flashStampId === it.id ? ' land' : '') + '" data-act="stamp" data-id="' + esc(it.id) + '" aria-expanded="false" aria-haspopup="true" aria-label="' + esc(it.title) + ' 상태 바꾸기 (지금: ' + label + ')" title="눌러서 상태 바꾸기">' + label + '<span class="caret" aria-hidden="true">\u25BE</span></button>' +
+          '<div class="status-menu" role="group" aria-label="상태 고르기">' + menu + '</div>' +
+        '</div>' +
+        '<span class="sheet-no">No. ' + (idx + 1 < 10 ? '0' : '') + (idx + 1) + '</span>' +
+        '<button type="button" class="icon-btn" data-act="edit" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 고치기" title="고치기">' + SVG_EDIT + '</button>' +
+        '<button type="button" class="icon-btn" data-act="del" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 지우기" title="지우기">' + SVG_X + '</button>' +
+      '</div>' +
+      '<h2 class="sheet-title">' + esc(it.title) + '</h2>' +
+      '<dl class="trio">' +
+        lineHTML('done', 'n1', '1', '지금까지', it.done) +
+        lineHTML('mine', 'n2', '2', '내 차례', it.mine) +
+        lineHTML('next', 'n3', '3', '다음 할 일', it.next) +
+      '</dl>' +
+      '<div class="sheet-foot">' +
+        fileChip +
+        '<a class="go-btn" href="prompt:' + esc(goText) + '" data-id="' + esc(it.id) + '"><span class="tri" aria-hidden="true">\u25B6</span> 이어서 하자!</a>' +
+      '</div>' +
+    '</article>';
+  }
+  function emptyHTML(){
+    var msg = {
+      all:   ['현황판이 비어 있다', '+ 새 작업 추가로 첫 작업을 올려 보자!'],
+      mine:  ['지금 내 차례인 작업이 없다', '전부 처리했거나, 카드 도장을 눌러 상태를 바꿔 보자.'],
+      doing: ['진행 중인 작업이 없다', '전체 탭에서 도장을 눌러 진행 중으로 바꿀 수 있다.'],
+      done:  ['아직 완료한 작업이 없다', '하나 끝내고 완료! 도장을 쾅 찍어 보자.']
+    }[filter];
+    return '<div class="empty-board"><b>' + msg[0] + '</b><span>' + msg[1] + '</span></div>';
+  }
+  function render(){
+    var counts = { all: items.length, mine: 0, doing: 0, wait: 0, done: 0 };
+    items.forEach(function(it){ counts[it.status] = (counts[it.status] || 0) + 1; });
+    Array.prototype.forEach.call(filtersEl.querySelectorAll('.tab'), function(btn){
+      var f = btn.getAttribute('data-filter');
+      btn.setAttribute('aria-pressed', f === filter ? 'true' : 'false');
+      var b = btn.querySelector('b');
+      if(b) b.textContent = counts[f] || 0;
+    });
+    var visible = [];
+    items.forEach(function(it, i){
+      if(FILTERS[filter].test(it)) visible.push({ it: it, idx: i });
+    });
+    if(!visible.length){
+      board.innerHTML = emptyHTML();
+    }else{
+      board.innerHTML = visible.map(function(o){ return cardHTML(o.it, o.idx); }).join('');
+    }
+    flashStampId = null;
+  }
+
+  /* ---------- Status menu ---------- */
+  function closeMenus(){
+    Array.prototype.forEach.call(board.querySelectorAll('.status-wrap.open'), function(w){
+      w.classList.remove('open');
+      var b = w.querySelector('.stamp');
+      if(b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function setStatus(id, st){
+    if(!STATUS[st]) return;
+    var it = findItem(id);
+    if(!it) return;
+    if(it.status === st){ closeMenus(); return; }
+    it.status = st;
+    flashStampId = id;
+    persist();
+    render();
+    toast('도장 바뀜! ' + it.title + ' → ' + STATUS[st].label);
+  }
+
+  board.addEventListener('click', function(e){
+    var target = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!target || !board.contains(target)) return;
+    var act = target.getAttribute('data-act');
+    var id = target.getAttribute('data-id');
+    if(act === 'stamp'){
+      var wrap = target.closest('.status-wrap');
+      var wasOpen = wrap.classList.contains('open');
+      closeMenus();
+      if(!wasOpen){
+        wrap.classList.add('open');
+        target.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
+    if(act === 'setstatus'){ setStatus(id, target.getAttribute('data-status')); return; }
+    if(act === 'copy'){ copyFile(id, target); return; }
+    if(act === 'edit'){ openEditor(id); return; }
+    if(act === 'del'){ openDelete(id); return; }
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest || !e.target.closest('.status-wrap')) closeMenus();
+  });
+
+  /* ---------- Copy file name ---------- */
+  /* 이 화면에는 navigator.clipboard가 없는 경우가 있어(Android 웹뷰).
+     파일명은 언제나 선택 가능한 평문이고, 복사 버튼은 execCommand를 한 번 시도한 뒤
+     실패하면 파일명을 네이티브 선택 상태로 만들어 길게 눌러 복사하게 안내한다. */
+  function tryExecCopy(text){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  function selectTextNode(el){
+    if(!el) return;
+    try{
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }catch(e){}
+  }
+  function copyFile(id, btn){
+    var it = findItem(id);
+    if(!it || !it.file) return;
+    var row = btn.closest ? btn.closest('.file-row') : null;
+    var span = row ? row.querySelector('.fname') : null;
+    function done(ok){
+      if(ok){
+        btn.classList.add('copied');
+        btn.textContent = '복사됨!';
+        toast('파일명 복사됨! 채팅에 붙여넣어 이어 가자.');
+      }else{
+        selectTextNode(span);
+        toast('파일명을 선택했다! 길게 눌러 복사를 누르면 돼.');
+      }
+      setTimeout(function(){
+        btn.classList.remove('copied');
+        btn.textContent = '복사';
+      }, 2000);
+    }
+    done(tryExecCopy(it.file));
+  }
+
+  /* ---------- Filter tabs ---------- */
+  filtersEl.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.tab') : null;
+    if(!btn) return;
+    var f = btn.getAttribute('data-filter');
+    if(!FILTERS[f]) return;
+    filter = f;
+    try{ localStorage.setItem(LS_FILTER, filter); }catch(err){}
+    closeMenus();
+    render();
+  });
+
+  /* ---------- Editor ---------- */
+  function setFormStatus(st){
+    formStatus = STATUS[st] ? st : 'mine';
+    Array.prototype.forEach.call(document.querySelectorAll('#statusPicks .pick'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-status') === formStatus ? 'true' : 'false');
+    });
+  }
+  function openEditor(id){
+    closeMenus();
+    var it = id ? findItem(id) : null;
+    if(it){
+      editingId = it.id;
+      editTitle.textContent = '작업 고치기';
+      fTitle.value = it.title;
+      fDone.value = it.done;
+      fMine.value = it.mine;
+      fNext.value = it.next;
+      fFile.value = it.file;
+      setFormStatus(it.status);
+      editSave.textContent = '고친 내용 저장!';
+    }else{
+      editingId = null;
+      editTitle.textContent = '새 작업 추가';
+      fTitle.value = '';
+      fDone.value = '';
+      fMine.value = '';
+      fNext.value = '';
+      fFile.value = '';
+      setFormStatus('mine');
+      editSave.textContent = '현황판에 올리기!';
+    }
+    fErr.hidden = true;
+    fTitle.classList.remove('shake');
+    editVeil.hidden = false;
+    setTimeout(function(){ try{ fTitle.focus(); }catch(e){} }, 60);
+  }
+  function closeEditor(){
+    editVeil.hidden = true;
+    editingId = null;
+  }
+  $('addBtn').addEventListener('click', function(){ openEditor(null); });
+  $('editClose').addEventListener('click', closeEditor);
+  $('editCancel').addEventListener('click', closeEditor);
+  $('statusPicks').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.pick') : null;
+    if(b) setFormStatus(b.getAttribute('data-status'));
+  });
+  editVeil.addEventListener('click', function(e){
+    if(e.target === editVeil) closeEditor();
+  });
+  $('editForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = fTitle.value.trim();
+    if(!title){
+      fErr.hidden = false;
+      fTitle.classList.remove('shake');
+      void fTitle.offsetWidth;
+      fTitle.classList.add('shake');
+      fTitle.focus();
+      return;
+    }
+    var data = {
+      title: title.slice(0, 60),
+      status: formStatus,
+      done: fDone.value.trim().slice(0, 220),
+      mine: fMine.value.trim().slice(0, 220),
+      next: fNext.value.trim().slice(0, 220),
+      file: fFile.value.trim().slice(0, 140)
+    };
+    if(editingId){
+      var it = findItem(editingId);
+      if(it){
+        it.title = data.title;
+        it.status = data.status;
+        it.done = data.done;
+        it.mine = data.mine;
+        it.next = data.next;
+        it.file = data.file;
+      }
+      persist();
+      render();
+      closeEditor();
+      toast('작업 카드 고침 완료!');
+    }else{
+      var fresh = normalizeItem({
+        id: newId(),
+        title: data.title,
+        status: data.status,
+        done: data.done,
+        mine: data.mine,
+        next: data.next,
+        file: data.file,
+        custom: true
+      }, true);
+      items.push(fresh);
+      if(!FILTERS[filter].test(fresh)){
+        filter = 'all';
+        try{ localStorage.setItem(LS_FILTER, filter); }catch(err){}
+      }
+      persist();
+      render();
+      closeEditor();
+      toast('새 작업을 현황판에 올렸다!');
+    }
+  });
+
+  /* ---------- Delete ---------- */
+  function openDelete(id){
+    var it = findItem(id);
+    if(!it) return;
+    closeMenus();
+    deleteId = id;
+    delName.textContent = '\u300c' + it.title + '\u300d';
+    delVeil.hidden = false;
+    setTimeout(function(){ try{ $('delCancel').focus(); }catch(e){} }, 60);
+  }
+  function closeDelete(){
+    delVeil.hidden = true;
+    deleteId = null;
+  }
+  $('delCancel').addEventListener('click', closeDelete);
+  $('delOk').addEventListener('click', function(){
+    if(!deleteId) return;
+    var gone = null;
+    for(var i = 0; i < items.length; i++){
+      if(items[i].id === deleteId){ gone = items.splice(i, 1)[0]; break; }
+    }
+    persist();
+    closeDelete();
+    render();
+    toast(gone ? ('지웠다: ' + gone.title) : '작업 카드를 지웠다.');
+  });
+  delVeil.addEventListener('click', function(e){
+    if(e.target === delVeil) closeDelete();
+  });
+
+  /* ---------- Keyboard ---------- */
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      closeMenus();
+      if(!editVeil.hidden) closeEditor();
+      if(!delVeil.hidden) closeDelete();
+    }
+  });
+
+  /* ---------- Today ---------- */
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function initDate(){
+    var d = new Date();
+    $('todayLabel').textContent = d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '.';
+  }
+
+  /* ---------- Boot ---------- */
+  loadState();
+  initDate();
+  render();
+})();
+</script>
+</body>
+</html>

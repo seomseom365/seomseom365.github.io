@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!--
+작성: @고요하게여수
+단계: 베타3
+인풋: 7080 레트로 ADHD 4탄 확정안 + 베타2 개편안(타이머 4옵션·2탭) + 베타3 개편안(5단계 가치 환산·내 목표 한 줄)
+핵심: 30분/1시간/하루/이틀, 2탭 분리, 5단계 가치 환산·내 목표 한 줄
+-->
+<title>안 샀다! · 돈 굳었다!</title>
+<style>
+  /*
+    7080 레트로 시리즈 4탄 — 1~3탄과 같은 한마음사생대회 포스터 톤.
+    aged paper(#F4ECD8) + ink(#1E2B3A) + 3색 판화(vermilion·teal·mustard),
+    sunburst 머리말, 고무도장, 점선 감금 카드, 7080 상장.
+  */
+  :root{
+    --bg:#E4D6B4;
+    --paper:#F4ECD8;
+    --paper-2:#EFE4C8;
+    --card:#FBF5E4;
+    --card-2:#F1E7CF;
+    --ink:#1E2B3A;
+    --muted:#4E5967;
+    --line:rgba(30,43,58,.32);
+    --verm:#D94B2B;
+    --verm-deep:#C23E1F;
+    --teal:#1B7A6E;
+    --teal-ink:#125E56;
+    --gold:#E2A42B;
+    --gold-deep:#8A5A00;
+    --cream:#FFF8E8;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.15 0 0 0 0 0.11 0 0 0 0 0.06 0 0 0 0.17 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    --font-display:'Do Hyeon', sans-serif;
+    --font-heavy:'Black Han Sans', 'Do Hyeon', sans-serif;
+    --font-serif:'Hahmlet', serif;
+    --font-body:'Pretendard', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1E1912;
+      --paper:#E6DABC;
+      --paper-2:#DFD2B1;
+      --card:#EFE5CC;
+      --card-2:#E6DABF;
+      --muted:#47515E;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  /* overflow-x: clip → 가로 넘침은 막고 sticky 탭 바는 살린다 (hidden은 스크롤 컨테이너를 만들어 sticky를 꺾음) */
+  html,body{margin:0; padding:0; overflow-x:hidden; overflow-x:clip;}
+  html{background:var(--bg);}
+  body{
+    min-height:100vh;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 16% 6%, rgba(226,164,43,.22), transparent 42%),
+      radial-gradient(circle at 88% 94%, rgba(27,122,110,.16), transparent 46%);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    padding:8px 8px 0;
+    -webkit-text-size-adjust:100%;
+  }
+  [hidden]{display:none !important;}
+  button{font:inherit; color:inherit;}
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--teal-ink); outline-offset:2px;
+  }
+
+  /* ===== Fixed FX layers ===== */
+  #fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:130;}
+  .gold-flash{
+    position:fixed; inset:0; pointer-events:none; z-index:80; opacity:0;
+    background:
+      radial-gradient(circle at 50% 36%, rgba(255,230,140,.9), rgba(226,164,43,.38) 42%, rgba(226,164,43,0) 72%),
+      repeating-conic-gradient(from 0deg at 50% 36%, rgba(255,235,160,.34) 0deg 10deg, rgba(255,235,160,0) 10deg 22deg);
+  }
+  .gold-flash.on{animation:goldPulse .9s ease-out;}
+  @keyframes goldPulse{0%{opacity:0;} 14%{opacity:1;} 100%{opacity:0;}}
+
+  /* ===== Poster sheet ===== */
+  .poster{
+    position:relative;
+    max-width:1080px;
+    margin:4px auto 0;
+    background-color:var(--paper);
+    background-image:var(--grain), radial-gradient(ellipse at 50% 8%, rgba(255,252,240,.7), rgba(255,252,240,0) 60%);
+    border:3px solid var(--ink);
+    box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--ink), 0 18px 36px rgba(30,43,58,.24);
+    padding:14px 12px 0;
+  }
+  .poster::before{
+    content:""; position:absolute; inset:7px; border:1px solid rgba(30,43,58,.72); pointer-events:none;
+  }
+
+  /* ===== Header ===== */
+  .poster-head{position:relative; text-align:center; padding:2px 0 0;}
+  .head-top{display:flex; justify-content:flex-end; margin-bottom:4px; position:relative; z-index:2;}
+  .sound-btn{
+    min-height:44px; padding:6px 12px;
+    border:2px solid var(--ink); border-radius:4px;
+    background:var(--card); color:var(--ink);
+    font-family:var(--font-body); font-weight:800; font-size:13px;
+    box-shadow:2px 2px 0 var(--ink); cursor:pointer;
+  }
+  .sound-btn[aria-pressed="false"]{background:var(--paper-2); color:var(--muted); box-shadow:none; border-style:dashed;}
+  .tri-band{
+    height:9px; margin:0 2px 12px; border:1.5px solid var(--ink);
+    background:linear-gradient(90deg, var(--verm) 0 33.33%, var(--gold) 33.33% 66.66%, var(--teal) 66.66% 100%);
+  }
+  .masthead{position:relative; overflow:hidden; padding:2px 2px 6px;}
+  .sunburst{
+    position:absolute; left:50%; top:46%; width:min(110vw, 620px); aspect-ratio:1/1;
+    transform:translate(-50%,-50%); pointer-events:none;
+    background:repeating-conic-gradient(from 0deg, rgba(226,164,43,.30) 0deg 6deg, rgba(226,164,43,0) 6deg 12deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0 24%, transparent 58%);
+    mask-image:radial-gradient(circle, #000 0 24%, transparent 58%);
+  }
+  .kicker{
+    position:relative; z-index:1; margin:0 0 3px;
+    font-family:var(--font-display); font-size:clamp(12px, 3.1vw, 15px);
+    letter-spacing:.12em; color:var(--ink); opacity:.86; word-break:keep-all;
+  }
+  .title-row{
+    position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
+    gap:clamp(8px, 2.4vw, 16px);
+  }
+  .title{
+    margin:0; white-space:nowrap;
+    font-family:var(--font-heavy); font-weight:400;
+    font-size:clamp(31px, 9.4vw, 68px); line-height:1.04; letter-spacing:-.012em;
+    color:var(--ink); text-shadow:2px 2px 0 rgba(226,164,43,.62);
+  }
+  .title .t-verm{color:var(--verm-deep);}
+  .seal{
+    flex:0 0 auto; width:clamp(48px, 13vw, 86px); height:clamp(48px, 13vw, 86px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border:2.5px double var(--verm); border-radius:50%;
+    color:var(--verm); transform:rotate(-9deg);
+    font-family:var(--font-display); line-height:1; pointer-events:none; opacity:.92;
+    box-shadow:inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--verm);
+  }
+  .seal span{font-size:clamp(15px, 4vw, 26px); letter-spacing:.04em;}
+  .seal small{font-family:var(--font-body); font-weight:800; font-size:clamp(7.5px, 1.9vw, 10.5px); letter-spacing:.02em;}
+  .tagline{
+    position:relative; z-index:1; display:inline-block; margin:6px auto 0; padding:0 5px;
+    font-family:var(--font-display); font-size:clamp(18px, 5.2vw, 26px); line-height:1.4; letter-spacing:.03em;
+    color:var(--ink); word-break:keep-all;
+    background:linear-gradient(transparent 62%, rgba(226,164,43,.58) 62%, rgba(226,164,43,.58) 94%, transparent 94%);
+  }
+  .dateline{
+    margin:4px 0 12px; font-family:var(--font-serif); font-weight:700;
+    font-size:clamp(11px, 3.4vw, 13.5px); letter-spacing:.03em; color:var(--ink); opacity:.82; word-break:keep-all;
+  }
+  .dateline b{font-family:var(--font-mono); font-weight:700; font-size:.96em;}
+
+  /* ===== Layout (베타2: 2탭 분리) ===== */
+  .layout{margin-top:10px;}
+
+  /* ===== 7080 탭 바 ===== */
+  .tabs{
+    position:sticky; top:0; z-index:60;
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px;
+    padding:5px; margin:0 -2px;
+    background-color:var(--paper); background-image:var(--grain);
+    border:2px solid var(--ink); border-radius:5px;
+    box-shadow:3px 3px 0 rgba(30,43,58,.86);
+  }
+  .tab{
+    position:relative; min-width:0; min-height:58px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    padding:6px 6px 7px; border:2px solid transparent; border-radius:4px;
+    background:transparent; color:var(--ink); cursor:pointer;
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(13.5px, 4.3vw, 18px); line-height:1.15; letter-spacing:.02em;
+    transition:background .12s ease, color .12s ease, transform .06s ease;
+  }
+  .tab-main{display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; max-width:100%;}
+  .tab-sub{
+    display:block; max-width:100%; font-family:var(--font-body); font-weight:800;
+    font-size:10.5px; letter-spacing:-.01em; color:var(--muted); line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tab[aria-selected="true"]{
+    background:var(--verm-deep); color:#FFF9EC; border-color:var(--ink);
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .tab[aria-selected="true"] .tab-sub{color:#FFE6BA;}
+  .tab[aria-selected="false"]:active{background:rgba(30,43,58,.08);}
+  .tab-badge{
+    position:absolute; top:3px; right:3px;
+    min-width:22px; height:22px; padding:0 5px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); border-radius:999px;
+    background:var(--gold); color:var(--ink);
+    font-family:var(--font-mono); font-weight:700; font-size:11.5px; line-height:1;
+    box-shadow:1px 1px 0 var(--ink);
+    animation:badgeBeat 1.1s ease-in-out infinite;
+  }
+  @keyframes badgeBeat{0%,100%{transform:scale(1);} 50%{transform:scale(1.14);}}
+
+  .pane{
+    display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px; align-items:start; min-width:0;
+  }
+  .pane[hidden]{display:none !important;}
+  .pane-jail{grid-template-areas:"burst" "jail" "queue";}
+  .pane-pot{grid-template-areas:"pot" "cert" "history" "reset";}
+  .burst-slot{grid-area:burst; min-width:0;}
+  .jail-panel{grid-area:jail;}
+  .queue-panel{grid-area:queue;}
+  .pot-panel{grid-area:pot;}
+  .cert-panel{grid-area:cert;}
+  .history-panel{grid-area:history;}
+
+  /* ===== 만료 알림 배너 (판결 대기 N건) ===== */
+  .burst-btn{
+    position:relative; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:68px; padding:10px 12px 11px;
+    border:3px double var(--cream); outline:2px solid var(--ink); border-radius:5px;
+    background-color:var(--verm-deep);
+    background-image:repeating-linear-gradient(-45deg, rgba(255,248,232,.13) 0 10px, rgba(255,248,232,0) 10px 20px), var(--grain);
+    color:#FFF9EC; cursor:pointer; overflow:hidden;
+    box-shadow:4px 4px 0 var(--ink), 0 0 0 5px rgba(226,164,43,.5);
+    animation:bannerThrob 1.5s ease-in-out infinite;
+  }
+  .burst-btn:active{transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink);}
+  .burst-main{
+    display:block; font-family:var(--font-heavy); font-weight:400;
+    font-size:clamp(17px, 5vw, 24px); line-height:1.22; letter-spacing:.01em;
+    word-break:keep-all; text-align:center; text-shadow:1px 1px 0 rgba(30,43,58,.4);
+  }
+  .burst-main b{
+    display:inline-block; margin:0 2px; padding:0 7px 1px; border-radius:3px;
+    background:var(--gold); color:var(--ink); font-family:var(--font-mono); font-weight:700;
+    text-shadow:none; line-height:1.15;
+  }
+  .burst-keep{white-space:nowrap;}
+  .burst-sub{
+    display:block; font-family:var(--font-body); font-weight:800; font-size:11.5px;
+    letter-spacing:-.01em; color:#FFE6BA; line-height:1.3; word-break:keep-all; text-align:center;
+  }
+  @keyframes bannerThrob{0%,100%{transform:rotate(-.7deg) scale(1);} 50%{transform:rotate(.35deg) scale(1.016);}}
+  .jail-card{scroll-margin-top:96px;}
+  .jail-card.ping{animation:cardPing .95s ease-out;}
+  @keyframes cardPing{
+    0%{box-shadow:0 0 0 0 rgba(226,164,43,.95), 4px 4px 0 rgba(194,62,31,.85);}
+    35%{box-shadow:0 0 0 10px rgba(226,164,43,.55), 4px 4px 0 rgba(194,62,31,.85);}
+    100%{box-shadow:0 0 0 0 rgba(226,164,43,0), 4px 4px 0 rgba(194,62,31,.85);}
+  }
+  .jail-card:focus{outline:none;}
+
+  /* ===== Panels ===== */
+  .panel{
+    position:relative; min-width:0;
+    background-color:var(--card);
+    background-image:var(--grain);
+    border:2px solid var(--ink);
+    border-radius:6px;
+    box-shadow:4px 4px 0 rgba(30,43,58,.86);
+    padding:12px 11px 13px;
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; flex-wrap:wrap;}
+  .panel-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:19px; letter-spacing:.02em; color:var(--ink); line-height:1.2;}
+  .panel-count{
+    display:inline-block; padding:2px 9px; border:1.5px solid var(--ink); border-radius:999px;
+    background:var(--paper-2); font-weight:800; font-size:11.5px; color:var(--ink); white-space:nowrap;
+  }
+  .panel-count b{font-family:var(--font-mono); font-weight:700; font-size:12.5px;}
+
+  /* ===== Buttons & chips ===== */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:48px; padding:10px 14px;
+    border:2px solid var(--ink); border-radius:5px;
+    font-family:var(--font-display); font-weight:400; font-size:18px; line-height:1.15; letter-spacing:.015em;
+    color:var(--ink); background:var(--card); cursor:pointer; text-align:center; word-break:keep-all;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .06s ease, box-shadow .06s ease, filter .15s ease;
+  }
+  .btn:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink);}
+  .btn-verm{background:var(--verm-deep); color:#FFF9EC;}
+  .btn-gold{background:var(--gold); color:var(--ink);}
+  .ghost-btn{
+    min-height:44px; padding:6px 12px; border:1.5px solid rgba(30,43,58,.6); border-radius:5px;
+    background:transparent; color:var(--ink); font-family:var(--font-body); font-weight:800;
+    font-size:12.5px; letter-spacing:-.01em; cursor:pointer; white-space:nowrap;
+  }
+  .ghost-btn:active{transform:translateY(1px); background:rgba(30,43,58,.08);}
+  .chip{
+    min-height:44px; padding:6px 11px;
+    border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink);
+    font-family:var(--font-display); font-weight:400; font-size:14.5px; line-height:1.1;
+    box-shadow:2px 2px 0 rgba(30,43,58,.6); cursor:pointer; white-space:nowrap;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .chip:active{transform:translate(2px,2px); box-shadow:0 0 0 rgba(30,43,58,0);}
+  .chip[aria-pressed="true"]{background:var(--ink); color:var(--cream); box-shadow:2px 2px 0 var(--gold);}
+  .chip.chip-reset{font-family:var(--font-body); font-weight:800; font-size:12.5px; border-style:dashed; box-shadow:none; background:transparent; color:var(--muted);}
+
+  /* ===== Jail (input) panel ===== */
+  .jail-sub{margin:0 0 11px; font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.5; word-break:keep-all;}
+  .jfld{display:block; margin:0 0 11px; min-width:0;}
+  .jfld-label{
+    display:flex; align-items:center; gap:5px; margin-bottom:5px;
+    font-family:var(--font-display); font-weight:400; font-size:14.5px; letter-spacing:.03em; color:var(--ink);
+  }
+  .jfld-label .opt{font-family:var(--font-body); font-weight:700; font-size:11px; color:var(--muted); letter-spacing:0;}
+  .jfld input[type="text"]{
+    display:block; width:100%; min-height:48px; padding:9px 11px;
+    border:2px solid var(--ink); border-radius:5px; background:#FFFBF0; color:var(--ink);
+    font-family:var(--font-body); font-weight:700; font-size:16px; line-height:1.4;
+    box-shadow:inset 2px 2px 0 rgba(30,43,58,.08);
+  }
+  .jfld input::placeholder{color:#7A808A; font-weight:600;}
+  .jfld input.shake{animation:shakeX .3s linear;}
+  @keyframes shakeX{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    50%{transform:translateX(5px);}
+    75%{transform:translateX(-3px);}
+  }
+  .amt-wrap{display:flex; align-items:stretch; min-width:0;}
+  .jfld .amt-wrap input[type="text"]{
+    flex:1 1 auto; min-width:0; text-align:right;
+    font-family:var(--font-mono); font-weight:700; font-size:18px;
+    border-top-right-radius:0; border-bottom-right-radius:0;
+  }
+  .amt-unit{
+    flex:0 0 auto; display:flex; align-items:center; padding:0 11px;
+    border:2px solid var(--ink); border-left:0; border-radius:0 5px 5px 0;
+    background:var(--paper-2); font-family:var(--font-display); font-size:16px; color:var(--ink);
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px;}
+  .jerr{margin:-2px 0 10px; color:var(--verm-deep); font-weight:800; font-size:13px; line-height:1.4;}
+  .jail-submit{
+    width:100%; min-height:64px; margin-top:2px;
+    font-size:clamp(21px, 6vw, 26px);
+    background:var(--verm-deep); color:#FFF9EC; box-shadow:4px 4px 0 var(--ink);
+    animation:giantPulse 1.1s ease-in-out 2;
+  }
+  .jail-submit:active{transform:translate(3px,3px); box-shadow:0 0 0 var(--ink); animation:none;}
+  @keyframes giantPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.025);}}
+  .jail-hint{margin:9px 0 0; font-size:12px; font-weight:600; color:var(--muted); text-align:center; line-height:1.5; word-break:keep-all;}
+  .jail-hint b{color:var(--ink);}
+
+  /* ===== Queue (jailed cards) ===== */
+  .queue-list{display:flex; flex-direction:column; gap:12px;}
+  .jail-card{
+    position:relative; min-width:0;
+    background-color:var(--card); background-image:var(--grain);
+    border:2px solid var(--ink); border-radius:6px;
+    box-shadow:4px 4px 0 rgba(30,43,58,.86);
+    padding:10px 11px 12px;
+  }
+  .jail-card.is-ready{box-shadow:4px 4px 0 rgba(194,62,31,.85);}
+  .jail-card.fresh{animation:cardFresh .5s cubic-bezier(.2,1.35,.4,1);}
+  @keyframes cardFresh{0%{transform:translateY(-10px) rotate(-.8deg) scale(.96); opacity:.4;} 100%{transform:translateY(0) rotate(0) scale(1); opacity:1;}}
+  .jc-top{display:flex; align-items:center; gap:6px; margin-bottom:5px;}
+  .jc-status{
+    display:inline-flex; align-items:center; min-height:28px; padding:2px 9px;
+    border:2px double currentColor; border-radius:4px; background:rgba(226,164,43,.2);
+    font-family:var(--font-display); font-weight:400; font-size:14.5px; line-height:1.1; letter-spacing:.05em;
+    transform:rotate(-2deg); white-space:nowrap; color:var(--gold-deep);
+  }
+  .jc-status.ready{color:var(--verm-deep); background:rgba(217,75,43,.1); animation:stampLand .42s cubic-bezier(.2,1.4,.4,1);}
+  .jc-status.early{color:var(--teal-ink); background:rgba(27,122,110,.1);}
+  @keyframes stampLand{
+    0%{transform:rotate(-2deg) scale(1.55); opacity:.25;}
+    65%{transform:rotate(-2deg) scale(.93); opacity:1;}
+    100%{transform:rotate(-2deg) scale(1);}
+  }
+  .jc-no{
+    margin-left:auto; font-family:var(--font-mono); font-weight:700; font-size:11px;
+    letter-spacing:.03em; color:var(--muted); white-space:nowrap;
+  }
+  .icon-btn{
+    flex:0 0 auto; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); border-radius:5px; background:var(--paper); color:var(--ink);
+    box-shadow:2px 2px 0 rgba(30,43,58,.8); cursor:pointer; padding:0;
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .icon-btn svg{width:18px; height:18px; display:block;}
+  .icon-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 rgba(30,43,58,0);}
+  .jc-name{
+    margin:0 0 3px; font-family:var(--font-display); font-weight:400;
+    font-size:clamp(21px, 5.8vw, 26px); line-height:1.22; letter-spacing:.01em;
+    color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .jc-meta{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;}
+  .jc-amount{font-family:var(--font-heavy); font-weight:400; font-size:clamp(21px, 6.2vw, 27px); line-height:1.1; color:var(--verm-deep);}
+  .jc-reason{
+    display:inline-block; padding:2px 8px; border:1.5px solid var(--ink); border-radius:999px;
+    background:var(--paper-2); font-weight:800; font-size:11.5px; color:var(--ink); line-height:1.35;
+  }
+  .jc-hours{font-family:var(--font-mono); font-weight:700; font-size:10.5px; color:var(--muted); white-space:nowrap;}
+  .jc-timer{margin:0 0 10px; padding:8px 10px 9px; border:1.5px dashed rgba(30,43,58,.5); border-radius:5px; background:var(--paper);}
+  .jc-clock-row{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
+  .jc-clock-label{font-weight:800; font-size:11.5px; color:var(--muted); white-space:nowrap;}
+  .jc-clock{
+    font-family:var(--font-mono); font-weight:700; font-size:clamp(28px, 8.6vw, 36px);
+    line-height:1.05; letter-spacing:.02em; color:var(--ink); white-space:nowrap;
+  }
+  .jc-bar{height:12px; margin-top:6px; border:2px solid var(--ink); border-radius:4px; background:var(--paper-2); overflow:hidden;}
+  .jc-bar i{
+    display:block; height:100%; width:100%;
+    background:repeating-linear-gradient(135deg, var(--verm) 0 9px, var(--gold) 9px 18px);
+    transition:width .25s linear;
+  }
+  .jc-banner{
+    display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;
+    margin:0 0 10px; padding:8px 10px;
+    border:2px solid var(--ink); color:var(--ink);
+    font-weight:800; font-size:13.5px; line-height:1.4; text-align:center; word-break:keep-all;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .ready-banner{background:var(--gold); transform:rotate(-1deg); animation:bannerPop .32s cubic-bezier(.2,1.5,.4,1) both;}
+  .early-banner{background:#CFE8E1; color:var(--teal-ink); transform:rotate(-.6deg);}
+  @keyframes bannerPop{0%{transform:rotate(-4deg) scale(.85); opacity:0;} 100%{transform:rotate(-1deg) scale(1); opacity:1;}}
+  .jc-actions{display:flex; flex-direction:column; gap:8px;}
+  .jc-judge-btn{width:100%; min-height:52px; font-size:18.5px;}
+  .verdict-row{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr); gap:8px; align-items:stretch;}
+  .verdict-kept{
+    flex-direction:column; gap:0; min-height:58px; padding:6px 8px;
+    box-shadow:3px 3px 0 var(--ink);
+    animation:keptPulse 1.05s ease-in-out 3;
+  }
+  .v-main{font-size:clamp(19px, 5.3vw, 22px); line-height:1.1;}
+  .v-sub{display:block; font-family:var(--font-body); font-weight:800; font-size:11px; letter-spacing:.02em; opacity:.92; line-height:1.25;}
+  @keyframes keptPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.03);}}
+  .verdict-kept:active{animation:none; transform:translate(3px,3px); box-shadow:0 0 0 var(--ink);}
+  .btn-bought{
+    min-height:58px; padding:6px 6px; background:var(--card-2); color:var(--ink);
+    box-shadow:2px 2px 0 rgba(30,43,58,.7); font-size:16.5px;
+  }
+  .queue-hint{margin:10px 0 0; font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.5; word-break:keep-all;}
+  .queue-hint b{color:var(--ink);}
+  .empty-board{
+    padding:22px 12px; border:2px dashed rgba(30,43,58,.5); border-radius:6px;
+    background:var(--paper-2); text-align:center; color:var(--muted);
+  }
+  .empty-board b{display:block; margin-bottom:4px; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink);}
+  .empty-board span{font-weight:700; font-size:12.5px; word-break:keep-all; line-height:1.5;}
+
+  /* ===== Pot (방어 저금통) ===== */
+  .pot-pill{
+    display:inline-block; padding:2px 10px; border:2px solid var(--ink); border-radius:999px;
+    background:var(--gold); font-family:var(--font-display); font-weight:400; font-size:13px;
+    color:var(--ink); white-space:nowrap;
+  }
+  .pot-box{
+    position:relative; text-align:center; padding:10px 8px 11px;
+    border:2px solid var(--ink); border-radius:5px;
+    background:linear-gradient(180deg, #F7D97F, #E7B33C);
+    box-shadow:3px 3px 0 var(--ink); transform:rotate(-.6deg);
+  }
+  .pot-box.bump{animation:potBump .46s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes potBump{0%{transform:rotate(-.6deg) scale(1);} 40%{transform:rotate(.6deg) scale(1.05);} 100%{transform:rotate(-.6deg) scale(1);}}
+  .pot-label{margin:0; font-family:var(--font-display); font-weight:400; font-size:15px; letter-spacing:.04em; color:var(--ink); line-height:1.2;}
+  .pot-total{margin:2px 0 6px; line-height:1; color:var(--ink); white-space:nowrap;}
+  .pot-total b{font-family:var(--font-heavy); font-weight:400; font-size:clamp(36px, 11vw, 62px); letter-spacing:-.01em;}
+  .pot-total span{font-family:var(--font-display); font-weight:400; font-size:clamp(18px, 5.2vw, 24px); margin-left:3px;}
+  .pot-value{
+    margin:0 0 2px; padding:6px 8px 7px; border:2px solid var(--ink); border-radius:4px;
+    background:rgba(255,248,232,.9); box-shadow:2px 2px 0 rgba(30,43,58,.55);
+    font-family:var(--font-display); font-weight:400;
+    font-size:clamp(14px, 4.1vw, 17px); line-height:1.32; color:var(--ink); word-break:keep-all;
+  }
+  .pot-value-note{margin:3px 0 7px; font-size:10.5px; font-weight:700; color:#2B3542; line-height:1.35; word-break:keep-all;}
+  .conv-row{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px;}
+  .conv{
+    display:flex; flex-direction:column; align-items:center; min-width:0; padding:5px 2px 6px;
+    border:2px solid var(--ink); border-radius:4px; background:rgba(255,248,232,.84);
+  }
+  .conv-emoji{font-size:17px; line-height:1.15;}
+  .conv-label{font-weight:800; font-size:clamp(9px, 2.7vw, 11px); color:var(--ink); line-height:1.25; white-space:nowrap; letter-spacing:-.03em;}
+  .conv-val{font-family:var(--font-display); font-weight:400; font-size:clamp(17px, 5vw, 21px); line-height:1.15; color:var(--verm-deep);}
+  /* 내 목표 한 줄 카드 (질문 유도형) */
+  .goal-card{
+    position:relative; margin-top:12px; padding:10px 10px 11px;
+    border:2px solid var(--ink); border-radius:5px; background:var(--card);
+    box-shadow:3px 3px 0 rgba(30,43,58,.7);
+  }
+  .goal-q{
+    margin:0 0 8px; font-family:var(--font-display); font-weight:400;
+    font-size:clamp(17px, 5vw, 21px); line-height:1.3; color:var(--verm-deep);
+    letter-spacing:.01em; word-break:keep-all;
+  }
+  .goal-fields{display:grid; grid-template-columns:minmax(0,1fr); gap:8px;}
+  .goal-fld{margin:0; min-width:0;}
+  .goal-chip-amt{font-family:var(--font-mono); font-weight:700; font-size:11px; opacity:.78;}
+  .goal-gauge{margin-top:10px; padding:8px 9px 9px; border:2px solid var(--ink); border-radius:5px; background:var(--paper-2);}
+  .goal-gauge.hit{background:linear-gradient(180deg, #F7D97F, #E7B33C); box-shadow:2px 2px 0 var(--ink);}
+  .goal-gauge-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+  .goal-gauge-label{font-weight:800; font-size:11.5px; color:var(--ink); white-space:nowrap;}
+  .goal-pct{font-family:var(--font-display); font-weight:400; font-size:clamp(19px, 5.6vw, 24px); line-height:1.1; color:var(--verm-deep); white-space:nowrap;}
+  .goal-gauge.hit .goal-pct{color:#7A2A12;}
+  .goal-bar{height:16px; margin:6px 0 5px; border:2px solid var(--ink); border-radius:4px; background:var(--paper); overflow:hidden;}
+  .goal-bar i{display:block; height:100%; width:0; background:repeating-linear-gradient(135deg, var(--verm) 0 9px, var(--gold) 9px 18px); transition:width .35s cubic-bezier(.2,1.2,.4,1);}
+  .goal-remain{margin:0; font-weight:800; font-size:12.5px; color:var(--ink); line-height:1.4; word-break:keep-all;}
+  .goal-done{
+    display:inline-block; margin:2px 0 0; padding:4px 10px 5px; border:2px solid var(--ink); border-radius:4px;
+    background:var(--verm-deep); color:#FFF9EC; font-family:var(--font-display); font-weight:400;
+    font-size:15px; line-height:1.2; box-shadow:2px 2px 0 var(--ink);
+    animation:goalPop .4s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  @keyframes goalPop{0%{transform:scale(.7) rotate(-4deg); opacity:0;} 100%{transform:scale(1) rotate(-1deg); opacity:1;}}
+  .goal-hint{margin:8px 0 0; font-size:11.5px; font-weight:700; color:#3B4654; line-height:1.45; word-break:keep-all;}
+  .rank-box{margin-top:12px; padding:9px 10px 10px; border:2px solid var(--ink); border-radius:5px; background:var(--paper-2);}
+  .rank-main{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .rank-label{font-weight:800; font-size:11.5px; color:var(--muted); white-space:nowrap;}
+  .rank-stamp{
+    display:inline-block; padding:2px 10px 3px; border:2.5px double var(--teal); border-radius:4px;
+    color:var(--teal-ink); background:rgba(207,232,225,.55);
+    font-family:var(--font-heavy); font-weight:400; font-size:clamp(17px, 4.8vw, 21px);
+    line-height:1.15; letter-spacing:.02em; transform:rotate(-2deg); word-break:keep-all;
+  }
+  .rank-bar{height:10px; margin:8px 0 5px; border:2px solid var(--ink); border-radius:999px; background:var(--paper); overflow:hidden;}
+  .rank-bar i{display:block; height:100%; width:0; background:repeating-linear-gradient(135deg, var(--teal) 0 8px, var(--gold) 8px 16px); transition:width .3s ease;}
+  .rank-next{margin:0; font-size:12px; font-weight:700; color:var(--ink); line-height:1.45; word-break:keep-all;}
+  .ledger{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin-top:10px; border:2px solid var(--ink); border-radius:4px; overflow:hidden; background:var(--paper-2);}
+  .ledger-cell{padding:6px 4px 7px; text-align:center; min-width:0;}
+  .ledger-cell + .ledger-cell{border-left:2px solid var(--ink);}
+  .ledger-cell span{display:block; font-size:11px; font-weight:800; color:var(--muted); line-height:1.2;}
+  .ledger-cell b{display:block; margin-top:1px; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink); line-height:1.25;}
+  .pot-foot{display:flex; justify-content:center; margin-top:10px;}
+
+  /* ===== History (판결 기록) ===== */
+  .history-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:8px;}
+  .history-list .empty-board{grid-column:1 / -1;}
+  .hist-row{
+    display:flex; flex-direction:column; gap:5px; min-width:0; padding:8px 9px 9px;
+    border:1.5px dashed rgba(30,43,58,.55); border-radius:5px; background:rgba(255,251,240,.6);
+  }
+  .hist-row.flash{animation:histFlash 1s ease;}
+  @keyframes histFlash{0%{background:rgba(255,226,140,.9);} 100%{background:rgba(255,251,240,.6);}}
+  .hist-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .hist-badge{
+    display:inline-block; flex:0 0 auto; font-family:var(--font-display); font-weight:400;
+    font-size:14.5px; line-height:1.15; padding:2px 8px 3px; border-radius:3px; white-space:nowrap;
+  }
+  .hist-badge.kept{color:var(--verm-deep); border:2px double var(--verm-deep); transform:rotate(-2deg); background:rgba(217,75,43,.07);}
+  .hist-badge.bought{color:var(--muted); border:1.5px solid var(--muted); background:var(--paper-2);}
+  .hist-amount{margin-left:auto; font-family:var(--font-display); font-weight:400; font-size:18px; color:var(--ink); line-height:1.15; white-space:nowrap;}
+  .hist-mid{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; min-width:0;}
+  .hist-name{font-weight:800; font-size:15px; color:var(--ink); line-height:1.35; word-break:keep-all; overflow-wrap:anywhere;}
+  .hist-reason{font-weight:700; font-size:11.5px; color:var(--muted);}
+  .hist-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .hist-time{font-family:var(--font-mono); font-weight:700; font-size:10.5px; color:var(--muted); white-space:nowrap;}
+  .hist-actions{margin-left:auto; display:flex; gap:6px;}
+  .mini-btn{
+    min-height:44px; padding:4px 10px; border:1.5px solid var(--ink); border-radius:4px;
+    background:var(--paper); color:var(--ink); box-shadow:2px 2px 0 rgba(30,43,58,.6);
+    font-family:var(--font-body); font-weight:800; font-size:12px; line-height:1.15; cursor:pointer; white-space:nowrap;
+  }
+  .mini-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 rgba(30,43,58,0);}
+  .mini-btn.mini-danger{color:var(--verm-deep); border-color:var(--verm-deep);}
+
+  /* ===== Certificate (7080 상장) ===== */
+  .cert-tip{font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.4; word-break:keep-all;}
+  .cert-panel{background-color:#F7EFD9;}
+  .cert-sheet{
+    position:relative; text-align:center; padding:18px 10px 18px;
+    border:3px double var(--ink); outline:1.5px solid var(--verm-deep); outline-offset:-9px;
+    background-color:var(--paper); background-image:var(--grain);
+    overflow:hidden;
+  }
+  .cert-sheet::before, .cert-sheet::after{
+    content:""; position:absolute; left:14px; right:14px; height:5px;
+    background:linear-gradient(90deg, var(--verm) 0 33.3%, var(--teal) 33.3% 66.6%, var(--gold) 66.6% 100%);
+  }
+  .cert-sheet::before{top:12px;}
+  .cert-sheet::after{bottom:12px;}
+  .cert-edition{margin:10px 0 2px; font-family:var(--font-display); font-size:16px; color:var(--ink); letter-spacing:.04em;}
+  .cert-title{margin:0; font-family:var(--font-heavy); font-weight:400; font-size:clamp(22px, 6.8vw, 34px); line-height:1.18; color:var(--ink); letter-spacing:.01em;}
+  .cert-kind{
+    margin:6px 0 4px; font-family:var(--font-serif); font-weight:700;
+    font-size:clamp(32px, 9.6vw, 48px); line-height:1.2; color:var(--ink); letter-spacing:.14em;
+  }
+  .cert-body{margin:0 auto; max-width:36ch; font-size:13px; font-weight:600; line-height:1.65; color:var(--ink); word-break:keep-all;}
+  .cert-body b{color:var(--verm-deep); font-weight:800;}
+  .cert-stats{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin:12px 0 8px;}
+  .cert-stats > div{border:2px solid var(--ink); background:rgba(255,250,238,.75); padding:6px 3px 7px; min-width:0; box-shadow:inset 0 0 0 2px var(--cream), inset 0 0 0 3px rgba(27,122,110,.45);}
+  .cert-stats span{display:block; font-size:11px; font-weight:800; color:var(--muted); line-height:1.2;}
+  .cert-stats b{display:block; margin-top:2px; font-family:var(--font-display); font-weight:400; font-size:clamp(13.5px, 4.3vw, 21px); color:var(--ink); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere;}
+  .cert-value{
+    margin:6px 0 5px; padding:5px 8px; border:2px solid var(--ink); border-radius:4px;
+    background:rgba(255,248,232,.86); box-shadow:2px 2px 0 rgba(30,43,58,.45);
+    font-family:var(--font-display); font-weight:400; font-size:clamp(13px, 3.9vw, 17px);
+    color:var(--verm-deep); line-height:1.4; word-break:keep-all;
+  }
+  .cert-goal{
+    margin:0 0 6px; font-family:var(--font-serif); font-weight:700;
+    font-size:clamp(12.5px, 3.6vw, 14.5px); color:var(--ink); line-height:1.4; word-break:keep-all;
+  }
+  .cert-conv{
+    margin:2px 0 8px; padding:5px 8px; border:1.5px dashed rgba(30,43,58,.45); border-radius:4px;
+    background:rgba(255,250,238,.6); font-family:var(--font-display); font-weight:400;
+    font-size:clamp(12.5px, 3.7vw, 15.5px); color:var(--teal-ink); line-height:1.4; word-break:keep-all;
+  }
+  .cert-sign{display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0 2px;}
+  .cert-date{margin:0; font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap;}
+  .cert-seal{
+    flex:0 0 auto; width:60px; height:60px; border-radius:50%;
+    border:3px double var(--verm); color:var(--verm);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-heavy); font-weight:400; font-size:11.5px; letter-spacing:0; line-height:1;
+    transform:rotate(-10deg); background:rgba(255,248,232,.55); opacity:.92;
+  }
+  .cert-host{margin:10px 0 2px; font-family:var(--font-serif); font-weight:700; font-size:14px; color:var(--ink); letter-spacing:.04em;}
+  .cert-actions{display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px;}
+
+  /* ===== Reset row ===== */
+  .reset-row{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0;}
+
+  /* ===== Praise veil ===== */
+  .praise-veil{
+    position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center;
+    pointer-events:none; opacity:0; visibility:hidden; padding:16px;
+    transition:opacity .16s ease, visibility .16s ease;
+  }
+  .praise-veil.show{opacity:1; visibility:visible;}
+  .praise-card{
+    position:relative; width:min(88vw, 372px);
+    background-color:var(--paper); background-image:var(--grain);
+    border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink), 0 18px 40px rgba(0,0,0,.28);
+    padding:16px 14px 15px; text-align:center; transform:rotate(-1.4deg);
+  }
+  .praise-veil.show .praise-card{animation:cardPop .26s cubic-bezier(.2,1.45,.4,1) both;}
+  @keyframes cardPop{0%{transform:rotate(-4deg) scale(.72); opacity:0;} 100%{transform:rotate(-1.4deg) scale(1); opacity:1;}}
+  .stamp-big{
+    display:inline-flex; flex-direction:column; align-items:center; gap:2px; max-width:100%;
+    font-family:var(--font-heavy); font-weight:400; color:var(--verm);
+    border:5px double var(--verm); border-radius:9px; padding:5px 14px 7px;
+    transform:rotate(-5deg); letter-spacing:.02em; background:rgba(255,248,232,.62);
+  }
+  .praise-veil.show .stamp-big{animation:stampSlam .34s cubic-bezier(.2,1.4,.35,1) both;}
+  @keyframes stampSlam{0%{transform:rotate(-20deg) scale(2.2); opacity:0;} 60%{transform:rotate(-4deg) scale(.94); opacity:1;} 100%{transform:rotate(-5deg) scale(1); opacity:1;}}
+  .stamp-kick{font-family:var(--font-display); font-weight:400; font-size:clamp(13px, 3.6vw, 16px); letter-spacing:.22em; line-height:1.2; color:var(--verm-deep);}
+  .stamp-money{font-size:clamp(22px, 6.4vw, 32px); line-height:1.16; word-break:keep-all;}
+  .praise-value{
+    margin:10px 0 2px; font-family:var(--font-display); font-weight:400;
+    font-size:clamp(18px, 5.1vw, 22px); line-height:1.32; color:var(--verm-deep);
+    letter-spacing:.005em; word-break:keep-all;
+  }
+  .praise-emoji{font-size:34px; line-height:1; margin:8px 0 0;}
+  .praise-line{margin:4px 0 9px; font-size:14.5px; line-height:1.5; font-weight:700; color:var(--ink); word-break:keep-all;}
+  .praise-bonus{
+    display:inline-block; margin:0; padding:5px 12px; border:2px solid var(--ink); background:var(--gold);
+    font-weight:800; font-size:13px; color:var(--ink); line-height:1.45; word-break:keep-all;
+  }
+  .praise-undo{margin:8px 0 0; font-size:11px; font-weight:700; color:var(--muted); line-height:1.4; word-break:keep-all;}
+  .praise-veil.level .praise-card{
+    border-color:#8E5A00; box-shadow:6px 6px 0 #8E5A00, 0 0 0 6px rgba(226,164,43,.45), 0 18px 40px rgba(0,0,0,.3);
+    background-image:linear-gradient(rgba(255,226,140,.38), rgba(255,226,140,.38)), var(--grain);
+  }
+  .praise-veil.level .praise-bonus{background:var(--verm-deep); color:#FFF9EC;}
+
+  /* ===== Dialog veil (in-page confirm) ===== */
+  .veil{
+    position:fixed; inset:0; z-index:125; background:rgba(18,26,36,.62);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .dlg-sheet{
+    width:min(100%, 380px);
+    background-color:var(--card); background-image:var(--grain);
+    border:2.5px solid var(--ink); border-radius:8px;
+    box-shadow:5px 5px 0 rgba(30,43,58,.8); padding:16px 14px 15px;
+  }
+  .dlg-title{margin:0; font-family:var(--font-display); font-weight:400; font-size:22px; line-height:1.2; letter-spacing:.02em; color:var(--ink); word-break:keep-all;}
+  .dlg-name{margin:8px 0 4px; font-family:var(--font-display); font-weight:400; font-size:19px; line-height:1.3; color:var(--verm-deep); word-break:keep-all; overflow-wrap:anywhere;}
+  .dlg-desc{margin:6px 0 0; font-weight:700; font-size:13px; color:var(--muted); line-height:1.5; word-break:keep-all;}
+  .dlg-actions{display:grid; grid-template-columns:1fr 1.5fr; gap:8px; margin-top:14px;}
+
+  /* ===== Toast ===== */
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px);
+    z-index:140; max-width:min(92vw, 430px); padding:10px 14px;
+    background:var(--ink); color:var(--cream); border:2px solid var(--cream); border-radius:5px;
+    box-shadow:3px 3px 0 rgba(0,0,0,.28);
+    font-weight:700; font-size:13.5px; line-height:1.4; text-align:center; word-break:keep-all;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease, visibility .18s;
+  }
+  .toast.show{opacity:1; visibility:visible; transform:translate(-50%, 0);}
+
+  /* ===== Footer ===== */
+  .poster-foot{
+    margin-top:16px; padding:16px 0 calc(20px + env(safe-area-inset-bottom));
+    text-align:center; font-family:var(--font-serif); font-weight:700; font-size:15px;
+    letter-spacing:.06em; color:var(--ink);
+  }
+
+  /* ===== Wide screens ===== */
+  @media (min-width: 880px){
+    body{padding:16px 16px 0;}
+    .poster{padding:20px 22px 0;}
+    .layout{margin-top:14px;}
+    .tabs{max-width:600px; margin:0 auto;}
+    .tab{min-height:62px; font-size:19px;}
+    .pane{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr); gap:16px 14px; margin-top:16px;}
+    .pane-jail{grid-template-areas:"burst burst" "jail queue";}
+    .pane-pot{grid-template-areas:"pot cert" "history history" "reset reset";}
+    .goal-fields{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);}
+    .history-list{grid-template-columns:repeat(2, minmax(0,1fr));}
+    .hist-row:last-child:nth-child(odd){grid-column:1 / -1;}
+    .title{text-shadow:3px 3px 0 rgba(226,164,43,.62);}
+    .jail-submit{min-height:68px;}
+  }
+  @media (max-width: 359px){
+    .title{font-size:30px;}
+    .pot-total b{font-size:36px;}
+    .panel{padding:10px 9px 11px;}
+    .jail-card{padding:9px 9px 11px;}
+    .chip{padding:6px 9px; font-size:14px;}
+    .conv-label{font-size:9px;}
+    .hist-amount{font-size:16.5px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="gold-flash" id="goldFlash" aria-hidden="true"></div>
+
+<div class="poster" id="poster">
+
+  <header class="poster-head">
+    <div class="head-top">
+      <button id="soundBtn" class="sound-btn" type="button" aria-pressed="true">🔊 소리 ON</button>
+    </div>
+    <div class="tri-band" aria-hidden="true"></div>
+    <div class="masthead">
+      <div class="sunburst" aria-hidden="true"></div>
+      <p class="kicker">7080 레트로 시리즈 4탄 · 방금 뭐 살 뻔했더라?</p>
+      <div class="title-row">
+        <h1 class="title">안 <span class="t-verm">샀다!</span></h1>
+        <div class="seal" aria-hidden="true"><span>안샀다</span><small>돈굳었다</small></div>
+      </div>
+      <p class="tagline">돈 굳었다!</p>
+    </div>
+    <p class="dateline"><b id="todayLabel"></b> 기준 · 충동은 잠시 감금, 지갑은 무사</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== 2탭 바 (탭1 구금소 · 탭2 저금통·상장) ===== -->
+    <nav class="tabs" id="tabsBar" role="tablist" aria-label="화면 전환">
+      <button type="button" class="tab" id="tabBtnJail" role="tab" aria-selected="true" aria-controls="paneJail">
+        <span class="tab-main">🔒 구금소</span>
+        <span class="tab-sub" id="tabJailSub">대기 0건</span>
+        <span class="tab-badge" id="tabJailBadge" hidden>0</span>
+      </button>
+      <button type="button" class="tab" id="tabBtnPot" role="tab" aria-selected="false" aria-controls="panePot">
+        <span class="tab-main">🐷 저금통 · 상장</span>
+        <span class="tab-sub" id="tabPotSub">안 샀다 0번 · 0원</span>
+      </button>
+    </nav>
+
+    <!-- ===== 탭 1: 구금소 (만료 배너 + 감금 입력 + 대기함) ===== -->
+    <div class="pane pane-jail" id="paneJail" role="tabpanel" aria-labelledby="tabBtnJail">
+
+      <div class="burst-slot" id="expiredBanner" hidden>
+        <button type="button" class="burst-btn" id="expiredBannerBtn">
+          <span class="burst-main"><span aria-hidden="true">🚨</span> 판결 대기 <b id="expiredBannerCount">1</b>건! <span class="burst-keep">지금 터뜨려 봐!</span></span>
+          <span class="burst-sub">탭하면 그 카드로 바로 슝 →</span>
+        </button>
+      </div>
+
+      <!-- ===== 충동구매 감금소 (입력) ===== -->
+      <section class="panel jail-panel" aria-label="충동구매 감금소">
+        <div class="panel-head">
+          <h2 class="panel-title">충동구매 감금소</h2>
+        </div>
+        <p class="jail-sub">결제 버튼 누르기 전에, 일단 여기 가둬 두자. 시간이 지나도 갖고 싶으면 그때 사면 된다.</p>
+
+      <form id="jailForm" novalidate>
+        <div class="jfld">
+          <label class="jfld-label" for="jName">품목</label>
+          <input id="jName" name="jName" type="text" maxlength="40" placeholder="예) 감성 무드등" autocomplete="off" enterkeyhint="next">
+        </div>
+
+        <div class="jfld">
+          <label class="jfld-label" for="jAmount">금액</label>
+          <div class="amt-wrap">
+            <input id="jAmount" name="jAmount" type="text" inputmode="numeric" maxlength="11" placeholder="29,000" autocomplete="off" enterkeyhint="next">
+            <span class="amt-unit" aria-hidden="true">원</span>
+          </div>
+          <div class="chips" id="amtChips" role="group" aria-label="금액 빠른 더하기">
+            <button type="button" class="chip" data-add="10000">+1만</button>
+            <button type="button" class="chip" data-add="30000">+3만</button>
+            <button type="button" class="chip" data-add="50000">+5만</button>
+            <button type="button" class="chip" data-add="100000">+10만</button>
+            <button type="button" class="chip chip-reset" data-add="reset" aria-label="금액 초기화">초기화</button>
+          </div>
+        </div>
+
+        <div class="jfld">
+          <label class="jfld-label" for="jReason">이유 한 줄 <span class="opt">(선택)</span></label>
+          <input id="jReason" name="jReason" type="text" maxlength="30" placeholder="왜 눈에 들어왔나?" autocomplete="off" enterkeyhint="done">
+          <div class="chips" id="reasonChips" role="group" aria-label="이유 빠른 선택">
+            <button type="button" class="chip" data-reason="새벽 충동" aria-pressed="false">새벽 충동</button>
+            <button type="button" class="chip" data-reason="할인 마법" aria-pressed="false">할인 마법</button>
+            <button type="button" class="chip" data-reason="스트레스" aria-pressed="false">스트레스</button>
+            <button type="button" class="chip" data-reason="그냥 예뻐서" aria-pressed="false">그냥 예뻐서</button>
+          </div>
+        </div>
+
+        <div class="jfld">
+          <span class="jfld-label" id="hoursLabel">감금 시간</span>
+          <div class="chips" id="hoursChips" role="group" aria-labelledby="hoursLabel">
+            <button type="button" class="chip" data-hours="0.5" aria-pressed="false">30분</button>
+            <button type="button" class="chip" data-hours="1" aria-pressed="true">1시간</button>
+            <button type="button" class="chip" data-hours="24" aria-pressed="false">하루(24시간)</button>
+            <button type="button" class="chip" data-hours="48" aria-pressed="false">이틀(48시간)</button>
+          </div>
+        </div>
+
+        <p class="jerr" id="jErr" role="alert" hidden></p>
+        <button type="submit" class="btn jail-submit" id="jailSubmit">감금!</button>
+        <p class="jail-hint">감금하면 <b>대기함</b>에서 실시간 카운트다운이 시작된다. 시간이 끝나면 <b>판결</b>!</p>
+      </form>
+    </section>
+
+      <!-- ===== 대기함 (만료 → 조기 판결 → 남은 시간 순) ===== -->
+      <section class="panel queue-panel" aria-label="대기함">
+        <div class="panel-head">
+          <h2 class="panel-title">대기함</h2>
+          <span class="panel-count">대기 <b id="queueCount">0</b>건</span>
+        </div>
+        <div class="queue-list" id="queueList"></div>
+        <p class="queue-hint">시간이 다 된 카드는 맨 위로 올라오며 <b>안 샀다! / 진짜 샀다</b> 판결 버튼이 열린다. 못 기다리겠으면 <b>지금 판결하기</b>!</p>
+      </section>
+
+    </div>
+
+    <!-- ===== 탭 2: 저금통 · 상장 (저금통 + 상장 + 판결 기록 + 초기화) ===== -->
+    <div class="pane pane-pot" id="panePot" role="tabpanel" aria-labelledby="tabBtnPot" hidden>
+
+    <!-- ===== 방어 저금통 ===== -->
+    <section class="panel pot-panel" aria-label="방어 저금통">
+      <div class="panel-head">
+        <h2 class="panel-title">방어 저금통</h2>
+        <span class="pot-pill" id="potRankPill">Lv.0 지갑 새싹</span>
+      </div>
+      <div class="pot-box" id="potBox">
+        <p class="pot-label">누적 방어 금액</p>
+        <p class="pot-total"><b id="potTotal">0</b><span>원</span></p>
+        <p class="pot-value" id="potValue"></p>
+        <p class="pot-value-note">※ 지금 누적 금액 기준 현실 체감</p>
+        <div class="conv-row" id="convRow"></div>
+      </div>
+      <!-- ===== 내 목표 한 줄 (질문 유도형) ===== -->
+      <section class="goal-card" id="goalCard" aria-labelledby="goalQ">
+        <h3 class="goal-q" id="goalQ">이 돈 아껴서 뭐 할까? 진짜 원하는 거 뭐야?</h3>
+        <div class="goal-fields">
+          <div class="jfld goal-fld">
+            <label class="jfld-label" for="goalTitle">목표 한 줄</label>
+            <input id="goalTitle" name="goalTitle" type="text" maxlength="24" placeholder="예) 부산 1박 2일" autocomplete="off" enterkeyhint="next">
+          </div>
+          <div class="jfld goal-fld">
+            <label class="jfld-label" for="goalAmount">목표 금액 <span class="opt">(선택)</span></label>
+            <div class="amt-wrap">
+              <input id="goalAmount" name="goalAmount" type="text" inputmode="numeric" maxlength="11" placeholder="250,000" autocomplete="off" enterkeyhint="done">
+              <span class="amt-unit" aria-hidden="true">원</span>
+            </div>
+          </div>
+        </div>
+        <div class="chips goal-chips" id="goalChips" role="group" aria-label="목표 빠른 선택">
+          <button type="button" class="chip goal-chip" data-goal="동네 최애 카페" data-amount="25000" aria-pressed="false">동네 최애 카페 <span class="goal-chip-amt">25,000</span></button>
+          <button type="button" class="chip goal-chip" data-goal="수영 강습비" data-amount="60000" aria-pressed="false">수영 강습비 <span class="goal-chip-amt">60,000</span></button>
+          <button type="button" class="chip goal-chip" data-goal="가족 선물" data-amount="100000" aria-pressed="false">가족 선물 <span class="goal-chip-amt">100,000</span></button>
+          <button type="button" class="chip goal-chip" data-goal="부산 1박 2일" data-amount="250000" aria-pressed="false">부산 1박 2일 <span class="goal-chip-amt">250,000</span></button>
+          <button type="button" class="chip goal-chip" data-goal="태블릿 구입" data-amount="500000" aria-pressed="false">태블릿 구입 <span class="goal-chip-amt">500,000</span></button>
+          <button type="button" class="chip chip-reset" id="goalClear" aria-label="목표 지우기">지우기</button>
+        </div>
+        <div class="goal-gauge" id="goalGauge" hidden>
+          <div class="goal-gauge-head">
+            <span class="goal-gauge-label">목표까지</span>
+            <b class="goal-pct" id="goalPct">0% 달성!</b>
+          </div>
+          <div class="goal-bar" aria-hidden="true"><i id="goalFill"></i></div>
+          <p class="goal-remain" id="goalRemain"></p>
+          <p class="goal-done" id="goalDone" hidden>🎉 목표 달성! 100% 돌파!</p>
+        </div>
+        <p class="goal-hint" id="goalHint">목표 금액을 적으면 레트로 달성 게이지가 열려!</p>
+      </section>
+      <div class="rank-box">
+        <div class="rank-main">
+          <span class="rank-label">현재 칭호</span>
+          <span class="rank-stamp" id="rankStamp">지갑 새싹</span>
+        </div>
+        <div class="rank-bar" aria-hidden="true"><i id="rankFill"></i></div>
+        <p class="rank-next" id="rankNext"></p>
+      </div>
+      <div class="ledger">
+        <div class="ledger-cell"><span>안 샀다</span><b id="ledgerKept">0번</b></div>
+        <div class="ledger-cell"><span>쿨하게 샀다</span><b id="ledgerBought">0번</b></div>
+        <div class="ledger-cell"><span>감금 중</span><b id="ledgerJailed">0건</b></div>
+      </div>
+      <div class="pot-foot">
+        <button type="button" class="ghost-btn" id="toCertBtn">🏅 내 상장 보기</button>
+      </div>
+    </section>
+
+    <!-- ===== 7080 상장 ===== -->
+    <section class="panel cert-panel" aria-label="7080 상장">
+      <div class="panel-head">
+        <h2 class="panel-title">7080 상장</h2>
+        <span class="cert-tip">안 샀다가 쌓이면 등급도 오른다</span>
+      </div>
+      <div class="cert-sheet" id="certSheet">
+        <p class="cert-edition">안 샀다! · 돈 굳었다!</p>
+        <h3 class="cert-title">지갑 방어 상장</h3>
+        <p class="cert-kind">상 장</p>
+        <p class="cert-body">위 사람은 충동구매 감금소에서 살 뻔한 물건을 참아 내고 <b>「<span id="certRank">지갑 새싹</span>」</b>의 칭호를 받았기에 이 상장을 드립니다.</p>
+        <div class="cert-stats">
+          <div><span>안 샀다</span><b id="certKept">0번</b></div>
+          <div><span>누적 방어</span><b id="certTotal">0원</b></div>
+          <div><span>현재 등급</span><b id="certGrade">지갑 새싹</b></div>
+        </div>
+        <p class="cert-value" id="certValue"></p>
+        <p class="cert-goal" id="certGoal" hidden></p>
+        <p class="cert-conv" id="certConv">커피 0잔 · 국밥 0그릇 · 치킨 0마리</p>
+        <div class="cert-sign">
+          <p class="cert-date" id="certDate"></p>
+          <div class="cert-seal" aria-hidden="true">돈굳었다</div>
+        </div>
+        <p class="cert-host">@고요하게여수</p>
+      </div>
+      <div class="cert-actions">
+        <button type="button" class="btn btn-verm" id="certSaveBtn">🖼 상장 PNG 저장</button>
+      </div>
+    </section>
+
+      <!-- ===== 판결 기록 ===== -->
+      <section class="panel history-panel" aria-label="판결 기록">
+        <div class="panel-head">
+          <h2 class="panel-title">판결 기록</h2>
+          <span class="panel-count">총 <b id="historyCount">0</b>건</span>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+
+      <div class="reset-row">
+        <button type="button" class="ghost-btn" id="resetDemoBtn">↻ 예시 데이터로 되돌리기</button>
+        <button type="button" class="ghost-btn" id="wipeBtn">🧹 전부 비우기</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer class="poster-foot">@고요하게여수</footer>
+</div>
+
+<!-- 도파민 폭발: 안 샀다! 고무도장 -->
+<div class="praise-veil" id="praiseVeil" aria-hidden="true">
+  <div class="praise-card" role="status" aria-live="assertive">
+    <div class="stamp-big">
+      <span class="stamp-kick" id="praiseKick">안 샀다!</span>
+      <span class="stamp-money" id="praiseMoney"></span>
+    </div>
+    <p class="praise-value" id="praiseValue" hidden></p>
+    <div class="praise-emoji" id="praiseEmoji" aria-hidden="true">🎊</div>
+    <p class="praise-line" id="praiseLine"></p>
+    <p class="praise-bonus" id="praiseBonus"></p>
+    <p class="praise-undo">실수로 눌렀으면 🐷 저금통·상장 탭의 판결 기록에서 되돌리기!</p>
+  </div>
+</div>
+
+<!-- 인페이지 확인 창 (커스텀) -->
+<div class="veil" id="dlgVeil" hidden>
+  <div class="dlg-sheet" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgDesc">
+    <h2 class="dlg-title" id="dlgTitle">확인</h2>
+    <p class="dlg-name" id="dlgName" hidden></p>
+    <p class="dlg-desc" id="dlgDesc"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost-btn" id="dlgCancel">그만두기</button>
+      <button type="button" class="btn btn-verm" id="dlgOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================================================================
+     저장 키 (모두 ansatta_v1_ 접두어 · 품목은 1건당 1키)
+     ansatta_v1_ids        : 순서대로 쌓인 품목 id 배열 JSON
+     ansatta_v1_item_<id>  : 품목 1건 JSON
+                             {id, name, amount, reason, hours, startedAt, endsAt,
+                              status:'jailed'|'kept'|'bought', decidedAt, seed}
+     ansatta_v1_sound      : '1' | '0'
+     ansatta_v1_hours      : 마지막 선택 감금 시간 '0.5' | '1' | '24' | '48'
+                             (베타1의 '72'는 '24'로 안전 폴백 · 값이 없거나 이상하면 '1'=1시간 기본)
+     ansatta_v1_goal       : 내 목표 한 줄 JSON { title, amount } (둘 다 비면 키 삭제 · 초기화/비우기에도 유지)
+     (sessionStorage) ansatta_v1_tab : 마지막에 보던 탭 'jail' | 'pot'
+     ================================================================ */
+  var P = 'ansatta_v1_';
+
+  /* ======================= tiny helpers ======================= */
+  var $ = function(id){ return document.getElementById(id); };
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function vibrate(p){ try{ if(navigator && typeof navigator.vibrate === 'function') navigator.vibrate(p); }catch(e){} }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmt(n){ return String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function kDate(ts){ var d = new Date(ts || Date.now()); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function kShort(ts){ var d = new Date(ts || Date.now()); return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function kDot(ts){ var d = new Date(ts || Date.now()); return d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '.'; }
+  function newId(){ return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function fmtClock(ms){
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+  }
+  function fmtRemain(ms){
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if(h > 0) return h + '시간 ' + m + '분 남음';
+    if(m > 0) return m + '분 남음';
+    return s + '초 남음';
+  }
+
+  /* ======================= data ======================= */
+  var HOUR_OPTS = [0.5, 1, 24, 48]; /* 베타2: 30분 / 1시간(기본) / 하루(24시간) / 이틀(48시간) */
+  var HOUR_LABELS = { '0.5': '30분', '1': '1시간', '24': '24시간', '48': '48시간' };
+  function hoursText(h){ var n = parseFloat(h); return HOUR_LABELS[String(n)] || (n + '시간'); }
+  var STATUSES = { jailed: 1, kept: 1, bought: 1 };
+  var CONVS = [
+    { emoji: '☕', label: '커피 4,500원', name: '커피', price: 4500, unit: '잔' },
+    { emoji: '🍲', label: '국밥 10,000원', name: '국밥', price: 10000, unit: '그릇' },
+    { emoji: '🍗', label: '치킨 22,000원', name: '치킨', price: 22000, unit: '마리' }
+  ];
+  var RANKS = [
+    { name: '지갑 새싹',           needCount: 0,  needAmount: 0 },
+    { name: '지갑 파수꾼',         needCount: 1,  needAmount: 1 },
+    { name: '장바구니 절제왕',     needCount: 3,  needAmount: 100000 },
+    { name: '통장 수호신',         needCount: 5,  needAmount: 300000 },
+    { name: '충동 소방관',         needCount: 10, needAmount: 500000 },
+    { name: '전설의 안샀다 대장',  needCount: 20, needAmount: 1000000 }
+  ];
+  var PRAISE_KEPT = [
+    '통장이 조용히 박수 친다! 잘 참았다!',
+    '방금 그 손가락, 지갑을 구했다!',
+    '충동은 시간이 지나면 물러난다. 진짜네!',
+    '안 산 게 이득! 이 돈은 이제 네 거다.',
+    '장바구니가 울었지만 지갑이 웃는다!',
+    '샀으면 오늘 밤 후회했을 것. 완벽한 판결!',
+    '도파민은 공짜, 돈은 그대로. 최고야!',
+    '충동구매 킬러 등장! 다음 충동도 가둬 버려!',
+    '이만큼 아꼈으면 오늘 커피 한 잔은 공짜로 마시는 셈!',
+    '지갑 수비 성공! 이 기세로 하나 더 막아 보자!'
+  ];
+  /* ===== 베타3: 5단계 가치 환산 · 내 목표 한 줄 ===== */
+  var VALUE_TIERS = [
+    { min: 0,      max: 29999,   text: '좋아, 이 기세면 한 달에 동네 최애 카페 자유이용권 뽑는다!' },
+    { min: 30000,  max: 69999,   text: '대단해! 수영 강습비 한 달 치가 벌써 손에 잡혀!' },
+    { min: 70000,  max: 149999,  text: '멋지다! 가족 선물 하나 기분 좋게 쏠 수 있는 돈이야!' },
+    { min: 150000, max: 299999,  text: '와… 이 정도면 부산 1박 2일 여행 가고도 남아!' },
+    { min: 300000, max: Infinity, text: '진짜 최고야! 태블릿 구입까지 직진 중이야!' }
+  ];
+  function valueInfo(total){
+    var t = Number(total) || 0;
+    for(var i = 0; i < VALUE_TIERS.length; i++){
+      if(t >= VALUE_TIERS[i].min && t <= VALUE_TIERS[i].max) return { idx: i, tier: i + 1, text: VALUE_TIERS[i].text };
+    }
+    return { idx: 0, tier: 1, text: VALUE_TIERS[0].text };
+  }
+  var goal = { title: '', amount: 0 };
+  var goalHitPrev = null;
+  var goalFxTimer = 0;
+  function normalizeGoal(o){
+    var g = { title: '', amount: 0 };
+    if(!o || typeof o !== 'object') return g;
+    g.title = String(o.title == null ? '' : o.title).trim().slice(0, 24);
+    var a = Math.round(Number(o.amount));
+    if(!isFinite(a) || a < 0) a = 0;
+    if(a > 99999999) a = 99999999;
+    g.amount = a;
+    return g;
+  }
+  function loadGoal(){
+    var raw = lsGet(P + 'goal');
+    if(raw == null) return;
+    var o = null;
+    try{ o = JSON.parse(raw); }catch(e){ o = null; }
+    if(o) goal = normalizeGoal(o);
+  }
+  function hasGoal(){ return !!(goal.title || goal.amount > 0); }
+  function goalProgress(total){
+    if(!goal.amount || goal.amount <= 0) return null;
+    var t = Math.max(0, Number(total) || 0);
+    var hit = t >= goal.amount;
+    var pct = hit ? 100 : Math.min(99, Math.floor(t / goal.amount * 100));
+    return { pct: pct, hit: hit, remain: Math.max(0, goal.amount - t) };
+  }
+  function goalPraise(total){
+    if(goal.amount <= 0) return '';
+    var gp = goalProgress(total);
+    if(!gp) return '';
+    var label = goal.title || '내 목표';
+    if(gp.hit) return label + ' 목표 100% 달성!';
+    return label + '까지 ' + gp.pct + '% 가까워졌어!';
+  }
+  function goalCertLine(st){
+    if(!hasGoal()) return '';
+    var label = goal.title || (fmt(goal.amount) + '원');
+    var gp = goalProgress(st.total);
+    if(gp) label += ' · ' + gp.pct + '% 달성';
+    return '내 목표: ' + label;
+  }
+  var SVG_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  /* ======================= sound engine (Web Audio, guarded) ======================= */
+  var soundOn = lsGet(P + 'sound') !== '0';
+  var AU = (function(){
+    var ctx = null, master = null;
+    function ensure(){
+      if(!soundOn) return null;
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        if(!ctx){
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = 0.72;
+          var out = master;
+          try{
+            var comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -12; comp.knee.value = 10; comp.ratio.value = 5;
+            comp.attack.value = 0.002; comp.release.value = 0.18;
+            master.connect(comp); out = comp;
+          }catch(e){}
+          out.connect(ctx.destination);
+        }
+        if(ctx.state === 'suspended'){
+          var p = ctx.resume();
+          if(p && p.catch) p.catch(function(){});
+        }
+        return ctx;
+      }catch(e){ return null; }
+    }
+    function tone(o){
+      var c = ensure(); if(!c) return;
+      try{
+        var t0 = c.currentTime + (o.t || 0);
+        var d = o.d || 0.15;
+        var osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || 'square';
+        osc.frequency.setValueAtTime(Math.max(20, o.f || 440), t0);
+        if(o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t0 + d);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, o.v || 0.2), t0 + Math.min(0.012, d / 3));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        osc.connect(g); g.connect(master);
+        osc.start(t0); osc.stop(t0 + d + 0.04);
+      }catch(e){}
+    }
+    function noise(o){
+      var c = ensure(); if(!c) return;
+      try{
+        var t0 = c.currentTime + (o.t || 0);
+        var d = o.d || 0.2;
+        var len = Math.max(1, Math.floor(c.sampleRate * d));
+        var buf = c.createBuffer(1, len, c.sampleRate);
+        var data = buf.getChannelData(0);
+        for(var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        var src = c.createBufferSource(); src.buffer = buf;
+        var flt = c.createBiquadFilter();
+        flt.type = o.type || 'lowpass';
+        flt.frequency.setValueAtTime(o.f || 1200, t0);
+        if(o.f2) flt.frequency.exponentialRampToValueAtTime(Math.max(30, o.f2), t0 + d);
+        flt.Q.value = o.q || 1;
+        var g = c.createGain();
+        g.gain.setValueAtTime(o.v || 0.3, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        src.connect(flt); flt.connect(g); g.connect(master);
+        src.start(t0); src.stop(t0 + d + 0.03);
+      }catch(e){}
+    }
+    return {
+      unlock: function(){
+        if(!soundOn) return;
+        ensure();
+      },
+      setOn: function(on){
+        soundOn = !!on;
+        if(soundOn){ ensure(); tone({ f: 660, f2: 990, d: 0.09, type: 'square', v: 0.14 }); }
+      },
+      stamp: function(){
+        if(!soundOn) return;
+        tone({ f: 150, f2: 48, d: 0.16, type: 'sine', v: 0.55 });
+        noise({ d: 0.08, v: 0.3, f: 700, type: 'lowpass' });
+      },
+      kept: function(){
+        if(!soundOn) return;
+        var notes = [523, 659, 784, 1046, 1318];
+        for(var i = 0; i < notes.length; i++){
+          tone({ t: i * 0.075, f: notes[i], d: 0.2, type: 'triangle', v: 0.27 });
+          tone({ t: i * 0.075, f: notes[i] / 2, d: 0.2, type: 'square', v: 0.07 });
+        }
+        tone({ t: notes.length * 0.075, f: 1568, d: 0.38, type: 'triangle', v: 0.25 });
+        var spark = [2093, 2637, 3136];
+        for(var j = 0; j < spark.length; j++){
+          tone({ t: 0.4 + j * 0.06, f: spark[j], d: 0.26, type: 'sine', v: 0.16 });
+        }
+        noise({ t: 0.38, d: 0.42, v: 0.22, f: 5000, type: 'highpass' });
+      },
+      jail: function(){
+        if(!soundOn) return;
+        tone({ f: 220, f2: 70, d: 0.26, type: 'sine', v: 0.6 });
+        tone({ f: 330, f2: 110, d: 0.2, type: 'square', v: 0.16 });
+        noise({ d: 0.18, v: 0.4, f: 900, f2: 200, type: 'lowpass' });
+        tone({ t: 0.16, f: 150, f2: 55, d: 0.22, type: 'sine', v: 0.5 });
+        noise({ t: 0.16, d: 0.09, v: 0.28, f: 1400, type: 'bandpass', q: 1 });
+      },
+      bought: function(){
+        if(!soundOn) return;
+        tone({ f: 392, d: 0.14, type: 'triangle', v: 0.16 });
+        tone({ t: 0.13, f: 330, d: 0.24, type: 'triangle', v: 0.16 });
+      },
+      flag: function(on){
+        if(!soundOn) return;
+        tone({ f: on ? 1000 : 700, d: 0.04, type: 'square', v: 0.13 });
+        noise({ d: 0.025, v: 0.13, f: 2600, type: 'highpass' });
+      },
+      denied: function(){
+        if(!soundOn) return;
+        tone({ f: 185, d: 0.1, type: 'sawtooth', v: 0.22 });
+        tone({ t: 0.12, f: 140, d: 0.14, type: 'sawtooth', v: 0.22 });
+      },
+      ready: function(){
+        if(!soundOn) return;
+        tone({ f: 659, d: 0.16, type: 'triangle', v: 0.2 });
+        tone({ t: 0.14, f: 880, d: 0.24, type: 'triangle', v: 0.2 });
+      }
+    };
+  })();
+
+  /* ======================= particle FX ======================= */
+  var FX = (function(){
+    var cv = $('fx'), cx = cv.getContext('2d');
+    var dpr = 1, parts = [], raf = 0, last = 0;
+    var COLORS = ['#D94B2B', '#1B7A6E', '#E2A42B', '#1E2B3A', '#FFF8E8', '#E07A3F', '#4FA89B'];
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      cv.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    function rand(a, b){ return a + Math.random() * (b - a); }
+    function push(p){ if(parts.length < 850) parts.push(p); }
+    function addBurst(x, y, n, opts){
+      opts = opts || {};
+      var cols = opts.colors || COLORS;
+      for(var i = 0; i < n; i++){
+        var ang = opts.dir !== undefined ? opts.dir + rand(-opts.spread, opts.spread) : rand(0, Math.PI * 2);
+        var sp = rand(opts.speedMin || 2, opts.speedMax || 8);
+        push({
+          shape: opts.shape || (Math.random() < 0.55 ? 'rect' : 'spark'),
+          x: x, y: y,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - (opts.up || 0),
+          g: opts.g !== undefined ? opts.g : 0.115, drag: opts.drag || 0.985,
+          size: rand(opts.sizeMin || 4, opts.sizeMax || 9),
+          color: cols[Math.floor(Math.random() * cols.length)],
+          rot: rand(0, Math.PI), vr: rand(-0.3, 0.3),
+          life: 0, max: rand(opts.lifeMin || 550, opts.lifeMax || 1100)
+        });
+      }
+    }
+    function addRing(x, y, color, vr, max, size){
+      push({ shape: 'ring', x: x, y: y, vx: 0, vy: 0, g: 0, drag: 1, r: 2, vr: vr || 4, size: size || 3, color: color, life: 0, max: max || 500 });
+    }
+    function addShower(n, colors, fromTop){
+      var W = window.innerWidth, H = window.innerHeight;
+      for(var i = 0; i < n; i++){
+        push({
+          shape: Math.random() < 0.7 ? 'rect' : 'circle',
+          x: rand(0, W), y: fromTop ? rand(-H * 0.35, -10) : rand(H * 0.1, H * 0.45),
+          vx: rand(-1.6, 1.6), vy: rand(0.5, 3.2), g: 0.045, drag: 0.995,
+          size: rand(5, 11), color: colors[Math.floor(Math.random() * colors.length)],
+          rot: rand(0, Math.PI), vr: rand(-0.22, 0.22),
+          life: 0, max: rand(1400, 2400)
+        });
+      }
+    }
+    function step(ts){
+      raf = 0;
+      if(!last) last = ts;
+      var dt = Math.min(34, ts - last); last = ts;
+      var k = dt / 16.7;
+      cx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for(var i = parts.length - 1; i >= 0; i--){
+        var p = parts[i];
+        p.life += dt;
+        if(p.life >= p.max){ parts.splice(i, 1); continue; }
+        var a = 1 - p.life / p.max;
+        cx.globalAlpha = Math.max(0, Math.min(1, a * 1.25));
+        if(p.shape === 'ring'){
+          p.r += p.vr * k;
+          cx.strokeStyle = p.color; cx.lineWidth = p.size;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cx.stroke();
+        }else{
+          p.vy += p.g * k;
+          var dragK = Math.pow(p.drag, k);
+          p.vx *= dragK; p.vy *= dragK;
+          p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k;
+          cx.fillStyle = p.color; cx.strokeStyle = p.color;
+          if(p.shape === 'rect'){
+            cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+            cx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+            cx.restore();
+          }else if(p.shape === 'circle'){
+            cx.beginPath(); cx.arc(p.x, p.y, p.size * 0.36, 0, Math.PI * 2); cx.fill();
+          }else if(p.shape === 'spark'){
+            cx.lineWidth = Math.max(1.5, p.size * 0.3);
+            cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * 3.2, p.y - p.vy * 3.2); cx.stroke();
+          }else if(p.shape === 'star'){
+            cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+            cx.beginPath();
+            for(var s = 0; s < 8; s++){
+              var rr = s % 2 === 0 ? p.size : p.size * 0.42;
+              var an = Math.PI / 4 * s;
+              cx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
+            }
+            cx.closePath(); cx.fill(); cx.restore();
+          }
+        }
+      }
+      cx.globalAlpha = 1;
+      if(parts.length){ raf = requestAnimationFrame(step); }
+      else { last = 0; cx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+    }
+    function kick(){ if(!raf){ last = 0; raf = requestAnimationFrame(step); } }
+    return {
+      firework: function(x, y){
+        var spots = [[x, y], [x - 44, y - 30], [x + 40, y - 22], [x + 6, y + 34]];
+        for(var idx = 0; idx < spots.length; idx++){
+          var sx = spots[idx][0], sy = spots[idx][1];
+          var cols = idx === 0 ? COLORS : idx === 1 ? ['#1B7A6E', '#4FA89B', '#FFF8E8', '#E2A42B'] : idx === 2 ? ['#D94B2B', '#E07A3F', '#E2A42B', '#FFF8E8'] : COLORS;
+          addRing(sx, sy, cols[0], 7, 600, 3);
+          addBurst(sx, sy, 14, { shape: 'spark', colors: cols, speedMin: 2.5, speedMax: 8.5, sizeMin: 5, sizeMax: 9, lifeMin: 600, lifeMax: 1100 });
+          addBurst(sx, sy, 10, { shape: Math.random() < 0.5 ? 'circle' : 'star', colors: cols, speedMin: 1.2, speedMax: 5, sizeMin: 4, sizeMax: 9, lifeMin: 650, lifeMax: 1200 });
+        }
+        kick();
+      },
+      mega: function(x, y){
+        addRing(x, y, '#D94B2B', 10, 650, 5); addRing(x, y, '#E2A42B', 15, 780, 4); addRing(x, y, '#1B7A6E', 20, 900, 3);
+        addBurst(x, y, 26, { shape: 'spark', speedMin: 3, speedMax: 12, sizeMin: 6, sizeMax: 11, lifeMin: 600, lifeMax: 1100 });
+        addBurst(x, y, 22, { shape: 'star', colors: ['#E2A42B', '#FFD76A', '#D94B2B', '#FFF8E8'], speedMin: 1.5, speedMax: 6.5, sizeMin: 6, sizeMax: 12, lifeMin: 700, lifeMax: 1300 });
+        addBurst(x, y, 22, { shape: 'rect', colors: ['#E2A42B', '#FFD76A', '#D94B2B', '#1B7A6E'], speedMin: 2, speedMax: 8, sizeMin: 5, sizeMax: 11, lifeMin: 800, lifeMax: 1500 });
+        addShower(64, ['#E2A42B', '#FFD76A', '#D94B2B', '#FFF8E8', '#1B7A6E'], true);
+        kick();
+      },
+      goldShower: function(){
+        addShower(52, ['#E2A42B', '#FFD76A', '#FFF8E8', '#D94B2B', '#1B7A6E'], true);
+        kick();
+      }
+    };
+  })();
+
+  /* ======================= DOM refs ======================= */
+  var poster = $('poster');
+  var soundBtn = $('soundBtn');
+  var todayLabel = $('todayLabel');
+
+  var jailForm = $('jailForm'), jName = $('jName'), jAmount = $('jAmount'), jReason = $('jReason');
+  var amtChips = $('amtChips'), reasonChips = $('reasonChips'), hoursChips = $('hoursChips');
+  var jErr = $('jErr');
+
+  var queueList = $('queueList'), queueCount = $('queueCount');
+
+  var potBox = $('potBox'), potTotal = $('potTotal'), convRow = $('convRow'), potValue = $('potValue');
+  var goalTitle = $('goalTitle'), goalAmount = $('goalAmount'), goalChips = $('goalChips'), goalClear = $('goalClear');
+  var goalGauge = $('goalGauge'), goalPct = $('goalPct'), goalFill = $('goalFill'), goalRemain = $('goalRemain');
+  var goalDone = $('goalDone'), goalHint = $('goalHint');
+  var potRankPill = $('potRankPill'), rankStamp = $('rankStamp'), rankFill = $('rankFill'), rankNext = $('rankNext');
+  var ledgerKept = $('ledgerKept'), ledgerBought = $('ledgerBought'), ledgerJailed = $('ledgerJailed');
+  var toCertBtn = $('toCertBtn');
+
+  var certSheet = $('certSheet'), certRank = $('certRank'), certKept = $('certKept'), certTotal = $('certTotal');
+  var certGrade = $('certGrade'), certConv = $('certConv'), certDate = $('certDate'), certSaveBtn = $('certSaveBtn');
+  var certValue = $('certValue'), certGoal = $('certGoal');
+
+  var historyList = $('historyList'), historyCount = $('historyCount');
+  var resetDemoBtn = $('resetDemoBtn'), wipeBtn = $('wipeBtn');
+
+  var praiseVeil = $('praiseVeil'), praiseKick = $('praiseKick'), praiseMoney = $('praiseMoney');
+  var praiseEmoji = $('praiseEmoji'), praiseLine = $('praiseLine'), praiseBonus = $('praiseBonus'), praiseValue = $('praiseValue');
+  var goldFlash = $('goldFlash');
+
+  var dlgVeil = $('dlgVeil'), dlgTitle = $('dlgTitle'), dlgName = $('dlgName'), dlgDesc = $('dlgDesc');
+  var dlgOk = $('dlgOk'), dlgCancel = $('dlgCancel');
+
+  var toastEl = $('toast');
+
+  var tabsBar = $('tabsBar'), tabBtnJail = $('tabBtnJail'), tabBtnPot = $('tabBtnPot');
+  var tabJailSub = $('tabJailSub'), tabJailBadge = $('tabJailBadge'), tabPotSub = $('tabPotSub');
+  var paneJail = $('paneJail'), panePot = $('panePot');
+  var expiredBanner = $('expiredBanner'), expiredBannerBtn = $('expiredBannerBtn'), expiredBannerCount = $('expiredBannerCount');
+
+  /* ======================= state ======================= */
+  var items = [];
+  var ids = [];
+  var earlyOpen = {};
+  var expiredNotified = {};
+  var selHours = parseFloat(lsGet(P + 'hours'));
+  if(selHours === 72) selHours = 24; /* 베타1 '72' 저장값 호환 → 24시간으로 안전 폴백 */
+  if(HOUR_OPTS.indexOf(selHours) < 0) selHours = 1; /* 기본: 1시간 */
+  var activeTab = 'jail';
+  var queueState = { jailed: 0, ready: 0 };
+  var bannerCycle = 0, bannerReadySeen = -1;
+  var lastTotal = null;
+  var flashHistId = null;
+  var toastTimer = 0;
+
+  function itemKey(id){ return P + 'item_' + id; }
+  function findItem(id){
+    for(var i = 0; i < items.length; i++){ if(items[i].id === id) return items[i]; }
+    return null;
+  }
+  function saveItem(it){ lsSet(itemKey(it.id), JSON.stringify(it)); }
+  function saveIds(){ lsSet(P + 'ids', JSON.stringify(ids)); }
+
+  function normalizeItem(p){
+    if(!p || typeof p !== 'object') return null;
+    var id = String(p.id || '').trim();
+    if(!id) id = newId();
+    var name = String(p.name == null ? '' : p.name).trim().slice(0, 40) || '이름 없는 품목';
+    var amount = Math.round(Number(p.amount));
+    if(!isFinite(amount) || amount < 0) amount = 0;
+    if(amount > 99999999) amount = 99999999;
+    var reason = String(p.reason == null ? '' : p.reason).trim().slice(0, 30);
+    var hours = parseFloat(p.hours);
+    if(hours === 72) hours = 24; /* 베타1 '72' 저장값 호환 */
+    if(HOUR_OPTS.indexOf(hours) < 0) hours = 1;
+    var startedAt = Number(p.startedAt);
+    if(!isFinite(startedAt) || startedAt <= 0) startedAt = Date.now();
+    var endsAt = Number(p.endsAt);
+    if(!isFinite(endsAt) || endsAt <= 0) endsAt = startedAt + hours * 3600 * 1000;
+    if(endsAt < startedAt) endsAt = startedAt;
+    var status = STATUSES[p.status] ? p.status : 'jailed';
+    var decidedAt = Number(p.decidedAt);
+    if(!isFinite(decidedAt) || decidedAt < 0) decidedAt = 0;
+    return {
+      id: id, name: name, amount: amount, reason: reason, hours: hours,
+      startedAt: startedAt, endsAt: endsAt, status: status, decidedAt: decidedAt, seed: !!p.seed
+    };
+  }
+
+  function seedDemo(){
+    var now = Date.now();
+    var demo = [
+      // 곧 판결 가능 → 이미 감금 시간이 끝나 '판결 차례!' 상태
+      { id: 'demo-lamp', name: '감성 무드등', amount: 29000, reason: '그냥 예뻐서', hours: 1,
+        startedAt: now - 3600 * 1000 - 150 * 1000, endsAt: now - 150 * 1000,
+        status: 'jailed', decidedAt: 0, seed: true },
+      // 23시간 남음
+      { id: 'demo-keyboard', name: '기계식 키보드', amount: 89000, reason: '할인 마법', hours: 24,
+        startedAt: now, endsAt: now + 23 * 3600 * 1000,
+        status: 'jailed', decidedAt: 0, seed: true },
+      // 이미 지킨 내역 1건 — 저금통 24,000원 출발
+      { id: 'demo-chicken', name: '새벽 배달 치킨 세트', amount: 24000, reason: '새벽 충동', hours: 24,
+        startedAt: now - 30 * 3600 * 1000, endsAt: now - 6 * 3600 * 1000,
+        status: 'kept', decidedAt: now - 6 * 3600 * 1000, seed: true }
+    ];
+    items = [];
+    demo.forEach(function(d){
+      var n = normalizeItem(d);
+      if(n){ items.push(n); saveItem(n); }
+    });
+    ids = items.map(function(x){ return x.id; });
+    saveIds();
+  }
+
+  function loadState(){
+    var raw = lsGet(P + 'ids');
+    if(raw != null){
+      var arr = null;
+      try{ arr = JSON.parse(raw); }catch(e){ arr = null; }
+      if(Array.isArray(arr)){
+        items = [];
+        arr.forEach(function(id){
+          if(typeof id !== 'string') return;
+          var o = null;
+          try{ o = JSON.parse(lsGet(itemKey(id)) || 'null'); }catch(e){ o = null; }
+          var n = normalizeItem(o);
+          if(n){ items.push(n); }
+        });
+        ids = items.map(function(x){ return x.id; });
+        return;
+      }
+    }
+    seedDemo();
+  }
+
+  function clearItemKeys(){
+    try{
+      var keys = [];
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf(P + 'item_') === 0) keys.push(k);
+      }
+      for(var j = 0; j < keys.length; j++) lsDel(keys[j]);
+    }catch(e){}
+  }
+
+  function removeItem(id){
+    lsDel(itemKey(id));
+    var nid = ids.indexOf(id);
+    if(nid >= 0) ids.splice(nid, 1);
+    for(var i = 0; i < items.length; i++){
+      if(items[i].id === id){ items.splice(i, 1); break; }
+    }
+    saveIds();
+    delete earlyOpen[id];
+    delete expiredNotified[id];
+  }
+
+  function computeStats(){
+    var st = { kept: 0, total: 0, bought: 0, jailed: 0 };
+    for(var i = 0; i < items.length; i++){
+      var it = items[i];
+      if(it.status === 'kept'){ st.kept += 1; st.total += it.amount; }
+      else if(it.status === 'bought'){ st.bought += 1; }
+      else { st.jailed += 1; }
+    }
+    return st;
+  }
+  function rankInfo(st){
+    var idx = 0;
+    for(var i = 1; i < RANKS.length; i++){
+      if(st.kept >= RANKS[i].needCount || st.total >= RANKS[i].needAmount) idx = i;
+    }
+    var cur = RANKS[idx];
+    var next = RANKS[idx + 1] || null;
+    var ratio = 1;
+    if(next){
+      var byCount = next.needCount > 0 ? clamp(st.kept / next.needCount, 0, 1) : 0;
+      var byAmt = next.needAmount > 0 ? clamp(st.total / next.needAmount, 0, 1) : 0;
+      ratio = Math.max(byCount, byAmt);
+    }
+    return {
+      idx: idx, name: cur.name, next: next, ratio: ratio,
+      moreCount: next ? Math.max(0, next.needCount - st.kept) : 0,
+      moreAmt: next ? Math.max(0, next.needAmount - st.total) : 0
+    };
+  }
+  function convLine(total){
+    return CONVS.map(function(c){
+      return c.name + ' ' + Math.floor(total / c.price) + c.unit;
+    }).join(' · ');
+  }
+
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 2400);
+  }
+
+  /* ======================= praise veil ======================= */
+  var praiseTimer = 0;
+  function showPraise(opt){
+    praiseVeil.className = 'praise-veil';
+    praiseKick.textContent = opt.stampKick || '안 샀다!';
+    praiseMoney.textContent = opt.stampMoney || '';
+    praiseValue.textContent = opt.value || '';
+    praiseValue.hidden = !opt.value;
+    praiseEmoji.textContent = opt.emoji || '';
+    praiseLine.textContent = opt.line || '';
+    praiseBonus.textContent = opt.bonus || '';
+    void praiseVeil.offsetWidth;
+    praiseVeil.className = 'praise-veil show' + (opt.cls ? ' ' + opt.cls : '');
+    praiseVeil.setAttribute('aria-hidden', 'false');
+    clearTimeout(praiseTimer);
+    praiseTimer = setTimeout(function(){
+      praiseVeil.classList.remove('show');
+      praiseVeil.setAttribute('aria-hidden', 'true');
+    }, opt.ms || 2300);
+  }
+  function flashGolden(){
+    goldFlash.classList.remove('on');
+    void goldFlash.offsetWidth;
+    goldFlash.classList.add('on');
+  }
+
+  /* ======================= rendering ======================= */
+  function updateSoundBtn(){
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.textContent = soundOn ? '🔊 소리 ON' : '🔇 소리 OFF';
+  }
+
+  function renderPot(st){
+    potTotal.textContent = fmt(st.total);
+    if(lastTotal !== null && lastTotal !== st.total){
+      potBox.classList.remove('bump');
+      void potBox.offsetWidth;
+      potBox.classList.add('bump');
+    }
+    lastTotal = st.total;
+    potValue.textContent = valueInfo(st.total).text;
+
+    var r = rankInfo(st);
+    potRankPill.textContent = 'Lv.' + r.idx + ' ' + r.name;
+    rankStamp.textContent = r.name;
+    rankFill.style.width = Math.round(r.ratio * 100) + '%';
+    if(!r.next){
+      rankNext.textContent = '최고 등급 달성! 전설의 안샀다 대장!';
+    }else if(r.next.needAmount <= 1){
+      rankNext.textContent = '다음 칭호 「' + r.next.name + '」까지 · 안 샀다 ' + r.moreCount + '번 더!';
+    }else{
+      rankNext.textContent = '다음 칭호 「' + r.next.name + '」까지 · 안 샀다 ' + r.moreCount + '번 더 또는 ' + fmt(r.moreAmt) + '원 더';
+    }
+
+    var html = '';
+    for(var i = 0; i < CONVS.length; i++){
+      var c = CONVS[i];
+      var n = Math.floor(st.total / c.price);
+      html += '<div class="conv">' +
+        '<span class="conv-emoji" aria-hidden="true">' + c.emoji + '</span>' +
+        '<span class="conv-label">' + c.label + '</span>' +
+        '<b class="conv-val">' + n + c.unit + '</b>' +
+      '</div>';
+    }
+    convRow.innerHTML = html;
+
+    ledgerKept.textContent = st.kept + '번';
+    ledgerBought.textContent = st.bought + '번';
+    ledgerJailed.textContent = st.jailed + '건';
+  }
+
+  /* ===== 베타3: 내 목표 한 줄 ===== */
+  function celebrateGoal(){
+    var cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+    setTimeout(function(){ FX.mega(cx, cy); }, 420);
+    setTimeout(function(){ FX.goldShower(); }, 620);
+    AU.ready();
+    vibrate([40, 30, 60, 30, 100]);
+    toast('🎯 목표 달성! 「' + (goal.title || '내 목표') + '」 ' + fmt(goal.amount) + '원 돌파!', 3000);
+  }
+
+  function renderGoal(st, keepPrev){
+    var gp = goalProgress(st.total);
+    var hit = !!(gp && gp.hit);
+    goalGauge.hidden = !gp;
+    if(gp){
+      goalPct.textContent = gp.pct + '% 달성!';
+      goalFill.style.width = gp.pct + '%';
+      goalGauge.classList.toggle('hit', gp.hit);
+      if(gp.hit){
+        goalRemain.hidden = true;
+        goalDone.hidden = false;
+      }else{
+        goalRemain.hidden = false;
+        goalRemain.textContent = '남은 금액 ' + fmt(gp.remain) + '원';
+        goalDone.hidden = true;
+      }
+    }
+    goalHint.hidden = !!gp;
+    if(keepPrev) return;
+    if(goalHitPrev === null){ goalHitPrev = hit; return; }
+    if(hit && !goalHitPrev){
+      goalHitPrev = true;
+      celebrateGoal();
+    }else{
+      goalHitPrev = hit;
+    }
+  }
+
+  function cardHTML(it, idx, now){
+    var ready = it.endsAt <= now;
+    var early = !ready && !!earlyOpen[it.id];
+    var judging = ready || early;
+    var rem = Math.max(0, it.endsAt - now);
+    var total = Math.max(1, it.endsAt - it.startedAt);
+    var pct = ready ? 0 : clamp(Math.round(rem / total * 100), 0, 100);
+    var statusCls = ready ? ' ready' : (early ? ' early' : '');
+    var statusTxt = ready ? '판결 차례!' : (early ? '조기 판결' : '감금 중');
+    var reason = it.reason ? '<span class="jc-reason">' + esc(it.reason) + '</span>' : '';
+
+    var timer = '';
+    if(!ready){
+      timer =
+        '<div class="jc-timer">' +
+          '<div class="jc-clock-row">' +
+            '<span class="jc-clock-label">남은 감금 시간</span>' +
+            '<b class="jc-clock" data-clock="' + esc(it.id) + '">' + fmtClock(rem) + '</b>' +
+          '</div>' +
+          '<div class="jc-bar"><i data-bar="' + esc(it.id) + '" style="width:' + pct + '%"></i></div>' +
+        '</div>';
+    }
+
+    var banner = '';
+    if(ready){
+      banner = '<div class="jc-banner ready-banner"><span aria-hidden="true">⏰</span><span>감금 끝! 판결할 시간!</span></div>';
+    }else if(early){
+      banner = '<div class="jc-banner early-banner"><span aria-hidden="true">⚡</span><span>조기 판결 모드 · <span data-early="' + esc(it.id) + '">아직 ' + esc(fmtRemain(rem)) + '</span></span></div>';
+    }
+
+    var actions;
+    if(judging){
+      actions =
+        '<div class="verdict-row">' +
+          '<button type="button" class="btn btn-verm verdict-kept" data-act="kept" data-id="' + esc(it.id) + '">' +
+            '<span class="v-main">안 샀다!</span> <span class="v-sub">(지켰다)</span>' +
+          '</button>' +
+          '<button type="button" class="btn btn-bought" data-act="bought" data-id="' + esc(it.id) + '">진짜 샀다</button>' +
+        '</div>';
+    }else{
+      actions = '<button type="button" class="btn btn-gold jc-judge-btn" data-act="judge" data-id="' + esc(it.id) + '">지금 판결하기</button>';
+    }
+
+    return '<article class="jail-card' + (ready ? ' is-ready' : '') + (early ? ' is-early' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="jc-top">' +
+        '<span class="jc-status' + statusCls + '">' + statusTxt + '</span>' +
+        '<span class="jc-no">No. ' + (idx + 1 < 10 ? '0' : '') + (idx + 1) + '</span>' +
+        '<button type="button" class="icon-btn jc-x" data-act="cancel" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 감금 취소" title="감금 취소">' + SVG_X + '</button>' +
+      '</div>' +
+      '<h3 class="jc-name">' + esc(it.name) + '</h3>' +
+      '<div class="jc-meta">' +
+        '<b class="jc-amount">' + fmt(it.amount) + '원</b>' +
+        reason +
+        '<span class="jc-hours">' + hoursText(it.hours) + '형</span>' +
+      '</div>' +
+      timer + banner +
+      '<div class="jc-actions">' + actions + '</div>' +
+    '</article>';
+  }
+
+  function renderQueue(){
+    var now = Date.now();
+    var jailed = [];
+    for(var i = 0; i < items.length; i++){ if(items[i].status === 'jailed') jailed.push(items[i]); }
+    /* 정렬: 만료(판결 차례) → 조기 판결 → 남은 시간 순 */
+    jailed.sort(function(a, b){
+      var ar = a.endsAt <= now, br = b.endsAt <= now;
+      if(ar !== br) return ar ? -1 : 1;
+      var ae = !ar && !!earlyOpen[a.id], be = !br && !!earlyOpen[b.id];
+      if(ae !== be) return ae ? -1 : 1;
+      return a.endsAt - b.endsAt;
+    });
+    var ready = 0;
+    for(var r = 0; r < jailed.length; r++){ if(jailed[r].endsAt <= now) ready++; }
+    queueState.jailed = jailed.length;
+    queueState.ready = ready;
+    queueCount.textContent = jailed.length;
+    if(!jailed.length){
+      queueList.innerHTML = '<div class="empty-board"><b>대기함이 비었다</b><span>방금 살 뻔한 게 있으면 위 충동구매 감금소에 바로 가둬 두자!</span></div>';
+      return;
+    }
+    var html = '';
+    for(var k = 0; k < jailed.length; k++){
+      html += cardHTML(jailed[k], k, now);
+      if(jailed[k].endsAt <= now) expiredNotified[jailed[k].id] = true;
+    }
+    queueList.innerHTML = html;
+  }
+
+  /* ======================= chrome (탭 바·만료 배너) ======================= */
+  function renderChrome(st){
+    var ready = queueState.ready;
+    expiredBanner.hidden = ready < 1;
+    expiredBannerCount.textContent = String(ready);
+    tabJailBadge.hidden = ready < 1;
+    tabJailBadge.textContent = ready > 99 ? '99+' : String(ready);
+    tabJailSub.textContent = queueState.jailed ? ('대기 ' + queueState.jailed + '건') : '대기 없음';
+    if(st) tabPotSub.textContent = '안 샀다 ' + st.kept + '번 · ' + fmt(st.total) + '원';
+    if(ready !== bannerReadySeen){ bannerReadySeen = ready; bannerCycle = 0; }
+  }
+
+  function setTab(t, opt){
+    activeTab = (t === 'pot') ? 'pot' : 'jail';
+    try{ sessionStorage.setItem(P + 'tab', activeTab); }catch(e){}
+    var isJail = activeTab === 'jail';
+    paneJail.hidden = !isJail;
+    panePot.hidden = isJail;
+    tabBtnJail.setAttribute('aria-selected', isJail ? 'true' : 'false');
+    tabBtnPot.setAttribute('aria-selected', isJail ? 'false' : 'true');
+    if(opt && opt.scroll){
+      var pane = isJail ? paneJail : panePot;
+      var y = pane.getBoundingClientRect().top + window.scrollY - (tabsBar.offsetHeight + 10);
+      if(y > 0 && window.scrollY > y){
+        try{ window.scrollTo({ top: y, behavior: 'smooth' }); }catch(e){ window.scrollTo(0, y); }
+      }
+    }
+    renderAll();
+  }
+
+  function jumpToExpired(){
+    var cards = queueList.querySelectorAll('.jail-card.is-ready');
+    if(!cards.length){ renderAll(); cards = queueList.querySelectorAll('.jail-card.is-ready'); }
+    if(!cards.length) return;
+    var card = cards[bannerCycle % cards.length];
+    bannerCycle += 1;
+    card.setAttribute('tabindex', '-1');
+    try{ card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }catch(e){ try{ card.scrollIntoView(); }catch(e2){} }
+    try{ card.focus({ preventScroll: true }); }catch(e){}
+    card.classList.remove('ping');
+    void card.offsetWidth;
+    card.classList.add('ping');
+    setTimeout(function(){ card.classList.remove('ping'); }, 1100);
+    AU.ready();
+    vibrate([18, 26, 18]);
+  }
+
+  function histHTML(it){
+    var kept = it.status === 'kept';
+    return '<li class="hist-row' + (flashHistId === it.id ? ' flash' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="hist-top">' +
+        '<span class="hist-badge ' + (kept ? 'kept' : 'bought') + '">' + (kept ? '안 샀다!' : '샀다') + '</span>' +
+        '<b class="hist-amount">' + fmt(it.amount) + '원</b>' +
+      '</div>' +
+      '<div class="hist-mid">' +
+        '<b class="hist-name">' + esc(it.name) + '</b>' +
+        (it.reason ? '<span class="hist-reason">' + esc(it.reason) + '</span>' : '') +
+      '</div>' +
+      '<div class="hist-foot">' +
+        '<span class="hist-time">' + kShort(it.decidedAt || it.endsAt) + ' 판결</span>' +
+        '<div class="hist-actions">' +
+          '<button type="button" class="mini-btn" data-act="undo" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 판결 되돌리기">↩ 되돌리기</button>' +
+          '<button type="button" class="mini-btn mini-danger" data-act="del" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 기록 삭제">삭제</button>' +
+        '</div>' +
+      '</div>' +
+    '</li>';
+  }
+
+  function renderHistory(){
+    var done = [];
+    for(var i = 0; i < items.length; i++){
+      if(items[i].status === 'kept' || items[i].status === 'bought') done.push(items[i]);
+    }
+    done.sort(function(a, b){ return (b.decidedAt || 0) - (a.decidedAt || 0); });
+    historyCount.textContent = done.length;
+    if(!done.length){
+      historyList.innerHTML = '<li class="empty-board"><b>아직 판결 기록이 없다</b><span>대기함에서 안 샀다! 를 누르면 여기에 차곡차곡 쌓인다.</span></li>';
+      return;
+    }
+    var html = '';
+    for(var k = 0; k < done.length; k++) html += histHTML(done[k]);
+    historyList.innerHTML = html;
+  }
+
+  function renderCert(st){
+    var r = rankInfo(st);
+    certRank.textContent = r.name;
+    certGrade.textContent = r.name;
+    certKept.textContent = st.kept + '번';
+    certTotal.textContent = fmt(st.total) + '원';
+    certValue.textContent = valueInfo(st.total).text;
+    var gLine = goalCertLine(st);
+    certGoal.hidden = !gLine;
+    certGoal.textContent = gLine;
+    certConv.textContent = convLine(st.total);
+    certDate.textContent = kDate(Date.now());
+  }
+
+  function renderAll(){
+    var st = computeStats();
+    renderPot(st);
+    renderGoal(st);
+    renderQueue();
+    renderHistory();
+    renderCert(st);
+    renderChrome(st);
+  }
+
+  /* ======================= countdown tick ======================= */
+  function tick(){
+    var now = Date.now();
+    var cards = queueList.querySelectorAll('.jail-card');
+    var expiredNow = [];
+    for(var i = 0; i < cards.length; i++){
+      var id = cards[i].getAttribute('data-id');
+      var it = findItem(id);
+      if(!it || it.status !== 'jailed') continue;
+      var rem = it.endsAt - now;
+      if(rem <= 0){
+        if(!expiredNotified[id]){ expiredNotified[id] = true; expiredNow.push(it); }
+        continue;
+      }
+      var clockEl = cards[i].querySelector('[data-clock]');
+      if(clockEl) clockEl.textContent = fmtClock(rem);
+      var barEl = cards[i].querySelector('[data-bar]');
+      if(barEl){
+        var total = Math.max(1, it.endsAt - it.startedAt);
+        barEl.style.width = clamp(Math.round(rem / total * 100), 0, 100) + '%';
+      }
+      var earlyEl = cards[i].querySelector('[data-early]');
+      if(earlyEl) earlyEl.textContent = '아직 ' + fmtRemain(rem);
+    }
+    if(expiredNow.length){
+      if(activeTab !== 'jail'){ setTab('jail', {scroll:true}); } else { renderAll(); }
+      AU.ready();
+      vibrate([25, 30, 25]);
+      toast('⏰ 「' + expiredNow[0].name + '」 감금 끝! 이제 판결하자!', 2800);
+    }
+  }
+
+  /* ======================= verdicts ======================= */
+  function judgeKept(id){
+    var it = findItem(id);
+    if(!it || it.status !== 'jailed') return;
+    var stBefore = computeStats();
+    var rBefore = rankInfo(stBefore);
+    it.status = 'kept';
+    it.decidedAt = Date.now();
+    delete earlyOpen[id];
+    saveItem(it);
+    flashHistId = it.id;
+    renderAll();
+    flashHistId = null;
+
+    var stAfter = computeStats();
+    var rAfter = rankInfo(stAfter);
+    var leveled = rAfter.idx > rBefore.idx;
+
+    var cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+    FX.firework(cx, cy);
+    setTimeout(function(){ FX.goldShower(); }, 120);
+    flashGolden();
+    AU.stamp();
+    setTimeout(function(){ AU.kept(); }, 80);
+    if(leveled) setTimeout(function(){ FX.mega(cx, cy); }, 320);
+    vibrate(leveled ? [45, 25, 70, 25, 120] : [45, 25, 90]);
+
+    var bonus = '방어 저금통 +' + fmt(it.amount) + '원 · 누적 ' + fmt(stAfter.total) + '원';
+    if(leveled) bonus += ' · 🏅 칭호 승급: ' + rAfter.name + '!';
+
+    var valueMsg = goalPraise(stAfter.total) || valueInfo(stAfter.total).text;
+    showPraise({
+      cls: leveled ? 'level' : '',
+      stampKick: '안 샀다!',
+      stampMoney: '오늘 ' + fmt(it.amount) + '원 지켰다!',
+      value: valueMsg,
+      emoji: leveled ? '🏆' : '🎊',
+      line: pick(PRAISE_KEPT),
+      bonus: bonus,
+      ms: leveled ? 3000 : 2400
+    });
+  }
+
+  function judgeBought(id){
+    var it = findItem(id);
+    if(!it || it.status !== 'jailed') return;
+    it.status = 'bought';
+    it.decidedAt = Date.now();
+    delete earlyOpen[id];
+    saveItem(it);
+    flashHistId = it.id;
+    renderAll();
+    flashHistId = null;
+    AU.bought();
+    vibrate(18);
+    toast('쿨하게 구매 완료! 다음엔 한 번만 더 보자', 2800);
+  }
+
+  function undoDecision(id){
+    var it = findItem(id);
+    if(!it || it.status === 'jailed') return;
+    it.status = 'jailed';
+    it.decidedAt = 0;
+    saveItem(it);
+    renderAll();
+    AU.flag(true);
+    vibrate(12);
+    toast('↩ 「' + it.name + '」을 다시 대기함으로! 판결이 취소됐다.', 2600);
+  }
+
+  function openEarlyJudge(id){
+    var it = findItem(id);
+    if(!it || it.status !== 'jailed') return;
+    earlyOpen[id] = true;
+    renderQueue();
+    var cards = queueList.querySelectorAll('.jail-card');
+    for(var i = 0; i < cards.length; i++){
+      if(cards[i].getAttribute('data-id') === id){
+        var target = cards[i].querySelector('.verdict-row');
+        if(target){ try{ target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }catch(e){} }
+        break;
+      }
+    }
+    AU.flag(true);
+    vibrate(12);
+    toast('⚡ 아직 ' + fmtRemain(it.endsAt - Date.now()) + ' · 지금 판결한다! 안 샀다를 누르면 바로 폭죽 터진다.', 2800);
+  }
+
+  /* ======================= jail submit ======================= */
+  var jErrTimer = 0;
+  function showJErr(el, msg){
+    jErr.textContent = msg;
+    jErr.hidden = false;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    try{ el.focus(); }catch(e){}
+    AU.denied();
+    vibrate(15);
+    clearTimeout(jErrTimer);
+    jErrTimer = setTimeout(function(){ jErr.hidden = true; }, 3400);
+  }
+
+  function jailSubmit(){
+    var name = jName.value.trim().slice(0, 40);
+    var amount = parseInt(String(jAmount.value).replace(/[^0-9]/g, ''), 10);
+    var reason = jReason.value.trim().slice(0, 30);
+    if(!name){ showJErr(jName, '품목명을 적어 줘! 예) 감성 무드등'); return; }
+    if(!isFinite(amount) || amount <= 0){ showJErr(jAmount, '금액을 1원 이상 적어 줘!'); return; }
+    if(amount > 99999999) amount = 99999999;
+
+    var now = Date.now();
+    var it = normalizeItem({
+      id: newId(), name: name, amount: amount, reason: reason, hours: selHours,
+      startedAt: now, endsAt: now + selHours * 3600 * 1000,
+      status: 'jailed', decidedAt: 0, seed: false
+    });
+    if(!it) return;
+    items.push(it);
+    ids.push(it.id);
+    saveItem(it);
+    saveIds();
+
+    jName.value = '';
+    jAmount.value = '';
+    jReason.value = '';
+    syncReasonChips();
+    jErr.hidden = true;
+    renderAll();
+
+    AU.jail();
+    vibrate([30, 20, 60]);
+    toast('🔒 「' + it.name + '」 ' + hoursText(it.hours) + ' 감금! ' + hoursText(it.hours) + ' 뒤에 판결하자.', 2800);
+
+    var cards = queueList.querySelectorAll('.jail-card');
+    for(var i = 0; i < cards.length; i++){
+      if(cards[i].getAttribute('data-id') === it.id){
+        cards[i].classList.add('fresh');
+        (function(el){
+          setTimeout(function(){ try{ el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }catch(e){} }, 120);
+        })(cards[i]);
+        break;
+      }
+    }
+  }
+
+  /* ======================= in-page confirm dialog ======================= */
+  var dlgOnOk = null;
+  function openDlg(opt){
+    dlgTitle.textContent = opt.title || '확인';
+    if(opt.name){ dlgName.textContent = opt.name; dlgName.hidden = false; }
+    else { dlgName.textContent = ''; dlgName.hidden = true; }
+    dlgDesc.textContent = opt.desc || '';
+    dlgOk.textContent = opt.okText || '확인';
+    dlgOnOk = opt.onOk || null;
+    dlgVeil.hidden = false;
+    setTimeout(function(){ try{ dlgCancel.focus(); }catch(e){} }, 50);
+  }
+  function closeDlg(){ dlgVeil.hidden = true; dlgOnOk = null; }
+  dlgCancel.addEventListener('click', closeDlg);
+  dlgOk.addEventListener('click', function(){
+    var fn = dlgOnOk;
+    closeDlg();
+    if(fn) fn();
+  });
+  dlgVeil.addEventListener('click', function(e){ if(e.target === dlgVeil) closeDlg(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Esc'){ if(!dlgVeil.hidden) closeDlg(); }
+  });
+
+  function cancelJail(id){
+    var it = findItem(id);
+    if(!it) return;
+    openDlg({
+      title: '감금 취소할까?',
+      name: '「' + it.name + '」',
+      desc: '대기함에서 빼면 안 샀다 기록에도 남지 않는다.',
+      okText: '빼기',
+      onOk: function(){
+        var nm = it.name;
+        removeItem(id);
+        renderAll();
+        AU.flag(false);
+        toast('대기함에서 뺐다: 「' + nm + '」', 2200);
+      }
+    });
+  }
+
+  function deleteRecord(id){
+    var it = findItem(id);
+    if(!it) return;
+    var kept = it.status === 'kept';
+    openDlg({
+      title: '이 기록을 지울까?',
+      name: '「' + it.name + '」 · ' + (kept ? '안 샀다!' : '샀다') + ' · ' + fmt(it.amount) + '원',
+      desc: kept ? '지우면 방어 저금통 누적에서도 그만큼 빠진다. 되돌릴 수 없다.' : '지우면 판결 기록에서 사라진다. 되돌릴 수 없다.',
+      okText: '지우기',
+      onOk: function(){
+        var nm = it.name;
+        removeItem(id);
+        renderAll();
+        toast('판결 기록에서 지웠다: 「' + nm + '」', 2200);
+      }
+    });
+  }
+
+  function resetDemo(){
+    clearItemKeys();
+    earlyOpen = {};
+    expiredNotified = {};
+    seedDemo();
+    lastTotal = null;
+    renderAll();
+    AU.flag(true);
+    vibrate(12);
+    toast('↻ 예시 데이터로 되돌렸다! 방어 저금통 24,000원 출발.', 2400);
+  }
+
+  function wipeAll(){
+    clearItemKeys();
+    earlyOpen = {};
+    expiredNotified = {};
+    items = [];
+    ids = [];
+    saveIds();
+    lastTotal = null;
+    renderAll();
+    AU.flag(false);
+    vibrate(12);
+    toast('🧹 전부 비웠다. 새 충동이 오면 다시 감금하자!', 2400);
+  }
+
+  /* ======================= certificate (canvas → PNG) ======================= */
+  function fitSize(g, text, maxW, base, weight, family){
+    var s = base;
+    while(s > 12){
+      g.font = weight + ' ' + s + 'px ' + family;
+      if(g.measureText(text).width <= maxW) break;
+      s -= 2;
+    }
+    g.font = weight + ' ' + s + 'px ' + family;
+    return s;
+  }
+
+  function drawCertificate(canvas){
+    var W = 1000, H = 1400;
+    canvas.width = W; canvas.height = H;
+    var g = canvas.getContext('2d');
+    if(!g) return;
+    var st = computeStats();
+    var r = rankInfo(st);
+
+    // paper
+    g.fillStyle = '#F4ECD8'; g.fillRect(0, 0, W, H);
+    var vg = g.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 900);
+    vg.addColorStop(0, 'rgba(255,250,235,0.28)');
+    vg.addColorStop(1, 'rgba(140,105,50,0.16)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    // grain (deterministic)
+    var seed = 20261222;
+    function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for(var i = 0; i < 9000; i++){
+      var gx = rnd() * W, gy = rnd() * H, gr = rnd() * 1.5 + 0.3;
+      g.fillStyle = rnd() > 0.5 ? 'rgba(30,43,58,0.05)' : 'rgba(120,90,40,0.06)';
+      g.fillRect(gx, gy, gr, gr);
+    }
+    // double ruled frame
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 8; g.strokeRect(46, 46, W - 92, H - 92);
+    g.strokeStyle = '#D94B2B'; g.lineWidth = 3; g.strokeRect(66, 66, W - 132, H - 132);
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 2; g.strokeRect(78, 78, W - 156, H - 156);
+    // 3-colour bars (top / bottom)
+    var bars = ['#D94B2B', '#1B7A6E', '#E2A42B'];
+    for(var b = 0; b < 3; b++){
+      g.fillStyle = bars[b];
+      g.fillRect(110 + b * 264, 98, 256, 10);
+      g.fillRect(110 + b * 264, 1300, 256, 10);
+    }
+    // corner rosettes
+    var corners = [[104, 104], [W - 104, 104], [104, H - 104], [W - 104, H - 104]];
+    for(var c = 0; c < corners.length; c++){
+      var ccx = corners[c][0], ccy = corners[c][1];
+      g.fillStyle = '#E2A42B'; g.beginPath(); g.arc(ccx, ccy, 14, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#1E2B3A'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#1E2B3A'; g.beginPath(); g.arc(ccx, ccy, 4, 0, Math.PI * 2); g.fill();
+    }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+
+    // edition
+    g.fillStyle = '#1E2B3A';
+    g.font = "38px 'Do Hyeon', sans-serif";
+    g.fillText('안 샀다! · 돈 굳었다!', W / 2, 182);
+    // title
+    g.fillStyle = '#1E2B3A';
+    fitSize(g, '지갑 방어 상장', 820, 94, '400', "'Black Han Sans', 'Do Hyeon', sans-serif");
+    g.fillText('지갑 방어 상장', W / 2, 298);
+    // underline + diamond
+    g.strokeStyle = '#1B7A6E'; g.lineWidth = 7; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(250, 330); g.lineTo(750, 330); g.stroke();
+    g.fillStyle = '#E2A42B';
+    g.beginPath(); g.moveTo(500, 316); g.lineTo(524, 330); g.lineTo(500, 344); g.lineTo(476, 330); g.closePath(); g.fill();
+    g.strokeStyle = '#1E2B3A'; g.lineWidth = 2; g.stroke();
+    // 상 장
+    g.fillStyle = '#1E2B3A';
+    g.font = "900 122px 'Hahmlet', serif";
+    g.fillText('상  장', W / 2, 500);
+    // body
+    g.fillStyle = '#1E2B3A';
+    var bodyLines = [
+      '위 사람은 충동구매 감금소에서',
+      '살 뻔한 물건을 참아 내고 「' + r.name + '」의 칭호를 받았기에',
+      '이 상장을 드립니다.'
+    ];
+    for(var l = 0; l < bodyLines.length; l++){
+      fitSize(g, bodyLines[l], 810, 29, '600', "'Pretendard', sans-serif");
+      g.fillText(bodyLines[l], W / 2, 590 + l * 50);
+    }
+    // stat boxes
+    var boxes = [
+      ['안 샀다', st.kept + '번'],
+      ['누적 방어', fmt(st.total) + '원'],
+      ['현재 등급', r.name]
+    ];
+    var bw = 250, bh = 134, gap = 24, startX = (W - (bw * 3 + gap * 2)) / 2, by = 726;
+    for(var s2 = 0; s2 < boxes.length; s2++){
+      var bx = startX + s2 * (bw + gap);
+      g.fillStyle = 'rgba(255,250,238,0.75)'; g.fillRect(bx, by, bw, bh);
+      g.strokeStyle = '#1E2B3A'; g.lineWidth = 4; g.strokeRect(bx, by, bw, bh);
+      g.strokeStyle = '#1B7A6E'; g.lineWidth = 2; g.strokeRect(bx + 8, by + 8, bw - 16, bh - 16);
+      g.fillStyle = '#47515E'; g.font = "600 25px 'Pretendard', sans-serif";
+      g.fillText(boxes[s2][0], bx + bw / 2, by + 46);
+      g.fillStyle = '#1E2B3A';
+      fitSize(g, boxes[s2][1], bw - 28, 50, '400', "'Do Hyeon', sans-serif");
+      g.fillText(boxes[s2][1], bx + bw / 2, by + 106);
+    }
+    // 가치 환산 칭찬 한 줄 (누적 방어 금액 아래)
+    var vText = valueInfo(st.total).text;
+    g.fillStyle = '#C23E1F';
+    fitSize(g, vText, 830, 32, '400', "'Do Hyeon', sans-serif");
+    g.fillText(vText, W / 2, 922);
+    // 내 목표 (설정 시)
+    var goalLine = goalCertLine(st);
+    var hasGoalLine = !!goalLine;
+    if(hasGoalLine){
+      g.fillStyle = '#1E2B3A';
+      fitSize(g, goalLine, 800, 27, '700', "'Hahmlet', serif");
+      g.fillText(goalLine, W / 2, 966);
+    }
+    // conversion line
+    g.fillStyle = '#125E56';
+    fitSize(g, '환산하면  ' + convLine(st.total), 780, 29, '700', "'Pretendard', sans-serif");
+    g.fillText('환산하면  ' + convLine(st.total), W / 2, hasGoalLine ? 1012 : 972);
+    // date
+    g.fillStyle = '#1E2B3A';
+    g.font = "600 32px 'Pretendard', sans-serif";
+    g.fillText(kDate(Date.now()), W / 2, hasGoalLine ? 1058 : 1018);
+    // 안 샀다! · 돈 굳었다! seal (rotated, double ring, dojang style)
+    g.save();
+    g.translate(760, hasGoalLine ? 1168 : 1128); g.rotate(-0.14);
+    g.strokeStyle = '#D94B2B'; g.globalAlpha = 0.92;
+    g.lineWidth = 11; g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 72, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#D94B2B';
+    g.textBaseline = 'middle';
+    g.font = "30px 'Black Han Sans', 'Do Hyeon', sans-serif";
+    g.fillText('안 샀다!', 0, -23);
+    g.font = "22px 'Black Han Sans', 'Do Hyeon', sans-serif";
+    g.fillText('돈 굳었다!', 0, 25);
+    g.restore();
+    g.textBaseline = 'alphabetic';
+    // host
+    g.fillStyle = '#1E2B3A'; g.font = "700 32px 'Hahmlet', serif";
+    g.fillText('@고요하게여수', W / 2, 1272);
+  }
+
+  function saveCertPng(){
+    try{
+      var c = document.createElement('canvas');
+      drawCertificate(c);
+      var d = new Date();
+      var name = '안샀다_상장_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.png';
+      var url;
+      try{ url = c.toDataURL('image/png'); }catch(e1){ url = ''; }
+      if(url && url.indexOf('data:image') === 0){
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        AU.stamp();
+        vibrate(15);
+        toast('🖼 상장 PNG 저장 완료! 앨범·다운로드에서 확인해 봐!', 2600);
+      }else if(c.toBlob){
+        c.toBlob(function(blob){
+          if(!blob){ toast('상장 이미지를 만들지 못했어.'); return; }
+          var u = URL.createObjectURL(blob);
+          var a2 = document.createElement('a');
+          a2.href = u; a2.download = name;
+          document.body.appendChild(a2); a2.click(); a2.remove();
+          setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} }, 5000);
+          toast('🖼 상장 PNG 저장 완료!', 2600);
+        }, 'image/png');
+      }else{
+        toast('이 환경에선 PNG 저장이 안 돼. 화면을 캡처해 둬!', 2600);
+      }
+    }catch(e){
+      toast('상장 저장 중 문제가 생겼어. 화면을 길게 눌러 저장해 봐!', 2600);
+    }
+  }
+
+  /* ======================= input helpers ======================= */
+  function syncReasonChips(){
+    var v = jReason.value.trim();
+    var btns = reasonChips.querySelectorAll('[data-reason]');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-reason') === v ? 'true' : 'false');
+    }
+  }
+  function syncHourChips(){
+    var btns = hoursChips.querySelectorAll('[data-hours]');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].setAttribute('aria-pressed', parseFloat(btns[i].getAttribute('data-hours')) === selHours ? 'true' : 'false');
+    }
+  }
+  function setAmount(n){
+    n = Math.max(0, Math.min(99999999, Math.round(n || 0)));
+    jAmount.value = n > 0 ? fmt(n) : '';
+  }
+
+  jAmount.addEventListener('input', function(){
+    var digits = jAmount.value.replace(/[^0-9]/g, '');
+    if(digits.length > 8) digits = digits.slice(0, 8);
+    digits = digits.replace(/^0+(?=\d)/, '');
+    jAmount.value = digits ? fmt(parseInt(digits, 10)) : '';
+  });
+  amtChips.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-add]') : null;
+    if(!b) return;
+    var add = b.getAttribute('data-add');
+    if(add === 'reset'){
+      jAmount.value = '';
+    }else{
+      var cur = parseInt(jAmount.value.replace(/[^0-9]/g, ''), 10) || 0;
+      setAmount(cur + parseInt(add, 10));
+    }
+    AU.flag(true);
+    vibrate(6);
+  });
+  reasonChips.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-reason]') : null;
+    if(!b) return;
+    var v = b.getAttribute('data-reason');
+    jReason.value = (jReason.value.trim() === v) ? '' : v;
+    syncReasonChips();
+    AU.flag(true);
+    vibrate(6);
+  });
+  jReason.addEventListener('input', syncReasonChips);
+  hoursChips.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-hours]') : null;
+    if(!b) return;
+    var h = parseFloat(b.getAttribute('data-hours'));
+    if(HOUR_OPTS.indexOf(h) < 0) return;
+    selHours = h;
+    lsSet(P + 'hours', selHours);
+    syncHourChips();
+    AU.flag(true);
+    vibrate(6);
+  });
+
+  /* ======================= 내 목표 한 줄 ======================= */
+  function saveGoal(){
+    if(!goal.title && !(goal.amount > 0)) lsDel(P + 'goal');
+    else lsSet(P + 'goal', JSON.stringify({ title: goal.title, amount: goal.amount }));
+  }
+  function syncGoalChips(){
+    var btns = goalChips.querySelectorAll('[data-goal]');
+    for(var i = 0; i < btns.length; i++){
+      var same = btns[i].getAttribute('data-goal') === goal.title && parseInt(btns[i].getAttribute('data-amount'), 10) === goal.amount;
+      btns[i].setAttribute('aria-pressed', same ? 'true' : 'false');
+    }
+  }
+  function applyGoal(title, amount, fillInputs){
+    goal = normalizeGoal({ title: title, amount: amount });
+    if(fillInputs){
+      goalTitle.value = goal.title;
+      goalAmount.value = goal.amount > 0 ? fmt(goal.amount) : '';
+    }
+    clearTimeout(goalFxTimer);
+    saveGoal();
+    syncGoalChips();
+    var gst = computeStats();
+    renderGoal(gst);
+    renderCert(gst);
+  }
+  function goalTypedRender(){
+    var gst = computeStats();
+    renderGoal(gst, true);
+    renderCert(gst);
+    clearTimeout(goalFxTimer);
+    goalFxTimer = setTimeout(function(){ renderGoal(computeStats()); }, 650);
+  }
+  goalTitle.addEventListener('input', function(){
+    goal.title = goalTitle.value.trim().slice(0, 24);
+    saveGoal();
+    syncGoalChips();
+    goalTypedRender();
+  });
+  goalAmount.addEventListener('input', function(){
+    var digits = goalAmount.value.replace(/[^0-9]/g, '');
+    if(digits.length > 8) digits = digits.slice(0, 8);
+    digits = digits.replace(/^0+(?=\d)/, '');
+    var val = digits ? parseInt(digits, 10) : 0;
+    goalAmount.value = digits ? fmt(val) : '';
+    goal.amount = isFinite(val) ? val : 0;
+    saveGoal();
+    syncGoalChips();
+    goalTypedRender();
+  });
+  goalChips.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-goal]') : null;
+    if(!b) return;
+    applyGoal(b.getAttribute('data-goal'), parseInt(b.getAttribute('data-amount'), 10) || 0, true);
+    AU.flag(true);
+    vibrate(8);
+  });
+  goalClear.addEventListener('click', function(){
+    applyGoal('', 0, true);
+    AU.flag(true);
+    vibrate(6);
+  });
+
+  /* ======================= tabs & expired banner ======================= */
+  tabBtnJail.addEventListener('click', function(){ if(activeTab !== 'jail') setTab('jail', { scroll: true }); });
+  tabBtnPot.addEventListener('click', function(){ if(activeTab !== 'pot') setTab('pot', { scroll: true }); });
+  tabsBar.addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    var next = activeTab === 'jail' ? 'pot' : 'jail';
+    setTab(next, { scroll: true });
+    (next === 'jail' ? tabBtnJail : tabBtnPot).focus();
+  });
+  expiredBannerBtn.addEventListener('click', jumpToExpired);
+  jailForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    jailSubmit();
+  });
+
+  /* ======================= list event delegation ======================= */
+  queueList.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!b || !queueList.contains(b)) return;
+    var act = b.getAttribute('data-act');
+    var id = b.getAttribute('data-id');
+    if(act === 'judge') openEarlyJudge(id);
+    else if(act === 'kept') judgeKept(id);
+    else if(act === 'bought') judgeBought(id);
+    else if(act === 'cancel') cancelJail(id);
+  });
+  historyList.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!b || !historyList.contains(b)) return;
+    var act = b.getAttribute('data-act');
+    var id = b.getAttribute('data-id');
+    if(act === 'undo') undoDecision(id);
+    else if(act === 'del') deleteRecord(id);
+  });
+
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    lsSet(P + 'sound', soundOn ? '1' : '0');
+    updateSoundBtn();
+    AU.setOn(soundOn);
+  });
+  document.addEventListener('pointerdown', function(){ AU.unlock(); }, { once: true, passive: true });
+  document.addEventListener('touchstart', function(){ AU.unlock(); }, { once: true, passive: true });
+
+  toCertBtn.addEventListener('click', function(){
+    try{ certSheet.scrollIntoView({ behavior: 'smooth', block: 'center' }); }catch(e){}
+    AU.flag(true);
+  });
+  certSaveBtn.addEventListener('click', saveCertPng);
+
+  resetDemoBtn.addEventListener('click', function(){
+    openDlg({
+      title: '예시 데이터로 되돌릴까?',
+      desc: '지금까지 감금·판결한 내역이 모두 지워지고, 맨 처음 예시 3건으로 다시 시작한다. 내 목표 한 줄은 그대로 남는다. 이 기기는 되돌릴 수 없다.',
+      okText: '되돌리기',
+      onOk: resetDemo
+    });
+  });
+  wipeBtn.addEventListener('click', function(){
+    openDlg({
+      title: '전부 비울까?',
+      desc: '대기함과 판결 기록을 모두 지운다. 방어 저금통도 0원부터 다시 시작. 내 목표 한 줄은 그대로 남는다.',
+      okText: '비우기',
+      onOk: wipeAll
+    });
+  });
+
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) tick(); });
+
+  /* ======================= boot ======================= */
+  loadState();
+  loadGoal();
+  goalTitle.value = goal.title;
+  goalAmount.value = goal.amount > 0 ? fmt(goal.amount) : '';
+  syncGoalChips();
+  todayLabel.textContent = kDot(Date.now());
+  updateSoundBtn();
+  syncHourChips();
+  syncReasonChips();
+  renderAll();
+  /* 마지막에 보던 탭 복원(기기 로컬) — 단, 판결 대기 카드가 있으면 구금소 탭을 바로 보여 준다 */
+  var bootTab = 'jail';
+  try{ if(sessionStorage.getItem(P + 'tab') === 'pot' && queueState.ready === 0) bootTab = 'pot'; }catch(e){}
+  setTab(bootTab);
+  setInterval(tick, 500);
+})();
+</script>
+</body>
+</html>
