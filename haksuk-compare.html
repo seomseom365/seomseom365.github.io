@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>여수학숙 vs 남도학숙 결정 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FFFDF9;
+    --surface-sub: #F1EDE4;
+    --border: #E3DCD0;
+    --border-strong: #CEC5B4;
+    --ink: #22201C;
+    --ink-sub: #5E584E;
+    --ink-muted: #847D72;
+
+    --yeosu: #294158;
+    --yeosu-bg: #ECF1F5;
+    --yeosu-border: #C4D2DF;
+
+    --dongjak: #7B614C;
+    --dongjak-bg: #F4EEE8;
+    --dongjak-border: #DBCAB9;
+
+    --eunpyeong: #436152;
+    --eunpyeong-bg: #ECF3EF;
+    --eunpyeong-border: #C0D4C9;
+
+    --rec: #2F5B42;
+    --rec-bg: #E7F2EB;
+    --rec-border: #BBD4C5;
+
+    --mid: #3D546B;
+    --mid-bg: #EDF1F6;
+    --mid-border: #C8D4E0;
+
+    --warn: #9A552A;
+    --warn-bg: #FCF3EC;
+    --warn-border: #E8C9B0;
+
+    --bad: #8B3F3B;
+    --bad-bg: #F8ECEB;
+
+    --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: "Noto Serif KR", Georgia, "Times New Roman", serif;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: 94px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* Header */
+  header.masthead {
+    padding: 20px 0 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .masthead-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .badge-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--yeosu);
+    background: var(--yeosu-bg);
+    border: 1px solid var(--yeosu-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-sub);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .btn-reset:hover {
+    background: var(--surface-sub);
+    color: var(--ink);
+  }
+
+  h1.title {
+    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-size: clamp(21px, 5vw, 27px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-sub);
+  }
+
+  .privacy-note {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Tabs */
+  .tabs-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(247, 244, 238, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface-sub);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    line-height: 1.25;
+  }
+
+  .tab-btn span.tab-sub {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.82;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(34, 32, 28, 0.08);
+    border: 1px solid var(--border);
+  }
+
+  .tab-panel {
+    display: none;
+    padding-top: 16px;
+  }
+
+  .tab-panel.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 4 Core Criteria Strip (First Screen At-a-Glance) */
+  .glance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: 560px) {
+    .glance-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .glance-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 11px;
+  }
+
+  .glance-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+  }
+
+  .glance-val {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  /* Section Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .section-meta {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Option groups */
+  .field-row-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 560px) {
+    .field-row-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .field-group {
+    margin-bottom: 12px;
+  }
+
+  .field-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    margin-bottom: 6px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    line-height: 1.2;
+  }
+
+  .chip-btn:hover {
+    border-color: var(--ink-sub);
+    color: var(--ink);
+  }
+
+  .chip-btn.active {
+    background: var(--ink);
+    color: #FFFDF9;
+    border-color: var(--ink);
+  }
+
+  .chip-btn.active-dongjak {
+    background: var(--dongjak);
+    color: #FFFDF9;
+    border-color: var(--dongjak);
+  }
+
+  .chip-btn.active-eunpyeong {
+    background: var(--eunpyeong);
+    color: #FFFDF9;
+    border-color: var(--eunpyeong);
+  }
+
+  .chip-btn.status-pass.active {
+    background: var(--rec);
+    border-color: var(--rec);
+    color: #fff;
+  }
+
+  .chip-btn.status-wait.active {
+    background: var(--warn);
+    border-color: var(--warn);
+    color: #fff;
+  }
+
+  .chip-btn.status-fail.active {
+    background: var(--bad);
+    border-color: var(--bad);
+    color: #fff;
+  }
+
+  /* 3-Tier Status Dorm Cards (No Numeric Score / No Bar) */
+  .dorm-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    background: var(--surface);
+  }
+
+  .dorm-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .dorm-card.level-rec {
+    border-color: var(--rec-border);
+    background: #FAFDFB;
+    border-left: 3.5px solid var(--rec);
+  }
+
+  .dorm-card.level-mid {
+    border-color: var(--mid-border);
+    background: #FAFBFD;
+    border-left: 3.5px solid var(--mid);
+  }
+
+  .dorm-card.level-warn {
+    border-color: var(--warn-border);
+    background: #FEFBF8;
+    border-left: 3.5px solid var(--warn);
+  }
+
+  .dorm-card.level-na {
+    background: var(--surface-sub);
+    border-color: var(--border);
+    border-left: 3.5px solid #B9B2A6;
+    opacity: 0.78;
+  }
+
+  .dorm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+
+  .dorm-name {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .dorm-addr {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .fit-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .fit-badge.rec {
+    color: var(--rec);
+    background: var(--rec-bg);
+    border: 1px solid var(--rec-border);
+  }
+
+  .fit-badge.mid {
+    color: var(--mid);
+    background: var(--mid-bg);
+    border: 1px solid var(--mid-border);
+  }
+
+  .fit-badge.warn {
+    color: var(--warn);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+  }
+
+  .fit-badge.na {
+    color: var(--ink-sub);
+    background: #E5DFD5;
+    border: 1px solid #CFC8BA;
+  }
+
+  .dorm-reason {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.48;
+  }
+
+  .dorm-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 7px;
+  }
+
+  /* Simplified Cost Comparison (Month / Semester only) */
+  .seg-toggle {
+    display: inline-flex;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  .calc-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .cost-check-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    background: var(--surface-sub);
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+
+  .cost-check-line input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--yeosu);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .cost-col {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 12px;
+    background: var(--surface);
+  }
+
+  .cost-col.yeosu { border-top: 3px solid var(--yeosu); }
+  .cost-col.namdo { border-top: 3px solid var(--eunpyeong); }
+
+  .cost-col-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin-bottom: 3px;
+  }
+
+  .cost-total {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .cost-col.yeosu .cost-total { color: var(--yeosu); }
+  .cost-col.namdo .cost-total { color: var(--eunpyeong); }
+
+  .cost-sub {
+    font-size: 12px;
+    color: var(--ink-sub);
+    line-height: 1.48;
+    border-top: 1px dashed var(--border);
+    padding-top: 7px;
+  }
+
+  .cost-compare-note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: var(--surface-sub);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tl-item {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 10px;
+    align-items: start;
+    padding: 10px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .tl-step {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--yeosu);
+    background: var(--yeosu-bg);
+    text-align: center;
+    padding: 4px 5px;
+    border-radius: 6px;
+    line-height: 1.28;
+  }
+
+  .tl-body strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .tl-body p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-sub);
+  }
+
+  /* University search & list */
+  .search-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    margin-bottom: 9px;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--yeosu);
+  }
+
+  .uni-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 165px;
+    overflow-y: auto;
+    margin-top: 9px;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+  }
+
+  .uni-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .uni-pill:hover {
+    border-color: var(--ink-sub);
+    color: var(--ink);
+  }
+
+  .uni-pill.selected {
+    background: var(--yeosu);
+    border-color: var(--yeosu);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .commute-wrap {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .commute-selected-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .commute-selected-head strong {
+    font-family: var(--serif);
+    font-size: 16px;
+  }
+
+  .commute-disclaimer {
+    font-size: 12px;
+    color: var(--warn);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin: 0 0 10px;
+    line-height: 1.45;
+  }
+
+  .commute-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    background: var(--surface);
+  }
+
+  .commute-card:last-child { margin-bottom: 0; }
+
+  .commute-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .commute-dorm-name {
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  .commute-time {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .commute-desc {
+    font-size: 12px;
+    color: var(--ink-sub);
+    margin-bottom: 7px;
+  }
+
+  .map-links {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .map-link {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--yeosu);
+    text-decoration: none;
+    background: var(--yeosu-bg);
+    border: 1px solid var(--yeosu-border);
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+
+  .map-link:hover { text-decoration: underline; }
+
+  /* Result recommendation box */
+  .result-box {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 11px;
+    border: 1px solid var(--yeosu-border);
+    background: var(--yeosu-bg);
+  }
+
+  .result-box.warn {
+    border-color: var(--warn-border);
+    background: var(--warn-bg);
+  }
+
+  .result-box.rec {
+    border-color: var(--rec-border);
+    background: var(--rec-bg);
+  }
+
+  .result-box.neutral {
+    border-color: var(--border);
+    background: var(--surface-sub);
+  }
+
+  .result-kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--yeosu);
+    margin-bottom: 3px;
+  }
+
+  .result-box.warn .result-kicker { color: var(--warn); }
+  .result-box.rec .result-kicker { color: var(--rec); }
+  .result-box.neutral .result-kicker { color: var(--ink-sub); }
+
+  .result-headline {
+    margin: 0 0 5px;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .result-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+
+  .planb-list {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* Checklist */
+  .progress-wrap {
+    margin: 9px 0 10px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-sub);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-sub);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--eunpyeong);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .check-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .check-item:last-child { border-bottom: 0; }
+  .check-item:hover { background: var(--surface-sub); }
+
+  .check-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--eunpyeong);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.42;
+  }
+
+  .check-text small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  .check-item.done .check-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  .check-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-sub);
+    color: var(--ink-sub);
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+
+  /* Seoul Region Guide for Yeosu Residents */
+  .region-guide-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (min-width: 560px) {
+    .region-guide-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .rg-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    background: var(--surface);
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+
+  .rg-box.rg-yeosu { border-left: 3px solid var(--yeosu); }
+  .rg-box.rg-eunpyeong { border-left: 3px solid var(--eunpyeong); }
+  .rg-box.rg-dongjak { border-left: 3px solid var(--dongjak); }
+  .rg-box.rg-etc { border-left: 3px solid #9A9386; }
+
+  .rg-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  /* Reference Data */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 560px) {
+    .ref-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .ref-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-sub);
+    font-size: 12px;
+    color: var(--ink-sub);
+    line-height: 1.58;
+  }
+
+  .ref-box strong.ref-title {
+    display: block;
+    font-size: 13px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .ref-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 7px;
+  }
+
+  .ref-links a {
+    color: var(--yeosu);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--yeosu-border);
+    font-size: 12px;
+  }
+
+  .ref-links a:hover { border-bottom-color: var(--yeosu); }
+
+  .ref-caution {
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  /* Fixed Editorial Signature Footer */
+  footer.signature {
+    text-align: center;
+    padding: 26px 16px 22px;
+    background: none;
+    border: none;
+    font-family: var(--serif);
+    font-size: 14px;
+    color: #7D766B;
+    letter-spacing: 0.14em;
+  }
+
+  /* Bottom Sticky Action Bar */
+  .action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: rgba(247, 244, 238, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border-strong);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .action-bar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-primary, .btn-secondary {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 12px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: opacity 0.15s, background 0.15s;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--yeosu);
+    color: #FFFDF9;
+  }
+
+  .btn-primary:hover { opacity: 0.92; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+
+  .btn-secondary:hover { background: var(--surface-sub); }
+
+  .btn-inline {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--yeosu);
+    background: var(--surface);
+    border: 1px solid var(--yeosu-border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(25, 22, 18, 0.58);
+    padding: 20px 14px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .png-preview-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .modal-guide {
+    margin: 10px 0 12px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 78px;
+    transform: translateX(-50%) translateY(16px);
+    background: #22201C;
+    color: #FFFDF9;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 80;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 400px) {
+    .cost-grid { grid-template-columns: 1fr; }
+    .btn-primary, .btn-secondary { font-size: 12.5px; padding: 11px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="masthead">
+    <div class="masthead-top">
+      <span class="badge-ref">비공식 참고 · 2026년 공고 기준</span>
+      <button type="button" class="btn-reset" id="btnResetOpen">초기화</button>
+    </div>
+    <h1 class="title">여수학숙 vs 남도학숙</h1>
+    <p class="subtitle">여수시민 학생·학부모를 위한 서울 학숙 선택·준비 도우미</p>
+  </header>
+</div>
+
+<nav class="tabs-wrap" aria-label="단계 전환">
+  <div class="container">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="before" id="tabBtnBefore">
+        <span>정해지기 전</span>
+        <span class="tab-sub">핵심 비교 · 비용</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="after" id="tabBtnAfter">
+        <span>정해진 후</span>
+        <span class="tab-sub">통학 · 합격 · 서류</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- TAB 1: BEFORE -->
+  <section id="panelBefore" class="tab-panel active" aria-labelledby="tabBtnBefore">
+    <!-- 4 Core Criteria At-a-Glance -->
+    <div class="glance-grid" aria-label="핵심 결정 기준 4가지">
+      <div class="glance-item">
+        <div class="glance-label">정원</div>
+        <div class="glance-val">여수 70 · 남도 725명</div>
+      </div>
+      <div class="glance-item">
+        <div class="glance-label">성별</div>
+        <div class="glance-val">여수 남 18명 좁은 문</div>
+      </div>
+      <div class="glance-item">
+        <div class="glance-label">권역</div>
+        <div class="glance-val">창동 · 대방 · 녹번</div>
+      </div>
+      <div class="glance-item">
+        <div class="glance-label">비용</div>
+        <div class="glance-val">월 10만 vs 16만 원</div>
+      </div>
+    </div>
+
+    <!-- Conditions -->
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">1. 조건 선택</h2>
+        <span class="section-meta">3곳 추천도 자동 반영</span>
+      </div>
+
+      <div class="field-row-grid">
+        <div class="field-group">
+          <span class="field-label">성별</span>
+          <div class="chip-row" id="groupGender">
+            <button type="button" class="chip-btn" data-val="female">여학생</button>
+            <button type="button" class="chip-btn" data-val="male">남학생</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">신분</span>
+          <div class="chip-row" id="groupStatus">
+            <button type="button" class="chip-btn" data-val="freshman">신입생</button>
+            <button type="button" class="chip-btn" data-val="enrolled">재학생</button>
+            <button type="button" class="chip-btn" data-val="master">석사 대학원생</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:12px;">
+        <span class="field-label">관심 대학 권역</span>
+        <div class="chip-row" id="groupRegion">
+          <button type="button" class="chip-btn" data-val="northeast">동북권</button>
+          <button type="button" class="chip-btn" data-val="northwest">서북·도심권</button>
+          <button type="button" class="chip-btn" data-val="southwest">서남권</button>
+          <button type="button" class="chip-btn" data-val="undecided">수도권·미정</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">우선 가치</span>
+        <div class="chip-row" id="groupPriority">
+          <button type="button" class="chip-btn" data-val="cost">최저 주거비</button>
+          <button type="button" class="chip-btn" data-val="commute">통학 시간·체력</button>
+          <button type="button" class="chip-btn" data-val="meal">식사·규모</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Dorm Recommendation Cards (추천 / 무난 / 주의) -->
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">2. 3곳 비교 결과</h2>
+        <span class="section-meta">추천 · 무난 · 주의</span>
+      </div>
+      <div id="dormStatusList"></div>
+    </div>
+
+    <!-- Simplified 2-Tier Cost Comparison (월 / 학기 4개월) -->
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">3. 기본 비용 비교</h2>
+        <span class="section-meta">2026 공고 단가</span>
+      </div>
+
+      <div class="calc-top">
+        <div class="seg-toggle" id="costPeriodToggle" role="group" aria-label="기간 선택">
+          <button type="button" class="seg-btn" data-period="month">월</button>
+          <button type="button" class="seg-btn" data-period="semester">학기(4개월)</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--ink-muted);">※ 입사비·입사금 별도 표기</span>
+      </div>
+
+      <label class="cost-check-line" for="chkExtraCostNote">
+        <input type="checkbox" id="chkExtraCostNote">
+        <span>여수학숙 전기·가스·식비 별도 여부 꼭 확인 (체크 시 비교 문구에 주의 표시)</span>
+      </label>
+
+      <div class="cost-grid">
+        <div class="cost-col yeosu">
+          <div class="cost-col-title">여수학숙 (창동)</div>
+          <div class="cost-total" id="costYeosuTotal">-</div>
+          <div class="cost-sub" id="costYeosuDesc"></div>
+        </div>
+        <div class="cost-col namdo">
+          <div class="cost-col-title">남도학숙 (동작·은평)</div>
+          <div class="cost-total" id="costNamdoTotal">-</div>
+          <div class="cost-sub" id="costNamdoDesc"></div>
+        </div>
+      </div>
+
+      <div class="cost-compare-note" id="costCompareText"></div>
+    </div>
+
+    <!-- Compact Tip -->
+    <div class="card" style="padding: 13px 16px;">
+      <p style="margin:0;font-size:13px;color:var(--ink-sub);line-height:1.55;">
+        <strong style="color:var(--ink);">지원 팁:</strong> 매년 1월 초(2026 기준 1.2~1.16) 두 곳을 동시 지원한 뒤, 합격 결과와 통학 시간을 보고 최종 결정하세요.
+        남학생(여수 18명)은 남도학숙 중심 준비가 안전하며, 석사는 남도학숙만 지원 가능합니다.
+      </p>
+      <button type="button" class="btn-inline" id="btnGoAfter">대학 검색·합격 결과 입력하러 가기 →</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: AFTER -->
+  <section id="panelAfter" class="tab-panel" aria-labelledby="tabBtnAfter">
+    <!-- University Selector -->
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">1. 진학 대학 선택 &amp; 통학 비교</h2>
+        <span class="section-meta" id="uniCountMeta">39개교</span>
+      </div>
+
+      <input type="search" id="uniSearch" class="search-input" placeholder="대학명 검색 (예: 고려, 중앙, 연세, 가천…)" autocomplete="off">
+
+      <div class="chip-row" id="uniRegionFilter">
+        <button type="button" class="chip-btn active" data-r="all">전체</button>
+        <button type="button" class="chip-btn" data-r="동북권">동북권</button>
+        <button type="button" class="chip-btn" data-r="서북·도심권">서북·도심권</button>
+        <button type="button" class="chip-btn" data-r="서남권">서남권</button>
+        <button type="button" class="chip-btn" data-r="동남·도심동측">동남·도심동측</button>
+        <button type="button" class="chip-btn" data-r="수도권">수도권</button>
+      </div>
+
+      <div class="uni-list" id="uniList"></div>
+      <div class="commute-wrap" id="commutePanel"></div>
+    </div>
+
+    <!-- Admission Result Toggle -->
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">2. 합격 결과 입력</h2>
+        <span class="section-meta">최종 선택 · 플랜 B</span>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label" id="lblYeosuResult">여수학숙 결과</span>
+        <div class="chip-row" id="groupYeosuResult">
+          <button type="button" class="chip-btn" data-val="pending">미정</button>
+          <button type="button" class="chip-btn status-pass" data-val="pass">합격</button>
+          <button type="button" class="chip-btn status-wait" data-val="wait">대기</button>
+          <button type="button" class="chip-btn status-fail" data-val="fail">탈락</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">남도학숙 결과</span>
+        <div class="chip-row" id="groupNamdoResult">
+          <button type="button" class="chip-btn" data-val="pending">미정</button>
+          <button type="button" class="chip-btn status-pass" data-val="pass">합격</button>
+          <button type="button" class="chip-btn status-wait" data-val="wait">대기</button>
+          <button type="button" class="chip-btn status-fail" data-val="fail">탈락</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="namdoCampusGroup" style="display:none;">
+        <span class="field-label">남도학숙 배정(희망) 관</span>
+        <div class="chip-row" id="groupNamdoCampus">
+          <button type="button" class="chip-btn" data-val="undecided">미정</button>
+          <button type="button" class="chip-btn active-dongjak-target" data-val="dongjak">동작관 (대방동)</button>
+          <button type="button" class="chip-btn active-eunpyeong-target" data-val="eunpyeong">은평관 (녹번동)</button>
+        </div>
+      </div>
+
+      <div id="finalRecommendationBox"></div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">3. 제출 서류·입사 준비 체크리스트</h2>
+        <span class="section-meta">기기 내 자동 저장</span>
+      </div>
+
+      <div class="chip-row" id="checklistFilter">
+        <button type="button" class="chip-btn" data-f="all">전체</button>
+        <button type="button" class="chip-btn" data-f="freshman">신입생</button>
+        <button type="button" class="chip-btn" data-f="enrolled">재학생</button>
+        <button type="button" class="chip-btn" data-f="master">석사 대학원생</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="checklistProgressText">완료 0 / 0개</span>
+          <strong id="checklistProgressPct">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="checklistProgressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <ul class="check-list" id="checklistUl"></ul>
+    </div>
+  </section>
+
+  <!-- Shared Reference Section: Seoul Region Guide + Official Data -->
+  <section class="card" aria-label="여수사람용 서울 권역 설명 및 공식 기준 데이터" style="margin-top: 18px;">
+    <div class="section-head">
+      <h2 class="section-title">여수사람용 서울 권역 설명</h2>
+      <span class="section-meta">지도 없이 한눈에</span>
+    </div>
+
+    <div class="region-guide-list">
+      <div class="rg-box rg-yeosu">
+        <span class="rg-title">동북권 (도봉·창동, 여수학숙 가까움)</span>
+        1·4·6·7호선 라인 · 고려·경희·외대·시립·성신·광운·서울과기·덕성·동덕·서울여대 등
+      </div>
+      <div class="rg-box rg-eunpyeong">
+        <span class="rg-title">서북·도심권 (은평·녹번, 남도학숙 은평관 가까움)</span>
+        3·6호선 라인 · 연세·서강·홍익·이화·명지·상명·성균관·동국·숙명·국민대 등
+      </div>
+      <div class="rg-box rg-dongjak">
+        <span class="rg-title">서남권 (동작·대방, 남도학숙 동작관 가까움)</span>
+        1·7·9호선·신림선 라인 · 중앙·숭실·서울대·서울교대 등 (여의도 접근 편리)
+      </div>
+      <div class="rg-box rg-etc">
+        <span class="rg-title">수도권·기타</span>
+        인천·수원·용인·성남 등 · 서울 학숙보다 학교 기숙사나 행복기숙사가 통학에 유리한 경우가 많음
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top: 14px;">
+      <h2 class="section-title">기준 데이터 &amp; 공식 원문</h2>
+      <span class="section-meta">2026년 공고 기준</span>
+    </div>
+
+    <div class="ref-grid">
+      <div class="ref-box">
+        <strong class="ref-title">여수학숙</strong>
+        서울 도봉구 도봉로104길 91-19 (창동)<br>
+        총 35실 70명 (여 52·남 18, 신입 60%·재학 40%, 2인 1실)<br>
+        연 입사비 5만 원 · 월 10만 원 (전기·가스 별도, 급식 별도 부담 여부 등록 안내 확인 필요)<br>
+        접수(2026 기준): 2026. 1. 2. ~ 1. 16.
+        <div class="ref-links">
+          <a href="https://www.yeosu.go.kr/www/sphere/edu/stay" target="_blank" rel="noopener noreferrer">여수시청 여수학숙 소개</a>
+        </div>
+      </div>
+
+      <div class="ref-box">
+        <strong class="ref-title">남도학숙 (동작관·은평관)</strong>
+        동작관: 동작구 여의대방로44길 46 (대방동)<br>
+        은평관: 은평구 은평로21길 52 (녹번동)<br>
+        정기모집 725명 (동작 423·은평 302; 은평 총 수용 604명) · 신입·재학·석사 지원 가능<br>
+        신규 입사금 10만 원 · 월 16만 원 (학기 64만 원, 식사 포함 기준 / 방학 월 16만 원 별도)<br>
+        접수(2026 기준): 2026. 1. 2. ~ 1. 16.
+        <div class="ref-links">
+          <a href="https://www.ndhs.or.kr/site/main/home" target="_blank" rel="noopener noreferrer">남도학숙 공식 홈페이지</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="ref-caution">
+      2027년도 신규 모집 공고(보통 1월 초) 발표 시 정원·급식비·공과금·세부 일정을 반드시 원문에서 재확인하세요.
+      입력값은 이 기기에만 저장되며 외부로 전송되지 않습니다.
+    </p>
+  </section>
+
+  <!-- Fixed Signature Footer (no background box, centered alone, Noto Serif KR, calm gray) -->
+  <footer class="signature">@고요하게여수</footer>
+</main>
+
+<!-- Bottom Sticky Action Bar -->
+<div class="action-bar">
+  <div class="action-bar-inner">
+    <button type="button" class="btn-primary" id="btnOpenPng">결과 카드 PNG 저장·공유</button>
+    <button type="button" class="btn-secondary" id="btnCopySummary">한 줄 요약 복사</button>
+  </div>
+</div>
+
+<!-- PNG Preview Modal -->
+<div class="modal-backdrop" id="pngModal" role="dialog" aria-modal="true" aria-labelledby="pngModalTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 class="modal-title" id="pngModalTitle">결과 카드 미리보기</h3>
+      <button type="button" class="modal-close" id="btnClosePng">닫기</button>
+    </div>
+    <img id="pngPreviewImg" class="png-preview-img" alt="여수학숙 vs 남도학숙 나의 선택 결과 카드">
+    <p class="modal-guide">모바일·인앱 브라우저에서는 위 이미지를 <strong>길게 눌러 저장</strong>하세요.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="btnSharePng">공유하기</button>
+      <button type="button" class="btn-secondary" id="btnDownloadPng">PNG 다운로드</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+  <div class="modal-sheet" style="max-width:340px;">
+    <div class="modal-head">
+      <h3 class="modal-title" id="resetModalTitle">저장된 내용 초기화</h3>
+      <button type="button" class="modal-close" id="btnCancelReset">취소</button>
+    </div>
+    <p style="margin:0 0 14px;font-size:13.5px;color:var(--ink-sub);line-height:1.5;">
+      이 기기에 저장된 조건, 대학, 합격 결과, 체크리스트 기록이 모두 초기화됩니다.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="btnCancelReset2">유지하기</button>
+      <button type="button" class="btn-primary" id="btnConfirmReset" style="background:var(--bad);">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "yeosu_namdo_helper_v2_1223";
+
+  const DORMS = {
+    yeosu: {
+      id: "yeosu",
+      name: "여수학숙",
+      short: "여수학숙 (창동)",
+      campus: "창동",
+      address: "서울 도봉구 도봉로104길 91-19",
+      originName: "서울 도봉구 도봉로104길 91-19 여수학숙",
+      quota: "총 70명 (여 52 · 남 18)",
+      costShort: "월 10만 (공과금 별도)"
+    },
+    dongjak: {
+      id: "dongjak",
+      name: "남도학숙 동작관",
+      short: "남도학숙 동작관",
+      campus: "대방동",
+      address: "서울 동작구 여의대방로44길 46",
+      originName: "서울 동작구 여의대방로44길 46 남도학숙",
+      quota: "정기 423명",
+      costShort: "월 16만 (식사 포함 기준)"
+    },
+    eunpyeong: {
+      id: "eunpyeong",
+      name: "남도학숙 은평관",
+      short: "남도학숙 은평관",
+      campus: "녹번동",
+      address: "서울 은평구 은평로21길 52",
+      originName: "서울 은평구 은평로21길 52 남도학숙은평관",
+      quota: "정기 302명 (수용 604명)",
+      costShort: "월 16만 (식사 포함 기준)"
+    }
+  };
+
+  // 39 major universities with regional commute estimates
+  const UNIVERSITIES = [
+    { id: "korea", name: "고려대학교", short: "고려대", region: "동북권", y: [28, 40, "4·1호선 → 6호선"], d: [40, 55, "1호선 → 6호선"], e: [38, 52, "3호선 → 6호선"] },
+    { id: "khu_seoul", name: "경희대학교(서울)", short: "경희대", region: "동북권", y: [28, 42, "1호선·버스"], d: [42, 58, "1호선 방면"], e: [45, 62, "3호선 → 1호선"] },
+    { id: "hufs", name: "한국외국어대학교", short: "외대", region: "동북권", y: [25, 38, "1호선 방면"], d: [45, 60, "1호선 방면"], e: [48, 65, "환승 1~2회"] },
+    { id: "uos", name: "서울시립대학교", short: "시립대", region: "동북권", y: [30, 44, "1호선 청량리 방면"], d: [38, 52, "1호선 방면"], e: [45, 62, "환승 1~2회"] },
+    { id: "sungshin", name: "성신여자대학교", short: "성신여대", region: "동북권", y: [20, 32, "4호선 방면"], d: [42, 56, "1호선 → 4호선"], e: [35, 50, "3호선 → 4호선"] },
+    { id: "kw", name: "광운대학교", short: "광운대", region: "동북권", y: [18, 28, "1호선·버스 가까움"], d: [50, 68, "1호선 장거리"], e: [45, 62, "환승 1~2회"] },
+    { id: "seoultech", name: "서울과학기술대학교", short: "서울과기대", region: "동북권", y: [25, 38, "버스·7호선"], d: [55, 72, "7호선 장거리"], e: [52, 70, "환승 2회"] },
+    { id: "dongduk", name: "동덕여자대학교", short: "동덕여대", region: "동북권", y: [22, 34, "버스·4→6호선"], d: [46, 62, "1→6호선"], e: [40, 56, "3→6호선"] },
+    { id: "duksung", name: "덕성여자대학교", short: "덕성여대", region: "동북권", y: [15, 25, "버스 근거리"], d: [58, 75, "1→우이신설"], e: [48, 65, "버스·지하철"] },
+    { id: "swu", name: "서울여자대학교", short: "서울여대", region: "동북권", y: [26, 40, "버스·6호선"], d: [58, 76, "환승 1~2회"], e: [56, 74, "환승 1~2회"] },
+    { id: "syu", name: "삼육대학교", short: "삼육대", region: "동북권", y: [28, 42, "버스 권역"], d: [65, 85, "장거리"], e: [62, 82, "장거리"] },
+
+    { id: "yonsei", name: "연세대학교", short: "연세대", region: "서북·도심권", y: [50, 68, "1·4호선 → 신촌"], d: [35, 50, "버스·2호선"], e: [22, 35, "3호선 → 버스·경의중앙"] },
+    { id: "sogang", name: "서강대학교", short: "서강대", region: "서북·도심권", y: [52, 68, "환승 1~2회"], d: [30, 44, "1·9→경의중앙·버스"], e: [28, 42, "버스·6호선"] },
+    { id: "hongik", name: "홍익대학교", short: "홍익대", region: "서북·도심권", y: [52, 70, "환승 1~2회"], d: [32, 46, "버스·2호선"], e: [28, 42, "버스·6호선"] },
+    { id: "ewha", name: "이화여자대학교", short: "이화여대", region: "서북·도심권", y: [48, 64, "환승 1~2회"], d: [34, 48, "버스·2호선"], e: [24, 36, "버스·3호선"] },
+    { id: "mju_seoul", name: "명지대학교(인문)", short: "명지대", region: "서북·도심권", y: [52, 70, "환승 1~2회"], d: [42, 58, "환승 1~2회"], e: [18, 30, "버스 근거리"] },
+    { id: "smu", name: "상명대학교", short: "상명대", region: "서북·도심권", y: [45, 62, "환승 1~2회"], d: [42, 58, "환승 1~2회"], e: [20, 32, "버스 근거리"] },
+    { id: "kookmin", name: "국민대학교", short: "국민대", region: "서북·도심권", y: [30, 44, "버스 권역"], d: [48, 66, "환승 1~2회"], e: [30, 44, "버스 권역"] },
+    { id: "skku_seoul", name: "성균관대학교(인문)", short: "성균관대", region: "서북·도심권", y: [30, 44, "4호선 혜화역"], d: [40, 56, "1호선 → 4호선"], e: [30, 44, "3호선 → 종로·버스"] },
+    { id: "dongguk", name: "동국대학교", short: "동국대", region: "서북·도심권", y: [36, 50, "4호선 충무로"], d: [36, 50, "1→4/3호선"], e: [26, 38, "3호선 직통권"] },
+    { id: "sookmyung", name: "숙명여자대학교", short: "숙명여대", region: "서북·도심권", y: [38, 52, "4호선 숙대입구"], d: [24, 36, "1호선 남영역"], e: [32, 46, "3→4호선"] },
+    { id: "kgu_seoul", name: "경기대학교(서울)", short: "경기대(서울)", region: "서북·도심권", y: [44, 60, "환승 1~2회"], d: [35, 50, "버스·5호선"], e: [22, 34, "3호선·버스"] },
+    { id: "hansung", name: "한성대학교", short: "한성대", region: "서북·도심권", y: [26, 38, "4호선 직통권"], d: [42, 56, "1→4호선"], e: [32, 46, "3→4호선"] },
+
+    { id: "cau", name: "중앙대학교", short: "중앙대", region: "서남권", y: [55, 74, "1·4호선 장거리"], d: [18, 28, "버스·9호선 근거리"], e: [48, 66, "3→9/4호선"] },
+    { id: "ssu", name: "숭실대학교", short: "숭실대", region: "서남권", y: [58, 76, "환승 장거리"], d: [22, 32, "버스·7호선 근거리"], e: [52, 70, "환승 장거리"] },
+    { id: "snu", name: "서울대학교", short: "서울대", region: "서남권", y: [65, 85, "4→2/신림선"], d: [22, 35, "신림선 권역"], e: [58, 76, "환승 장거리"] },
+    { id: "chongshin", name: "총신대학교", short: "총신대", region: "서남권", y: [56, 74, "4호선 이수"], d: [22, 34, "버스·7호선"], e: [52, 70, "3→4/7호선"] },
+
+    { id: "hanyang", name: "한양대학교", short: "한양대", region: "동남·도심동측", y: [40, 56, "1·4→2호선"], d: [38, 52, "1·9→2호선"], e: [42, 58, "3→2호선"] },
+    { id: "konkuk", name: "건국대학교", short: "건국대", region: "동남·도심동측", y: [42, 58, "7호선 직통권"], d: [40, 56, "7·2호선"], e: [48, 66, "3→2/7호선"] },
+    { id: "sejong", name: "세종대학교", short: "세종대", region: "동남·도심동측", y: [42, 56, "7호선 어린이대공원"], d: [44, 60, "7호선"], e: [50, 68, "환승 1~2회"] },
+    { id: "knsu", name: "한국체육대학교", short: "한국체대", region: "동남·도심동측", y: [52, 70, "환승 1~2회"], d: [44, 60, "9호선 올림픽공원"], e: [56, 74, "3→5호선"] },
+    { id: "snue", name: "서울교육대학교", short: "서울교대", region: "동남·도심동측", y: [52, 70, "4→2/3호선"], d: [32, 46, "9→3/2호선"], e: [40, 56, "3호선 직통권"] },
+
+    { id: "gachon", name: "가천대학교(글로벌)", short: "가천대", region: "수도권", y: [65, 85, "수인분당선 환승"], d: [50, 68, "9·분당선"], e: [68, 88, "장거리"] },
+    { id: "dankook", name: "단국대학교(죽전)", short: "단국대(죽전)", region: "수도권", y: [75, 95, "광역버스·분당선"], d: [62, 82, "버스·분당선"], e: [78, 98, "장거리"] },
+    { id: "ajou", name: "아주대학교", short: "아주대", region: "수도권", y: [85, 110, "통학 부담 큼"], d: [65, 88, "광역버스·환승"], e: [88, 112, "통학 부담 큼"] },
+    { id: "inha", name: "인하대학교", short: "인하대", region: "수도권", y: [82, 105, "1호선·수인선"], d: [52, 70, "1호선 방면"], e: [72, 94, "장거리"] },
+    { id: "khu_global", name: "경희대학교(국제)", short: "경희대(국제)", region: "수도권", y: [85, 110, "통학 부담 큼"], d: [62, 85, "광역버스 방면"], e: [85, 110, "통학 부담 큼"] },
+    { id: "skku_nsc", name: "성균관대학교(자연과학)", short: "성대(자과캠)", region: "수도권", y: [78, 100, "1호선 수원 방면"], d: [48, 66, "1호선 직통권"], e: [76, 98, "장거리"] },
+    { id: "hanyang_erica", name: "한양대학교(ERICA)", short: "한양(ERICA)", region: "수도권", y: [88, 112, "4호선 장거리"], d: [64, 86, "1·4호선 환승"], e: [88, 112, "통학 부담 큼"] }
+  ];
+
+  const CHECKLIST_ITEMS = [
+    { id: "c1", target: "all", cat: "공통", title: "입사지원서 및 개인정보 동의서", note: "온라인 입력 또는 공고 양식 출력" },
+    { id: "c2", target: "all", cat: "공통", title: "주민등록등본(상세) · 가족관계증명서", note: "최근 발급본, 보호자 여수 거주 기간 확인용" },
+    { id: "c3", target: "all", cat: "공통", title: "건강보험료 납부확인서 · 자격득실확인서", note: "부·모 모두 제출 (공고 기준 기간 확인)" },
+    { id: "c4", target: "all", cat: "공통", title: "지방세 세목별 과세증명서", note: "보호자 기준 재산 평가 서류 확인" },
+    { id: "c5", target: "all", cat: "공통", title: "우선선발·가점 증빙서류 (해당 시)", note: "기초·차상위·한부모·다자녀·장애인 등" },
+    { id: "c6", target: "freshman", cat: "신입", title: "수능 성적표 또는 고교 생활기록부", note: "지원 학숙 공고의 성적 반영 기준 확인" },
+    { id: "c7", target: "freshman", cat: "신입", title: "대학 합격통지서 · 등록금 납입영수증", note: "추후 보완 제출 일정 확인" },
+    { id: "c8", target: "enrolled", cat: "재학", title: "재학증명서 (또는 복학예정증명서)", note: "최근 1개월 이내 발급본 준비" },
+    { id: "c9", target: "enrolled", cat: "재학", title: "전 학년 성적증명서 (직전 2학기 포함)", note: "백분율·평점 확인용" },
+    { id: "c10", target: "master", cat: "석사", title: "대학원 합격(재학)증명서", note: "석사는 남도학숙만 지원 가능(2026 기준)" },
+    { id: "c11", target: "master", cat: "석사", title: "학부 졸업(예정) · 전 학년 성적증명서", note: "남도학숙 공고상 석사 기준 확인" },
+    { id: "c12", target: "all", cat: "입사", title: "건강진단서(결핵 등) 발급", note: "입사 직전 제출 필수 항목 확인" },
+    { id: "c13", target: "all", cat: "입사", title: "반명함판 사진 · 통장사본", note: "출입카드 등록 및 환불 계좌용" },
+    { id: "c14", target: "all", cat: "입사", title: "침구류 · 생활필수품 준비", note: "2인 1실 기준, 반입금지 전열기구 확인" }
+  ];
+
+  const DEFAULT_STATE = {
+    tab: "before",
+    gender: "female",
+    status: "freshman",
+    region: "northeast",
+    priority: "cost",
+    costPeriod: "semester",
+    extraCostCheck: false,
+    selectedUniId: "korea",
+    uniRegionFilter: "all",
+    uniSearch: "",
+    yeosuResult: "pending",
+    namdoResult: "pending",
+    namdoCampus: "undecided",
+    checklistFilter: "all",
+    checks: {}
+  };
+
+  let state = loadState();
+  let lastPngBlob = null;
+  let lastPngDataUrl = null;
+  let toastTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return Object.assign(structuredClone(DEFAULT_STATE), parsed, {
+        checks: parsed && typeof parsed.checks === "object" ? parsed.checks : {}
+      });
+    } catch (e) {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  // ---- Qualitative 3-Tier Evaluation (추천 / 무난 / 주의) ----
+  function evaluateDorms() {
+    const { gender, status, region, priority } = state;
+    const isMale = gender === "male";
+    const isMaster = status === "master";
+
+    function evalYeosu() {
+      if (isMaster) {
+        return {
+          ...DORMS.yeosu,
+          level: "na",
+          badge: "지원 불가",
+          order: 9,
+          line: "2026 공고 기준 학부생 전용이라 석사 대학원생은 남도학숙만 지원할 수 있습니다."
+        };
+      }
+      if (isMale && region === "southwest") {
+        return {
+          ...DORMS.yeosu,
+          level: "warn",
+          badge: "주의",
+          order: 3,
+          line: "남학생 정원 18명(좁은 문)이고 서남권 통학도 멀어 남도학숙 동작관을 먼저 권장합니다."
+        };
+      }
+      if (isMale) {
+        return {
+          ...DORMS.yeosu,
+          level: "warn",
+          badge: "주의",
+          order: 2,
+          line: region === "northeast"
+            ? "동북권 통학·월 10만 원은 유리하지만 남학생 정원이 18명으로 적어 남도학숙 동시 지원이 필수입니다."
+            : "남학생 정원 18명으로 경쟁이 좁아 남도학숙을 1순위로 두고 함께 지원하는 전략이 안전합니다."
+        };
+      }
+      if (region === "northeast" || (priority === "cost" && region !== "southwest")) {
+        return {
+          ...DORMS.yeosu,
+          level: "rec",
+          badge: "추천",
+          order: 1,
+          line: region === "northeast"
+            ? "동북권 대학과 가깝고 월 10만 원(공과금 별도)으로 부담이 낮아 가장 잘 맞습니다."
+            : "월 사용료 10만 원(공과금·급식 별도 확인)으로 기본 주거비 절감에 유리합니다."
+        };
+      }
+      if (region === "southwest") {
+        return {
+          ...DORMS.yeosu,
+          level: "warn",
+          badge: "주의",
+          order: 3,
+          line: "월 기본료는 낮지만 서남권 대학 통학 시간이 길어 체력 부담을 먼저 따져보세요."
+        };
+      }
+      return {
+        ...DORMS.yeosu,
+        level: "mid",
+        badge: "무난",
+        order: 2,
+        line: "기본료가 저렴하고 여수 출신이 모여 안정적이나, 공과금·급식비 별도 여부를 확인하세요."
+      };
+    }
+
+    function evalDongjak() {
+      if (region === "southwest" || isMaster && region !== "northwest" || (priority === "meal" && region !== "northwest" && region !== "northeast")) {
+        return {
+          ...DORMS.dongjak,
+          level: "rec",
+          badge: "추천",
+          order: 1,
+          line: region === "southwest"
+            ? "서남권(중앙·숭실·서울대)과 가깝고 정기 423명 규모에 식사 포함 월 16만 원으로 안정적입니다."
+            : "석사 지원 가능·정기 423명의 넓은 정원과 식사 포함 기준 월 16만 원이 강점입니다."
+        };
+      }
+      if (region === "northeast" && priority === "commute") {
+        return {
+          ...DORMS.dongjak,
+          level: "warn",
+          badge: "주의",
+          order: 3,
+          line: "정원은 넉넉하지만 동북권 대학 통학은 환승·거리 부담이 커질 수 있습니다."
+        };
+      }
+      return {
+        ...DORMS.dongjak,
+        level: "mid",
+        badge: "무난",
+        order: 2,
+        line: isMale
+          ? "남학생 합격 문이 여수학숙보다 넓고 식사 포함 기준 월 16만 원으로 예측이 쉽습니다."
+          : "정기 423명 규모와 식사 포함 운영 덕분에 대학이 미정이어도 무난한 선택지입니다."
+      };
+    }
+
+    function evalEunpyeong() {
+      if (region === "northwest" || (isMaster && region === "northwest")) {
+        return {
+          ...DORMS.eunpyeong,
+          level: "rec",
+          badge: "추천",
+          order: 1,
+          line: "서북·도심권(연세·이화·명지·상명·동국 등)과 가깝고 식사 포함 월 16만 원으로 쾌적합니다."
+        };
+      }
+      if (region === "southwest" && priority === "commute") {
+        return {
+          ...DORMS.eunpyeong,
+          level: "warn",
+          badge: "주의",
+          order: 3,
+          line: "서남권(중앙·숭실·서울대) 통학은 시간이 다소 길어 동작관을 먼저 검토하세요."
+        };
+      }
+      if (priority === "meal" && region === "undecided") {
+        return {
+          ...DORMS.eunpyeong,
+          level: "rec",
+          badge: "추천",
+          order: 1,
+          line: "총 수용 604명(정기 302명) 규모와 식사 포함 기준 월 16만 원으로 생활 관리가 편합니다."
+        };
+      }
+      return {
+        ...DORMS.eunpyeong,
+        level: "mid",
+        badge: "무난",
+        order: 2,
+        line: isMale
+          ? "남학생·석사 모두 지원 가능하고 식사 포함 기준이라 동시 지원 카드로 무난합니다."
+          : "3·6호선 접근성이 괜찮고 식사 포함 기준 월 16만 원으로 안정적입니다."
+      };
+    }
+
+    const list = [evalYeosu(), evalDongjak(), evalEunpyeong()];
+    list.sort((a, b) => a.order - b.order);
+    return list;
+  }
+
+  function getSelectedUni() {
+    return UNIVERSITIES.find((u) => u.id === state.selectedUniId) || UNIVERSITIES[0];
+  }
+
+  function commuteBadge(min, max) {
+    const avg = (min + max) / 2;
+    if (avg <= 38) return { label: "추천", cls: "rec" };
+    if (avg <= 58) return { label: "무난", cls: "mid" };
+    return { label: "주의", cls: "warn" };
+  }
+
+  function getFinalRecommendation() {
+    const uni = getSelectedUni();
+    const yRes = state.status === "master" ? "ineligible" : state.yeosuResult;
+    const nRes = state.namdoResult;
+
+    if (yRes === "pass" && nRes === "pass") {
+      const yAvg = (uni.y[0] + uni.y[1]) / 2;
+      const nKey = state.namdoCampus === "dongjak" ? "d" : state.namdoCampus === "eunpyeong" ? "e" : ((uni.d[0] + uni.d[1]) <= (uni.e[0] + uni.e[1]) ? "d" : "e");
+      const nName = nKey === "d" ? "남도학숙 동작관" : "남도학숙 은평관";
+      const nAvg = (uni[nKey][0] + uni[nKey][1]) / 2;
+
+      if (state.priority === "commute") {
+        const pickYeosu = yAvg + 4 < nAvg;
+        return {
+          tone: "rec",
+          kicker: "둘 다 합격 · 통학 기준",
+          headline: pickYeosu ? "여수학숙(창동) 등록을 추천합니다" : `${nName} 등록을 추천합니다`,
+          desc: pickYeosu
+            ? `${uni.short}까지 여수학숙 추정 시간이 더 짧아 체력 관리에 유리합니다.`
+            : `${uni.short}까지 ${nName} 통학이 더 유리하거나 비슷하면서 식사 포함 기준이라 편합니다.`,
+          actions: [
+            "지도 링크로 실제 등교 시간대 환승·소요 시간을 마지막으로 확인하세요.",
+            "미등록 학숙은 대기자를 위해 기한 내 포기 의사를 알려주세요."
+          ]
+        };
+      }
+      if (state.priority === "meal") {
+        return {
+          tone: "rec",
+          kicker: "둘 다 합격 · 식사·규모 기준",
+          headline: `${nName} 등록을 추천합니다`,
+          desc: "월 16만 원(식사 포함 기준)으로 생활비 예측이 쉽고 규모가 넉넉합니다.",
+          actions: [
+            "방학 중 잔류 시 월 16만 원 별도 안내를 예산에 함께 반영하세요.",
+            "등록 포기 기한을 놓치지 않도록 캘린더에 표시해 두세요."
+          ]
+        };
+      }
+      return {
+        tone: "rec",
+        kicker: "둘 다 합격 · 비용 기준",
+        headline: "여수학숙(창동) 우선 비교 권장",
+        desc: "기본료(월 10만)는 여수학숙이 낮습니다. 단, 전기·가스료와 급식 별도 부담 여부를 등록 안내에서 확인한 뒤 최종 결정하세요.",
+        actions: [
+          `여수학숙의 실제 월 총부담(공과금·급식 포함)이 16만 원 이상이면 ${nName}이 유리할 수 있습니다.`
+        ]
+      };
+    }
+
+    if (yRes === "pass") {
+      return {
+        tone: "rec",
+        kicker: "여수학숙 합격",
+        headline: "여수학숙(창동) 등록으로 진행하세요",
+        desc: nRes === "wait"
+          ? "남도학숙 대기 변동은 불확실하므로 먼저 여수학숙을 등록해 주거를 확보하세요."
+          : "등록 안내의 급식비·공과금 정산 방식과 입사일·건강진단서 일정을 확인하세요.",
+        actions: ["입사비·사용료 납부 기한 및 준비물을 체크리스트에서 점검하세요."]
+      };
+    }
+
+    if (nRes === "pass") {
+      const cName = state.namdoCampus === "dongjak" ? "남도학숙 동작관" : state.namdoCampus === "eunpyeong" ? "남도학숙 은평관" : "남도학숙";
+      return {
+        tone: "rec",
+        kicker: "남도학숙 합격",
+        headline: `${cName} 등록으로 진행하세요`,
+        desc: yRes === "wait"
+          ? "여수학숙 대기 연락을 지켜보되 먼저 남도학숙을 등록해 두는 것이 안전합니다."
+          : "신규 입사금(10만 원)과 식사 포함 기준 월 16만 원 일정을 확인하고 준비하세요.",
+        actions: ["배정된 관에서 학교까지의 실제 통학 경로를 지도 링크로 미리 확인하세요."]
+      };
+    }
+
+    if (yRes === "wait" || nRes === "wait") {
+      return {
+        tone: "warn",
+        kicker: "대기 중 · 플랜 B 병행",
+        headline: "결원 연락을 기다리며 대안 주거를 함께 알아보세요",
+        desc: "1월 말~2월 등록 포기 결원을 기다리되, 대안 기숙사 추가모집을 동시에 확인하는 것이 안전합니다.",
+        actions: [
+          `${uni.short} 기숙사 추가·결원 모집 일정 확인`,
+          "한국장학재단 행복기숙사·연합기숙사 확인"
+        ]
+      };
+    }
+
+    if ((yRes === "fail" && nRes === "fail") || (yRes === "ineligible" && nRes === "fail")) {
+      return {
+        tone: "warn",
+        kicker: "플랜 B 전환 권장",
+        headline: "대학 기숙사 추가모집 및 행복·연합기숙사를 확인하세요",
+        desc: "정기모집 외에도 2월~학기 초에 열리는 학생 주거 대안이 있습니다.",
+        actions: [
+          `${uni.short} 생활관 추가모집 공고 확인`,
+          "한국장학재단 행복·연합기숙사 및 청년월세 지원 자격 확인"
+        ]
+      };
+    }
+
+    return {
+      tone: "neutral",
+      kicker: "합격 발표 전",
+      headline: "결과가 나오면 위 버튼을 눌러 맞춤 안내를 확인하세요",
+      desc: "발표 전에는 진학 대학의 통학 경로를 살펴보고 체크리스트로 제출 서류를 미리 챙겨두세요.",
+      actions: ["1월 초 동시 지원 후 발표·등록 마감일을 미리 메모해 두세요."]
+    };
+  }
+
+  // ---- Render Helpers ----
+  function syncActiveChips(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.querySelectorAll(".chip-btn").forEach((btn) => {
+      const bVal = btn.dataset.val || btn.dataset.r || btn.dataset.f;
+      btn.classList.toggle("active", bVal === val);
+      if (btn.classList.contains("active-dongjak-target")) {
+        btn.classList.toggle("active-dongjak", bVal === val);
+      }
+      if (btn.classList.contains("active-eunpyeong-target")) {
+        btn.classList.toggle("active-eunpyeong", bVal === val);
+      }
+    });
+  }
+
+  function renderTabs() {
+    const isBefore = state.tab === "before";
+    document.getElementById("tabBtnBefore").classList.toggle("active", isBefore);
+    document.getElementById("tabBtnBefore").setAttribute("aria-selected", String(isBefore));
+    document.getElementById("tabBtnAfter").classList.toggle("active", !isBefore);
+    document.getElementById("tabBtnAfter").setAttribute("aria-selected", String(!isBefore));
+    document.getElementById("panelBefore").classList.toggle("active", isBefore);
+    document.getElementById("panelAfter").classList.toggle("active", !isBefore);
+  }
+
+  function renderBeforeTab() {
+    syncActiveChips("groupGender", state.gender);
+    syncActiveChips("groupStatus", state.status);
+    syncActiveChips("groupRegion", state.region);
+    syncActiveChips("groupPriority", state.priority);
+
+    const list = evaluateDorms();
+    document.getElementById("dormStatusList").innerHTML = list
+      .map((d) => `
+        <div class="dorm-card level-${d.level}">
+          <div class="dorm-head">
+            <h3 class="dorm-name">${d.name}</h3>
+            <span class="fit-badge ${d.level}">${d.badge}</span>
+          </div>
+          <div class="dorm-addr">${d.address}</div>
+          <p class="dorm-reason">${d.line}</p>
+          <div class="dorm-specs">
+            <span>• ${d.quota}</span>
+            <span>• ${d.costShort}</span>
+          </div>
+        </div>
+      `)
+      .join("");
+
+    // Simplified 월 / 학기(4개월)
+    document.querySelectorAll("#costPeriodToggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.period === state.costPeriod);
+    });
+    document.getElementById("chkExtraCostNote").checked = state.extraCostCheck;
+
+    const isMonth = state.costPeriod === "month";
+    document.getElementById("costYeosuTotal").textContent = isMonth ? "월 10만 원" : "40만 원";
+    document.getElementById("costYeosuDesc").innerHTML = isMonth
+      ? "기본 사용료 기준<br>연 입사비 5만 원 · 전기/가스 별도<br>급식 별도 부담 여부 확인 필요"
+      : "4개월 사용료 기준<br>+ 연 입사비 5만 원 별도 (총 45만 원)<br>전기·가스 및 급식 여부 별도 확인";
+
+    document.getElementById("costNamdoTotal").textContent = isMonth ? "월 16만 원" : "64만 원";
+    document.getElementById("costNamdoDesc").innerHTML = isMonth
+      ? "식사 포함 기준<br>신규 입사금 10만 원 별도<br>방학 중 잔류 시 월 16만 원 별도"
+      : "1학기(4개월) 식사 포함 기준<br>+ 신규 입사금 10만 원 별도 (총 74만 원)<br>방학 중 잔류 시 월 16만 원 별도";
+
+    const cmpEl = document.getElementById("costCompareText");
+    if (state.extraCostCheck) {
+      cmpEl.innerHTML = isMonth
+        ? "<strong>주의:</strong> 여수학숙은 월 기본료가 6만 원 낮지만, 전기·가스료와 급식 별도 부담 여부에 따라 실제 총부담액이 남도학숙(식사 포함 월 16만 원)과 비슷하거나 높아질 수 있습니다."
+        : "<strong>주의:</strong> 학기 기본료(입사비 포함 45만 vs 74만 원)만 보면 여수학숙이 낮지만, 공과금·급식 별도 부담 시 실제 차이는 크게 줄어들 수 있으니 등록 안내를 꼭 확인하세요.";
+    } else {
+      cmpEl.innerHTML = isMonth
+        ? "단순 기본료는 <strong>여수학숙이 월 6만 원 낮음</strong> (단, 공과금·급식 포함 여부와 식사 만족도 기준 비교 권장)."
+        : "단순 1학기 기본료는 <strong>여수학숙 40만 원(+연 입사비 5만) vs 남도학숙 64만 원(+신규 입사금 10만)</strong>입니다.";
+    }
+  }
+
+  function renderAfterTab() {
+    syncActiveChips("uniRegionFilter", state.uniRegionFilter);
+    const searchInput = document.getElementById("uniSearch");
+    if (searchInput.value !== state.uniSearch) searchInput.value = state.uniSearch;
+
+    const q = state.uniSearch.trim().toLowerCase();
+    const filtered = UNIVERSITIES.filter((u) => {
+      const okR = state.uniRegionFilter === "all" || u.region === state.uniRegionFilter;
+      const okQ = !q || u.name.toLowerCase().includes(q) || u.short.toLowerCase().includes(q) || u.region.includes(q);
+      return okR && okQ;
+    });
+
+    document.getElementById("uniCountMeta").textContent = `${filtered.length} / ${UNIVERSITIES.length}개교`;
+    document.getElementById("uniList").innerHTML = filtered.length === 0
+      ? `<span style="font-size:12.5px;color:var(--ink-muted);padding:6px 2px;">검색 결과가 없습니다.</span>`
+      : filtered.map((u) => `<button type="button" class="uni-pill ${u.id === state.selectedUniId ? "selected" : ""}" data-uni="${u.id}">${u.short}</button>`).join("");
+
+    const uni = getSelectedUni();
+    const entries = [
+      { dorm: DORMS.yeosu, info: uni.y, color: "var(--yeosu)" },
+      { dorm: DORMS.dongjak, info: uni.d, color: "var(--dongjak)" },
+      { dorm: DORMS.eunpyeong, info: uni.e, color: "var(--eunpyeong)" }
+    ].sort((a, b) => (a.info[0] + a.info[1]) - (b.info[0] + b.info[1]));
+
+    document.getElementById("commutePanel").innerHTML = `
+      <div class="commute-selected-head">
+        <strong>${uni.name}</strong>
+        <span style="font-size:12px;color:var(--ink-muted);">${uni.region}</span>
+      </div>
+      <p class="commute-disclaimer">예상 통학 시간은 권역 기반 추정치입니다. 정확한 시간·환승은 지도 링크에서 확인하세요.</p>
+      ${entries.map((item) => {
+        const b = commuteBadge(item.info[0], item.info[1]);
+        const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(item.dorm.campus + " " + uni.name)}`;
+        const kakaoUrl = `https://map.kakao.com/?sName=${encodeURIComponent(item.dorm.originName)}&eName=${encodeURIComponent(uni.name)}`;
+        return `
+          <div class="commute-card" style="border-left:3px solid ${item.color};">
+            <div class="commute-row-top">
+              <span class="commute-dorm-name">${item.dorm.name}</span>
+              <span class="fit-badge ${b.cls}" style="font-size:11px;padding:2px 8px;">${b.label}</span>
+            </div>
+            <div class="commute-time">예상 ${item.info[0]} ~ ${item.info[1]}분 (추정)</div>
+            <div class="commute-desc">${item.info[2]}</div>
+            <div class="map-links">
+              <a class="map-link" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버지도 검색</a>
+              <a class="map-link" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer">카카오맵 길찾기</a>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    `;
+
+    const isMaster = state.status === "master";
+    document.getElementById("lblYeosuResult").textContent = isMaster
+      ? "여수학숙 결과 (석사 대학원생 지원 불가 · 2026 기준)"
+      : "여수학숙 결과";
+    document.getElementById("groupYeosuResult").style.opacity = isMaster ? "0.45" : "1";
+    document.getElementById("groupYeosuResult").style.pointerEvents = isMaster ? "none" : "auto";
+
+    syncActiveChips("groupYeosuResult", state.yeosuResult);
+    syncActiveChips("groupNamdoResult", state.namdoResult);
+    const showCampus = state.namdoResult === "pass" || state.namdoResult === "wait";
+    document.getElementById("namdoCampusGroup").style.display = showCampus ? "block" : "none";
+    syncActiveChips("groupNamdoCampus", state.namdoCampus);
+
+    const rec = getFinalRecommendation();
+    document.getElementById("finalRecommendationBox").innerHTML = `
+      <div class="result-box ${rec.tone}">
+        <div class="result-kicker">${rec.kicker}</div>
+        <h3 class="result-headline">${rec.headline}</h3>
+        <p class="result-desc">${rec.desc}</p>
+        <ul class="planb-list">${rec.actions.map((a) => `<li>${a}</li>`).join("")}</ul>
+      </div>
+    `;
+
+    syncActiveChips("checklistFilter", state.checklistFilter);
+    const visibleItems = CHECKLIST_ITEMS.filter((it) => state.checklistFilter === "all" || it.target === "all" || it.target === state.checklistFilter);
+    const doneCount = visibleItems.filter((it) => !!state.checks[it.id]).length;
+    const pct = visibleItems.length ? Math.round((doneCount / visibleItems.length) * 100) : 0;
+
+    document.getElementById("checklistProgressText").textContent = `완료 ${doneCount} / ${visibleItems.length}개`;
+    document.getElementById("checklistProgressPct").textContent = `${pct}%`;
+    document.getElementById("checklistProgressFill").style.width = `${pct}%`;
+
+    document.getElementById("checklistUl").innerHTML = visibleItems
+      .map((it) => {
+        const checked = !!state.checks[it.id];
+        return `
+          <li class="check-item ${checked ? "done" : ""}" data-chk="${it.id}">
+            <input type="checkbox" ${checked ? "checked" : ""} aria-label="${it.title}">
+            <div class="check-text">
+              ${it.title}<span class="check-tag">${it.cat}</span>
+              <small>${it.note}</small>
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+  }
+
+  function renderAll() {
+    renderTabs();
+    renderBeforeTab();
+    renderAfterTab();
+  }
+
+  // ---- Summary Copy ----
+  function buildSummaryText() {
+    const gMap = { female: "여학생", male: "남학생" };
+    const sMap = { freshman: "신입생", enrolled: "재학생", master: "석사 대학원생" };
+    const rMap = { northeast: "동북권", northwest: "서북·도심권", southwest: "서남권", undecided: "수도권·미정" };
+
+    if (state.tab === "before") {
+      const top = evaluateDorms()[0];
+      const costTxt = state.costPeriod === "month" ? "월 10만(별도 확인) vs 16만(식사 포함)" : "학기 40만(+입사비 5만) vs 64만(+입사금 10만)";
+      return `[여수학숙 vs 남도학숙 · 비공식 참고] ${gMap[state.gender]}·${sMap[state.status]}·${rMap[state.region]} → ${top.name}[${top.badge}] | ${costTxt} (2026 공고 기준) @고요하게여수`;
+    } else {
+      const uni = getSelectedUni();
+      const rec = getFinalRecommendation();
+      const resMap = { pending: "미정", pass: "합격", wait: "대기", fail: "탈락" };
+      const yTxt = state.status === "master" ? "지원불가" : resMap[state.yeosuResult];
+      return `[여수학숙 vs 남도학숙 · 비공식 참고] ${uni.short} · 여수(${yTxt})/남도(${resMap[state.namdoResult]}) → ${rec.headline} (2026 공고 기준) @고요하게여수`;
+    }
+  }
+
+  function copySummary() {
+    const txt = buildSummaryText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => showToast("한 줄 요약을 복사했습니다."),
+        () => fallbackCopy(txt)
+      );
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  function fallbackCopy(txt) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("한 줄 요약을 복사했습니다.");
+    } catch (e) {
+      showToast("복사에 실패했습니다.");
+    }
+  }
+
+  // ---- Canvas PNG Card (4:5, 1080x1350, No Numeric Scores) ----
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const words = text.split(" ");
+    const lines = [];
+    let current = "";
+    for (let i = 0; i < words.length; i++) {
+      const test = current ? current + " " + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = words[i];
+        if (maxLines && lines.length === maxLines - 1) break;
+      }
+    }
+    if (current) {
+      let last = current;
+      while (maxLines && lines.length >= maxLines - 1 && ctx.measureText(last).width > maxWidth && last.length > 2) {
+        last = last.slice(0, -1);
+      }
+      if (lines.length < (maxLines || 99)) lines.push(last);
+    }
+    return lines;
+  }
+
+  function badgeColors(level) {
+    if (level === "rec") return { fg: "#2F5B42", bg: "#E7F2EB", bd: "#BBD4C5" };
+    if (level === "warn") return { fg: "#9A552A", bg: "#FCF3EC", bd: "#E8C9B0" };
+    if (level === "na") return { fg: "#5E584E", bg: "#E5DFD5", bd: "#CFC8BA" };
+    return { fg: "#3D546B", bg: "#EDF1F6", bd: "#C8D4E0" };
+  }
+
+  async function generatePngCard() {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
+      } catch (e) {}
+    }
+
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const serif = '"Noto Serif KR", Georgia, serif';
+    const sans = '"Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+    ctx.fillStyle = "#F7F4EE";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "#DDD5C7";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 44, 44, W - 88, H - 88, 28);
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFFDF9";
+    roundRect(ctx, 76, 76, W - 152, H - 152, 22);
+    ctx.fill();
+    ctx.strokeStyle = "#EAE3D7";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const padX = 124;
+    const innerW = W - padX * 2;
+    let y = 148;
+
+    // Top badge: 2026년 공고 기준 비공식 참고
+    const badgeText = "비공식 참고 · 2026년 공고 기준";
+    ctx.font = `600 21px ${sans}`;
+    const bw = ctx.measureText(badgeText).width + 42;
+    ctx.fillStyle = "#ECF1F5";
+    roundRect(ctx, padX, y - 28, bw, 46, 23);
+    ctx.fill();
+    ctx.strokeStyle = "#C4D2DF";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#294158";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badgeText, padX + 21, y - 5);
+
+    ctx.font = `500 21px ${sans}`;
+    ctx.fillStyle = "#7D766B";
+    ctx.textAlign = "right";
+    ctx.fillText(state.tab === "before" ? "정해지기 전" : "정해진 후", W - padX, y - 5);
+    ctx.textAlign = "left";
+
+    y += 86;
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `700 54px ${serif}`;
+    ctx.fillStyle = "#22201C";
+    ctx.fillText("여수학숙 vs 남도학숙", padX, y);
+    y += 64;
+    ctx.font = `600 42px ${serif}`;
+    ctx.fillStyle = "#5E584E";
+    ctx.fillText("나의 선택 정리", padX, y);
+
+    y += 40;
+    ctx.strokeStyle = "#E3DCD0";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX, y);
+    ctx.lineTo(W - padX, y);
+    ctx.stroke();
+    y += 46;
+
+    const gMap = { female: "여학생", male: "남학생" };
+    const sMap = { freshman: "신입생", enrolled: "재학생", master: "석사 대학원생" };
+    const rMap = { northeast: "동북권", northwest: "서북·도심권", southwest: "서남권", undecided: "수도권·미정" };
+    const pMap = { cost: "최저 주거비", commute: "통학 시간·체력", meal: "식사·규모" };
+
+    const pills = state.tab === "before"
+      ? [gMap[state.gender], sMap[state.status], rMap[state.region], `우선: ${pMap[state.priority]}`]
+      : [gMap[state.gender], sMap[state.status], getSelectedUni().short, `우선: ${pMap[state.priority]}`];
+
+    let px = padX;
+    ctx.font = `600 23px ${sans}`;
+    pills.forEach((p) => {
+      const pw = ctx.measureText(p).width + 34;
+      if (px + pw > W - padX) {
+        px = padX;
+        y += 56;
+      }
+      ctx.fillStyle = "#F1EDE4";
+      roundRect(ctx, px, y - 34, pw, 46, 23);
+      ctx.fill();
+      ctx.fillStyle = "#3E3A34";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p, px + 17, y - 11);
+      px += pw + 12;
+    });
+
+    y += 60;
+    ctx.textBaseline = "alphabetic";
+
+    if (state.tab === "before") {
+      const list = evaluateDorms();
+      list.forEach((d) => {
+        const col = badgeColors(d.level);
+        ctx.fillStyle = col.bg;
+        roundRect(ctx, padX, y, innerW, 134, 16);
+        ctx.fill();
+        ctx.strokeStyle = col.bd;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.font = `700 32px ${serif}`;
+        ctx.fillStyle = "#22201C";
+        ctx.fillText(d.name, padX + 28, y + 50);
+
+        // Status pill (추천 / 무난 / 주의 / 지원 불가)
+        ctx.font = `700 22px ${sans}`;
+        const sw = ctx.measureText(d.badge).width + 34;
+        ctx.fillStyle = "#FFFDF9";
+        roundRect(ctx, W - padX - 28 - sw, y + 20, sw, 42, 21);
+        ctx.fill();
+        ctx.strokeStyle = col.fg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = col.fg;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(d.badge, W - padX - 28 - sw / 2, y + 41);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+
+        ctx.font = `500 21px ${sans}`;
+        ctx.fillStyle = "#3E3A34";
+        const rLines = wrapLines(ctx, d.line, innerW - 56, 2);
+        rLines.forEach((ln, i) => ctx.fillText(ln, padX + 28, y + 86 + i * 28));
+
+        y += 152;
+      });
+
+      // Cost summary strip
+      y += 6;
+      ctx.fillStyle = "#F7F4EE";
+      roundRect(ctx, padX, y, innerW, 130, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#E3DCD0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const isMonth = state.costPeriod === "month";
+      ctx.font = `700 22px ${sans}`;
+      ctx.fillStyle = "#22201C";
+      ctx.fillText(isMonth ? "기본 비용 비교 (월)" : "기본 비용 비교 (학기 4개월)", padX + 28, y + 44);
+
+      ctx.font = `600 24px ${sans}`;
+      ctx.fillStyle = "#294158";
+      const yeosuCostTxt = isMonth
+        ? (state.extraCostCheck ? "여수 월 10만 (+공과금·식비 확인)" : "여수 월 10만 (별도 확인)")
+        : (state.extraCostCheck ? "여수 40만 (+입사비·별도 확인)" : "여수 40만 (+입사비 5만)");
+      ctx.fillText(yeosuCostTxt, padX + 28, y + 88);
+      ctx.fillStyle = "#436152";
+      ctx.fillText(isMonth ? "남도 월 16만 (식사 포함)" : "남도 64만 (+입사금 10만)", padX + innerW / 2 + 24, y + 88);
+    } else {
+      const uni = getSelectedUni();
+      const rec = getFinalRecommendation();
+      const resMap = { pending: "미정", pass: "합격", wait: "대기", fail: "탈락" };
+      const yTxt = state.status === "master" ? "지원불가" : resMap[state.yeosuResult];
+      const nTxt = resMap[state.namdoResult];
+
+      const col = badgeColors(rec.tone === "rec" ? "rec" : rec.tone === "warn" ? "warn" : "mid");
+      ctx.font = `700 34px ${serif}`;
+      const hLines = wrapLines(ctx, rec.headline, innerW - 64, 2);
+      ctx.font = `500 21px ${sans}`;
+      const dLines = wrapLines(ctx, rec.desc, innerW - 64, 2);
+      const boxH = 92 + hLines.length * 46 + dLines.length * 30 + 26;
+
+      ctx.fillStyle = col.bg;
+      roundRect(ctx, padX, y, innerW, boxH, 18);
+      ctx.fill();
+      ctx.strokeStyle = col.bd;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = `700 22px ${sans}`;
+      ctx.fillStyle = col.fg;
+      ctx.fillText(rec.kicker, padX + 32, y + 46);
+
+      ctx.font = `700 34px ${serif}`;
+      ctx.fillStyle = "#22201C";
+      const hStartY = y + 94;
+      hLines.forEach((ln, i) => ctx.fillText(ln, padX + 32, hStartY + i * 46));
+
+      ctx.font = `500 21px ${sans}`;
+      ctx.fillStyle = "#3E3A34";
+      const dStartY = hStartY + (hLines.length - 1) * 46 + 42;
+      dLines.forEach((ln, i) => ctx.fillText(ln, padX + 32, dStartY + i * 30));
+
+      y += boxH + 28;
+
+      ctx.fillStyle = "#F7F4EE";
+      roundRect(ctx, padX, y, innerW, 216, 16);
+      ctx.fill();
+      ctx.strokeStyle = "#E3DCD0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = `700 23px ${sans}`;
+      ctx.fillStyle = "#22201C";
+      ctx.fillText(`${uni.name} 예상 통학 (권역 기반 추정)`, padX + 30, y + 46);
+
+      const rows = [
+        { name: "여수학숙 (창동)", data: uni.y, color: "#294158" },
+        { name: "남도 동작관 (대방)", data: uni.d, color: "#7B614C" },
+        { name: "남도 은평관 (녹번)", data: uni.e, color: "#436152" }
+      ];
+      rows.forEach((r, idx) => {
+        const ry = y + 96 + idx * 44;
+        const b = commuteBadge(r.data[0], r.data[1]);
+        const bc = badgeColors(b.cls);
+        ctx.font = `600 23px ${sans}`;
+        ctx.fillStyle = r.color;
+        ctx.fillText(r.name, padX + 30, ry);
+        ctx.fillStyle = "#22201C";
+        ctx.fillText(`${r.data[0]}~${r.data[1]}분`, padX + 300, ry);
+
+        ctx.fillStyle = bc.bg;
+        roundRect(ctx, W - padX - 130, ry - 26, 98, 34, 17);
+        ctx.fill();
+        ctx.font = `700 18px ${sans}`;
+        ctx.fillStyle = bc.fg;
+        ctx.textAlign = "center";
+        ctx.fillText(b.label, W - padX - 81, ry - 2);
+        ctx.textAlign = "left";
+      });
+
+      y += 248;
+
+      ctx.fillStyle = "#F1EDE4";
+      roundRect(ctx, padX, y, innerW, 96, 14);
+      ctx.fill();
+      ctx.font = `700 24px ${sans}`;
+      ctx.fillStyle = "#22201C";
+      ctx.fillText(`합격 결과  ·  여수학숙: ${yTxt}   /   남도학숙: ${nTxt}`, padX + 30, y + 58);
+    }
+
+    // Bottom notice
+    ctx.textAlign = "center";
+    ctx.font = `400 19px ${sans}`;
+    ctx.fillStyle = "#847D72";
+    ctx.fillText("정확한 정원·비용·통학 시간은 공식 공고 원문 및 지도 앱에서 확인하세요.", W / 2, 1170);
+
+    ctx.strokeStyle = "#E3DCD0";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 110, 1202);
+    ctx.lineTo(W / 2 + 110, 1202);
+    ctx.stroke();
+
+    ctx.font = `600 28px ${serif}`;
+    ctx.fillStyle = "#7D766B";
+    ctx.fillText("@고요하게여수", W / 2, 1246);
+
+    lastPngDataUrl = canvas.toDataURL("image/png");
+    lastPngBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    return { dataUrl: lastPngDataUrl, blob: lastPngBlob };
+  }
+
+  async function openPngModal() {
+    try {
+      const { dataUrl } = await generatePngCard();
+      document.getElementById("pngPreviewImg").src = dataUrl;
+      document.getElementById("pngModal").classList.add("open");
+    } catch (e) {
+      showToast("이미지 생성 중 오류가 발생했습니다.");
+    }
+  }
+
+  async function sharePng() {
+    if (!lastPngBlob) return;
+    try {
+      const file = new File([lastPngBlob], "여수학숙_남도학숙_나의선택.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "여수학숙 vs 남도학숙 나의 선택",
+          text: buildSummaryText()
+        });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    downloadPng();
+    showToast("공유 미지원 환경이어서 다운로드를 시도했습니다.");
+  }
+
+  function downloadPng() {
+    if (!lastPngDataUrl) return;
+    const a = document.createElement("a");
+    a.href = lastPngDataUrl;
+    a.download = "여수학숙_남도학숙_나의선택.png";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 1000);
+    showToast("PNG 파일 다운로드를 시작했습니다.");
+  }
+
+  // ---- Events ----
+  document.getElementById("tabBtnBefore").addEventListener("click", () => {
+    state.tab = "before";
+    saveState();
+    renderTabs();
+  });
+  document.getElementById("tabBtnAfter").addEventListener("click", () => {
+    state.tab = "after";
+    saveState();
+    renderTabs();
+  });
+  document.getElementById("btnGoAfter").addEventListener("click", () => {
+    state.tab = "after";
+    saveState();
+    renderTabs();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function bindChipGroup(id, key, onAfter) {
+    document.getElementById(id).addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      state[key] = btn.dataset.val;
+      if (onAfter) onAfter(btn.dataset.val);
+      saveState();
+      renderAll();
+    });
+  }
+
+  bindChipGroup("groupGender", "gender");
+  bindChipGroup("groupStatus", "status", (val) => {
+    if (val === "master" && state.yeosuResult !== "pending") state.yeosuResult = "pending";
+    state.checklistFilter = val;
+  });
+  bindChipGroup("groupRegion", "region");
+  bindChipGroup("groupPriority", "priority");
+  bindChipGroup("groupYeosuResult", "yeosuResult");
+  bindChipGroup("groupNamdoResult", "namdoResult");
+  bindChipGroup("groupNamdoCampus", "namdoCampus");
+
+  document.getElementById("costPeriodToggle").addEventListener("click", (e) => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    state.costPeriod = btn.dataset.period;
+    saveState();
+    renderBeforeTab();
+  });
+
+  document.getElementById("chkExtraCostNote").addEventListener("change", (e) => {
+    state.extraCostCheck = e.target.checked;
+    saveState();
+    renderBeforeTab();
+  });
+
+  document.getElementById("uniSearch").addEventListener("input", (e) => {
+    state.uniSearch = e.target.value;
+    saveState();
+    renderAfterTab();
+  });
+
+  document.getElementById("uniRegionFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip-btn");
+    if (!btn) return;
+    state.uniRegionFilter = btn.dataset.r;
+    saveState();
+    renderAfterTab();
+  });
+
+  document.getElementById("uniList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".uni-pill");
+    if (!btn) return;
+    state.selectedUniId = btn.dataset.uni;
+    saveState();
+    renderAfterTab();
+  });
+
+  document.getElementById("checklistFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip-btn");
+    if (!btn) return;
+    state.checklistFilter = btn.dataset.f;
+    saveState();
+    renderAfterTab();
+  });
+
+  document.getElementById("checklistUl").addEventListener("click", (e) => {
+    const li = e.target.closest(".check-item");
+    if (!li) return;
+    const id = li.dataset.chk;
+    state.checks[id] = e.target.tagName === "INPUT" ? e.target.checked : !state.checks[id];
+    saveState();
+    renderAfterTab();
+  });
+
+  document.getElementById("btnOpenPng").addEventListener("click", openPngModal);
+  document.getElementById("btnCopySummary").addEventListener("click", copySummary);
+  document.getElementById("btnClosePng").addEventListener("click", () => {
+    document.getElementById("pngModal").classList.remove("open");
+  });
+  document.getElementById("pngModal").addEventListener("click", (e) => {
+    if (e.target.id === "pngModal") document.getElementById("pngModal").classList.remove("open");
+  });
+  document.getElementById("btnSharePng").addEventListener("click", sharePng);
+  document.getElementById("btnDownloadPng").addEventListener("click", downloadPng);
+
+  document.getElementById("btnResetOpen").addEventListener("click", () => {
+    document.getElementById("resetModal").classList.add("open");
+  });
+  document.getElementById("btnCancelReset").addEventListener("click", () => {
+    document.getElementById("resetModal").classList.remove("open");
+  });
+  document.getElementById("btnCancelReset2").addEventListener("click", () => {
+    document.getElementById("resetModal").classList.remove("open");
+  });
+  document.getElementById("resetModal").addEventListener("click", (e) => {
+    if (e.target.id === "resetModal") document.getElementById("resetModal").classList.remove("open");
+  });
+  document.getElementById("btnConfirmReset").addEventListener("click", () => {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    document.getElementById("resetModal").classList.remove("open");
+    renderAll();
+    showToast("모든 선택 내용을 초기화했습니다.");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
