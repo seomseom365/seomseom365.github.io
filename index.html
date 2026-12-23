@@ -580,6 +580,36 @@
        ============================================================ */
     const APPS = [
       {
+        title: "사회 5-2 스토리텔링 교과서",
+        url: "./elementary/social-story/",
+        category: "초등학습",
+        desc: "8개 차시 목차와 소주제별 한자어 풀이로 읽는 학습 책"
+      },
+      {
+        title: "사회 5-2 2단원 완전정복",
+        url: "./elementary/social-quiz.html",
+        category: "초등학습",
+        desc: "요약노트·어휘카드·4회차 퀴즈·영상 보드"
+      },
+      {
+        title: "수학 5-2 직육면체 탐험대",
+        url: "./elementary/cube-math.html",
+        category: "초등학습",
+        desc: "도형의 구성과 전개도를 손으로 익히는 미니 학습 앱"
+      },
+      {
+        title: "연상 스토리 & 풍선 팡팡! 조선 연표 게임",
+        url: "./history/joseon-timeline/",
+        category: "역사",
+        desc: "스토리로 기억하고 2단계 힌트로 푸는 조선 연표 게임"
+      },
+      {
+        title: "여수학숙 vs 남도학숙 결정 도우미",
+        url: "./haksuk-compare.html",
+        category: "생활정보",
+        desc: "성별·신분·권역·비용으로 고르는 서울 학숙 비교"
+      },
+      {
         title: "지금 터뜨린다!",
         url: "./adhd/01-mine-mission.html",
         category: "7080 레트로",
@@ -608,37 +638,8 @@
         url: "./adhd/05-photo-369.html",
         category: "7080 레트로",
         desc: "사진 정리 게임"
-      },
-      {
-        title: "사회 5-2 스토리텔링 교과서",
-        url: "./elementary/social-story/",
-        category: "초등학습",
-        desc: "8개 차시 목차와 소주제별 한자어 풀이로 읽는 학습 책"
-      },
-      {
-        title: "연상 스토리 & 풍선 팡팡! 조선 연표 게임",
-        url: "./history/joseon-timeline/",
-        category: "역사",
-        desc: "스토리로 기억하고 2단계 힌트로 푸는 조선 연표 게임"
-      },
-      {
-        title: "사회 5-2 2단원 완전정복",
-        url: "./elementary/social-quiz.html",
-        category: "초등학습",
-        desc: "요약노트·어휘카드·4회차 퀴즈·영상 보드"
-      },
-      {
-        title: "여수학숙 vs 남도학숙 결정 도우미",
-        url: "./haksuk-compare.html",
-        category: "생활정보",
-        desc: "성별·신분·권역·비용으로 고르는 서울 학숙 비교"
-      },
-      {
-        title: "수학 5-2 직육면체 탐험대",
-        url: "./elementary/cube-math.html",
-        category: "초등학습",
-        desc: "도형의 구성과 전개도를 손으로 익히는 미니 학습 앱"
       }
+    
     ];
 
     /* ------------------------------------------------------------
@@ -680,7 +681,9 @@
           seen.add(app.category.trim());
         }
       });
-      return ["전체"].concat(Array.from(seen));
+      const ORDER = ["초등학습", "역사", "생활정보", "7080 레트로"];
+      const rest = Array.from(seen).filter(function (c) { return ORDER.indexOf(c) === -1; });
+      return ["전체"].concat(ORDER.filter(function (c) { return seen.has(c); }), rest);
     }
 
     function escapeHtml(str) {
